@@ -1,4 +1,4 @@
-"""Every figure in the README's Part 1 findings, rebuilt from the committed results."""
+"""Every figure in the README's Part 1 and Part 2 findings, rebuilt from the committed results."""
 from __future__ import annotations
 
 import re
@@ -17,7 +17,11 @@ def csv(name: str) -> pd.DataFrame:
 
 
 def findings() -> str:
-    return README.split("## Part 1 findings")[1].split("## How to run")[0]
+    return README.split("## Part 1 findings")[1].split("## Part 2 findings")[0]
+
+
+def findings2() -> str:
+    return README.split("## Part 2 findings (so far)")[1].split("## How to run")[0]
 
 
 def expected_statements() -> list[str]:
@@ -74,10 +78,60 @@ def test_only_note_is_the_abn_typo():
 
 
 def test_status_and_roadmap():
-    assert "**Status: work in progress (Part 1 of 5 done).**" in README
+    assert "**Status: work in progress (Part 1 of 5 done; Part 2 under way).**" in README
     rows = [line for line in README.splitlines() if re.match(r"\| [1-5] \|", line)]
     assert len(rows) == 5 and rows[0].endswith("done: [`results/PROFILE.md`](results/PROFILE.md) |")
-    assert rows[1].endswith("| next |")
+    assert rows[1].endswith("| in progress: [`results/CHANGES.md`](results/CHANGES.md); next, size the double-counted stations |")
+
+
+def part2_statements() -> list[str]:
+    p = csv("change_period").iloc[0]
+    mv = csv("movers")
+    cuts = mv[mv["change_mt"] < 0].sort_values("change_mt")
+    rises = mv[mv["change_mt"] > 0].sort_values("change_mt", ascending=False)
+    gross = -cuts["change_mt"].sum()
+    half = int((-cuts["change_mt"].cumsum() < gross / 2).sum() + 1)
+    top10 = cuts.head(10)
+    inten = csv("intensity").set_index("year")
+    ee = csv("entries_exits")
+    ig = ee[ee["name"] == "IG POWER HOLDINGS LIMITED"].iloc[0]
+    sus = csv("suspect_ids")
+    ren = csv("renamed_entities")
+    agl, gen = cuts.iloc[0], cuts.iloc[1]
+    start, latest = p["from_year"], p["to_year"]
+    assert agl["name"] == "AGL ENERGY LIMITED" and gen["name"] == "GENUITY PTY LTD"
+    assert ig["direction"] == "entered" and ig["shared_facility"] == "Callide C Power Station"
+    assert list(sus["reason"].str.startswith("number used")) == [False, True, True] and set(sus["year"][1:]) == {"2020-21"}
+    for old, new in (("Caltex", "AMPOL"), ("Adelaide Brighton", "ADBRI"), ("OzGen", "GENUITY")):
+        assert ren["history"].str.contains(old).where(ren["latest_name"].str.contains(new), False).any(), old
+    return [
+        f"From {start} to {latest}, the {p['continuing']} corporations in the table in both\n  years changed scope 1 "
+        f"by **{p['continuing_change_mt']:.1f} Mt**, more than the whole fall of {-p['change_mt']:.1f} Mt",
+        f"The {p['entered']} corporations that entered\n  the table and the {p['left']} that left net to "
+        f"{p['entered_mt'] + p['left_mt']:+.1f} Mt",
+        f"{p['cut']} of the {p['continuing']} cut and {p['rose']} rose",
+        f"The 5 biggest cutters made **{100 * -cuts['change_mt'].head(5).sum() / gross:.1f}%**\n  of all cuts and "
+        f"{half} make half, led by AGL Energy ({agl['change_mt']:.1f} Mt, {agl['change_pct']:.1f}%)",
+        f"The biggest rise by a corporation in both years was {rises['change_mt'].iloc[0]:.2f} Mt",
+        f"For {(top10['intensity_change_pct'].abs() < 10).sum()} of the 10 biggest cutters",
+        f"net energy fell {-100 * (inten.loc[latest, 'net_energy_pj'] / inten.loc[start, 'net_energy_pj'] - 1):.1f}% "
+        f"and emissions per unit of energy\n  only "
+        f"{-100 * (inten.loc[latest, 'scope1_kt_per_pj'] / inten.loc[start, 'scope1_kt_per_pj'] - 1):.1f}%",
+        f"to IG Power Holdings, which entered the table with {ig['scope1_mt']:.1f} Mt",
+        f"Three\n  identifiers are set aside" if len(sus) == 3 else "never",
+        f"{len(ren)} were published under more than one\n  name",
+    ]
+
+
+@pytest.mark.parametrize("statement", part2_statements())
+def test_part2_statement_in_readme(statement):
+    assert statement in findings2(), statement
+
+
+def test_part2_corporation_count():
+    # 724 is the link summary in CHANGES.md, which test_changes_real checks regenerates exactly
+    assert "724 corporations since 2013-14" in findings2()
+    assert "**724 corporations**" in (source.ROOT / "results" / "CHANGES.md").read_text()
 
 
 def test_links_resolve():

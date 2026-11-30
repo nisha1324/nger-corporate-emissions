@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/nisha1324/nger-corporate-emissions/actions/workflows/ci.yml/badge.svg)](https://github.com/nisha1324/nger-corporate-emissions/actions/workflows/ci.yml)
 
-**Status: work in progress (Part 1 of 5 done).**
+**Status: work in progress (Part 1 of 5 done; Part 2 under way).**
 
 Every large Australian company group reports its greenhouse gas emissions and energy use to the Clean Energy
 Regulator under the National Greenhouse and Energy Reporting (NGER) scheme, and the regulator publishes a table of
@@ -40,7 +40,7 @@ on real public data, with no machine learning, and will end with a star-schema m
 | Part | What | Status |
 | --- | --- | --- |
 | 1 | **Source, snapshot and data profile**: parsing 17 years of changing layouts, 20 data-quality checks, totals against the CER's stated national totals, concentration, scope 1 vs scope 2 | done: [`results/PROFILE.md`](results/PROFILE.md) |
-| 2 | **Who is cutting**: each corporation followed across years by its ABN/ACN (through renames), change split into same-company cuts versus companies entering and leaving the table, the biggest cutters and risers, emissions per unit of energy, and the size of the double-counted power stations | next |
+| 2 | **Who is cutting**: each corporation followed across years by its ABN/ACN (through renames), change split into same-company cuts versus companies entering and leaving the table, the biggest cutters and risers, emissions per unit of energy, and the size of the double-counted power stations | in progress: [`results/CHANGES.md`](results/CHANGES.md); next, size the double-counted stations |
 | 3 | **Sectors and the Safeguard Mechanism**: the CER's facility-level Safeguard data (industry, covered emissions against baselines, 2023-24 and 2024-25): which sectors and facilities are above their baselines | planned |
 | 4 | **Star-schema model for Power BI**: fact and dimension tables as Parquet, DAX measures, check queries and a build guide | planned |
 | 5 | **Summary**: findings, ranked recommendations and limits | planned |
@@ -76,6 +76,34 @@ reports.
 
 ![Largest emitters](results/charts/02_top_emitters.png)
 
+## Part 2 findings (so far)
+
+Full report: [`results/CHANGES.md`](results/CHANGES.md).
+
+- **The fall is not a change in who reports.** From 2018-19 to 2024-25, the 273 corporations in the table in both
+  years changed scope 1 by **-48.9 Mt**, more than the whole fall of 44.0 Mt. The 125 corporations that entered
+  the table and the 145 that left net to +4.9 Mt.
+- **A handful of companies made the cuts.** 135 of the 273 cut and 138 rose. The 5 biggest cutters made **49.9%**
+  of all cuts and 6 make half, led by AGL Energy (-12.3 Mt, -28.8%). The biggest rise by a corporation in both years was 0.96 Mt.
+- **Mostly less energy used, not cleaner energy use.** For 6 of the 10 biggest cutters, emissions per unit of net
+  energy changed by less than 10%. Across all corporations, net energy fell 9.8% and emissions per unit of energy
+  only 3.5%.
+- **Some "cuts" are assets changing reports.** Callide C is reported in full by two corporations. In 2024-25 the
+  second report moved from Genuity (the #2 cutter) to IG Power Holdings, which entered the table with 3.7 Mt.
+- **Following companies takes care.** 724 corporations since 2013-14; 102 were published under more than one
+  name (Caltex -> Ampol, Adelaide Brighton -> Adbri, OzGen -> Genuity) and are followed by ABN or ACN. Three
+  identifiers are set aside: one fails its check digit, and two 2020-21 ACNs appear under other companies'
+  names in other years.
+
+**What it means for the business.** A lender or investor can read the fall since 2018-19 as change at companies
+that are still reporting, but should check which facilities explain a company's change before crediting it: a
+purchase, a sale or a re-reported power station looks the same as a cut in this table. And because the cuts are
+concentrated, a portfolio's progress depends on whether it holds the few companies that made them.
+
+![Bridge from 2018-19 to 2024-25](results/charts/04_change_bridge.png)
+
+![Biggest cuts and rises](results/charts/05_movers.png)
+
 ## How to run
 
 Python 3.12.
@@ -85,6 +113,7 @@ python -m venv .venv && source .venv/bin/activate
 pip install -r requirements-lock.txt          # exact versions the committed outputs were made with
 python scripts/download_data.py --check       # the 34 committed CSVs match the pinned hashes (no network)
 python scripts/profile_report.py              # builds data/nger.duckdb, writes results/ (Part 1)
+python scripts/changes_report.py              # Part 2: results/CHANGES.md, its CSVs, charts 04-05
 pytest -q
 ```
 
@@ -94,9 +123,12 @@ from the CER's highlights pages.
 
 **Tests.** The parser is tested on a hand-made three-file snapshot (`tests/conftest.py`: a byte-order mark, a
 Windows-1252 file, lines above the header, a corporation with no figures, a footnote, blank padding, an address in
-the ABN column, an invalid ABN) and every Part 1 query against results worked out by hand. On the real data, the
-tests check the pinned hashes, known values, that `results/PROFILE.md` and every CSV regenerate exactly, and that
-every figure in this README matches the committed results. CI also rebuilds the report and fails if anything under
+the ABN column, an invalid ABN) and every Part 1 and Part 2 query against results worked out by hand. The
+cross-year linking is tested on small tables for each rule (renames, an ACN inside an ABN, a failed check digit,
+a borrowed number, two rows of one year). On the real data, the tests check the pinned hashes, known values, known
+links (Caltex -> Ampol) and non-links, that each year's change splits exactly into its three parts and matches
+Part 1's totals, that `results/PROFILE.md`, `results/CHANGES.md` and every CSV regenerate exactly, and that every
+figure in this README matches the committed results. CI also rebuilds both reports and fails if anything under
 `results/` changes.
 
 ## Project layout
@@ -106,7 +138,9 @@ nger/source.py        the 34 files: URLs, SHA-256, paths
 nger/load.py          parser for every layout (encodings, headers, odd rows, names, ABN/ACN check digits)
 nger/build.py         loads everything into DuckDB
 nger/profile.py       runs the Part 1 queries; headline figures
+nger/entities.py      follows each corporation across years (identifier, ACN-in-ABN and name links)
+nger/changes.py       runs the Part 2 queries; headline figures
 sql/                  one query per table in the report, plus the quality checks
-scripts/              download, national totals, report
-results/              PROFILE.md, CSVs, charts
+scripts/              download, national totals, reports
+results/              PROFILE.md, CHANGES.md, CSVs, charts
 ```
