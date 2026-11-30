@@ -30,14 +30,15 @@ jobs:
         run: pip install -r requirements-lock.txt
 
       # The raw CSVs are committed (CC BY 4.0, ~600 KB), so CI needs no network:
-      # check them against the pinned hashes, rebuild the Part 1 report and fail
+      # check them against the pinned hashes, rebuild the reports and fail
       # if anything committed under results/ changes, then run the tests.
       - name: Check the raw files
         run: python scripts/download_data.py --check
 
-      - name: Rebuild the Part 1 report
+      - name: Rebuild the Part 1 and Part 2 reports
         run: |
           python scripts/profile_report.py
+          python scripts/changes_report.py
           git diff --exit-code -- results/
 
       - name: pytest
