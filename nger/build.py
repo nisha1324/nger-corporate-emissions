@@ -1,0 +1,38 @@
+"""Load the parsed NGER tables into a local DuckDB database (data/nger.duckdb, gitignored).
+
+Tables:
+    filings          one row per corporation per year per table (see nger.load.COLUMNS)
+    footnotes        table footnotes found below the data
+    national_totals  the CER's stated national totals, from data/reference/cer_national_totals.csv
+"""
+from __future__ import annotations
+
+from pathlib import Path
+
+import duckdb
+
+from nger import load, source
+
+
+def build(db_path: Path = source.DB_PATH, raw_dir: Path = source.RAW_DIR,
+          files: dict | None = None, totals_csv: Path | None = None) -> Path:
+    filings = load.load_all(raw_dir, files)
+    footnotes = load.load_footnotes(raw_dir, files)
+    totals_csv = totals_csv or source.REFERENCE_DIR / "cer_national_totals.csv"
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+    if db_path.exists():
+        db_path.unlink()
+    con = duckdb.connect(str(db_path))
+    try:
+        con.execute("SET enable_progress_bar = false")
+        con.register("filings_df", filings)
+        con.register("footnotes_df", footnotes)
+        con.execute("CREATE TABLE filings AS SELECT * FROM filings_df")
+        con.execute("CREATE TABLE footnotes AS SELECT * FROM footnotes_df")
+        con.execute("CREATE TABLE national_totals AS SELECT * FROM read_csv(?, header = true, "
+                    "columns = {'year': 'VARCHAR', 'scope1_mt': 'DOUBLE', 'scope2_mt': 'DOUBLE', "
+                    "'net_energy_pj': 'DOUBLE', 'source_url': 'VARCHAR', 'retrieved': 'DATE'})",
+                    [str(totals_csv)])
+    finally:
+        con.close()
+    return db_path
