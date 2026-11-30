@@ -4,6 +4,9 @@ Tables:
     filings          one row per corporation per year per table (see nger.load.COLUMNS)
     footnotes        table footnotes found below the data
     national_totals  the CER's stated national totals, from data/reference/cer_national_totals.csv
+    entities         each corporation row's entity (the same corporation across years; nger.entities)
+    suspect_ids      identifiers not used to link years (failed check digit, or borrowed)
+    entity_years     view: one row per entity per year (sql/entity_years.sql)
 """
 from __future__ import annotations
 
@@ -11,13 +14,14 @@ from pathlib import Path
 
 import duckdb
 
-from nger import load, source
+from nger import entities, load, source
 
 
 def build(db_path: Path = source.DB_PATH, raw_dir: Path = source.RAW_DIR,
           files: dict | None = None, totals_csv: Path | None = None) -> Path:
     filings = load.load_all(raw_dir, files)
     footnotes = load.load_footnotes(raw_dir, files)
+    ents, suspects = entities.resolve(filings)
     totals_csv = totals_csv or source.REFERENCE_DIR / "cer_national_totals.csv"
     db_path.parent.mkdir(parents=True, exist_ok=True)
     if db_path.exists():
@@ -29,6 +33,11 @@ def build(db_path: Path = source.DB_PATH, raw_dir: Path = source.RAW_DIR,
         con.register("footnotes_df", footnotes)
         con.execute("CREATE TABLE filings AS SELECT * FROM filings_df")
         con.execute("CREATE TABLE footnotes AS SELECT * FROM footnotes_df")
+        con.register("entities_df", ents)
+        con.register("suspects_df", suspects)
+        con.execute("CREATE TABLE entities AS SELECT * FROM entities_df")
+        con.execute("CREATE TABLE suspect_ids AS SELECT * FROM suspects_df")
+        con.execute((source.ROOT / "sql" / "entity_years.sql").read_text())
         con.execute("CREATE TABLE national_totals AS SELECT * FROM read_csv(?, header = true, "
                     "columns = {'year': 'VARCHAR', 'scope1_mt': 'DOUBLE', 'scope2_mt': 'DOUBLE', "
                     "'net_energy_pj': 'DOUBLE', 'source_url': 'VARCHAR', 'retrieved': 'DATE'})",
