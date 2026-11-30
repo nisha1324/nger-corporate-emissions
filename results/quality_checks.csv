@@ -1,0 +1,21 @@
+check_no,check,found,expected,status
+1,Files read (17 years x 2 tables),34,34,pass
+2,Corporation rows (all years),6667,,info
+3,RTC holder rows (all years),89,,info
+4,Same name twice in one year and table,0,0,pass
+5,Same identifier twice in one year and table,0,0,pass
+6,Negative emissions or energy values,0,0,pass
+7,"2011-12: published ""Scope 1+2"" differs from scope 1 + scope 2 by more than 1 t",0,0,pass
+8,"2011-12: published ""Scope 1+2"" differs by exactly 1 t (rounding)",113,,info
+9,Corporations listed with no figures (withheld or no report),2,,info
+10,"Reported rows with a blank figure (left missing, never read as 0)",6,,info
+11,Corporations with scope 1 + scope 2 under the 50 kt publication threshold,0,0,pass
+12,Identifiers (ABN or ACN) failing their check digit,1,0,note
+13,Corporation rows from 2013-14 with no usable identifier,9,,info
+14,Identifiers that appear under more than one name across years,104,,info
+15,Rows whose note says a facility is also reported by another corporation,33,,info
+16,"Footnote markers removed from names (e.g. ""Boral Limited2"")",11,,info
+17,Names containing an undecodable character,0,0,pass
+18,Years whose corporation table mixes energy measures,0,0,pass
+19,Files that are not UTF-8 (decoded as Windows-1252),5,,info
+20,Table footnotes set aside (not data rows),1,,info
