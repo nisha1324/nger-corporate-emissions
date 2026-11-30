@@ -1,0 +1,313 @@
+{
+  "source": "Clean Energy Regulator, National Greenhouse and Energy Reporting (NGER) corporate data",
+  "licence": "CC BY 4.0",
+  "attribution": "Based on Clean Energy Regulator material licensed under a Creative Commons Attribution 4.0 licence.",
+  "files": {
+    "corp_2008-09": {
+      "table": "corp",
+      "year": "2008-09",
+      "url": "https://cer.gov.au/document/greenhouse-and-energy-information-2008-09",
+      "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2008-09",
+      "bytes": 14195,
+      "sha256": "f04aeefb9c6eb4efe23bcd798b32b3752bb300c66bea6b1fedfd4a2708f709c3",
+      "downloaded_utc": "2026-11-30T03:48:25Z"
+    },
+    "rtc_2008-09": {
+      "table": "rtc",
+      "year": "2008-09",
+      "url": "https://cer.gov.au/document/reporting-transfer-certificate-holders-2008-09",
+      "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2008-09",
+      "bytes": 268,
+      "sha256": "5d3ba36af7b820c77f82839e74db7f033c018877131bea7b1a235fec3c3ccb01",
+      "downloaded_utc": "2026-11-30T03:48:26Z"
+    },
+    "corp_2009-10": {
+      "table": "corp",
+      "year": "2009-10",
+      "url": "https://cer.gov.au/document/greenhouse-and-energy-information-2009-10",
+      "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2009-10",
+      "bytes": 17811,
+      "sha256": "c31e000575042d222f65b65d2d09b1af5944258e668ca9f9235d23ba6601deef",
+      "downloaded_utc": "2026-11-30T03:48:26Z"
+    },
+    "rtc_2009-10": {
+      "table": "rtc",
+      "year": "2009-10",
+      "url": "https://cer.gov.au/document/reporting-transfer-certificate-holders-2009-10",
+      "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2009-10",
+      "bytes": 390,
+      "sha256": "b2aa0ec0c62339cabae758986a09ca89a40318dfb5108134b668395c4b25768d",
+      "downloaded_utc": "2026-11-30T03:48:26Z"
+    },
+    "corp_2010-11": {
+      "table": "corp",
+      "year": "2010-11",
+      "url": "https://cer.gov.au/document/greenhouse-and-energy-information-2010-11",
+      "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2010-11",
+      "bytes": 25130,
+      "sha256": "5f005de06d063bad4f2349241e531ba046cd25847298bb0fa5efe506280040ff",
+      "downloaded_utc": "2026-11-30T03:48:26Z"
+    },
+    "rtc_2010-11": {
+      "table": "rtc",
+      "year": "2010-11",
+      "url": "https://cer.gov.au/document/reporting-transfer-certificate-holders-2010-11",
+      "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2010-11",
+      "bytes": 930,
+      "sha256": "d864629f4e7baa065c440a89af2016d83f35459e15f46258c874751faf180a86",
+      "downloaded_utc": "2026-11-30T03:48:26Z"
+    },
+    "corp_2011-12": {
+      "table": "corp",
+      "year": "2011-12",
+      "url": "https://cer.gov.au/document/greenhouse-and-energy-information-2011-12",
+      "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2011-12",
+      "bytes": 29485,
+      "sha256": "7c45c879f3d08624ac15058d5ee5ded164193f368e5509937de62f3ae4e4abb6",
+      "downloaded_utc": "2026-11-30T03:48:26Z"
+    },
+    "rtc_2011-12": {
+      "table": "rtc",
+      "year": "2011-12",
+      "url": "https://cer.gov.au/document/reporting-transfer-certificate-holders-2011-12-csv",
+      "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2011-12",
+      "bytes": 1066,
+      "sha256": "478adec51da4d6f962dc44eefcbcac02045e312d7e939a81833805c0450c8afe",
+      "downloaded_utc": "2026-11-30T03:48:26Z"
+    },
+    "corp_2012-13": {
+      "table": "corp",
+      "year": "2012-13",
+      "url": "https://cer.gov.au/document/greenhouse-and-energy-information-registered-corporation-2012-13",
+      "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2012-13",
+      "bytes": 28323,
+      "sha256": "7ffca9b7ab792f996edfcd7a3d48b0dc7e8d09ccdbc6c52f1f73ffb190875698",
+      "downloaded_utc": "2026-11-30T03:48:26Z"
+    },
+    "rtc_2012-13": {
+      "table": "rtc",
+      "year": "2012-13",
+      "url": "https://cer.gov.au/document/greenhouse-and-energy-information-reporting-transfer-certificate-holders-2012-13",
+      "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2012-13",
+      "bytes": 328,
+      "sha256": "5c0be045a65faa2891cedf495c9c2845dcd012ee294264e94488363659af1c13",
+      "downloaded_utc": "2026-11-30T03:48:26Z"
+    },
+    "corp_2013-14": {
+      "table": "corp",
+      "year": "2013-14",
+      "url": "https://cer.gov.au/document/greenhouse-and-energy-information-registered-corporation-2013-14",
+      "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2013-14",
+      "bytes": 33456,
+      "sha256": "791ef3897e96e4ce1c82e030f18b35125f07fce43b5893e1eda75b6615724e76",
+      "downloaded_utc": "2026-11-30T03:48:26Z"
+    },
+    "rtc_2013-14": {
+      "table": "rtc",
+      "year": "2013-14",
+      "url": "https://cer.gov.au/document/greenhouse-and-energy-information-reporting-transfer-certificate-holders-2013-14",
+      "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2013-14",
+      "bytes": 757,
+      "sha256": "496bda6a83fa1c5c81bb405d1f331fa0e60cbd83eac3176a7fb0d91a3a598059",
+      "downloaded_utc": "2026-11-30T03:48:26Z"
+    },
+    "corp_2014-15": {
+      "table": "corp",
+      "year": "2014-15",
+      "url": "https://cer.gov.au/document/greenhouse-and-energy-information-registered-corporation-2014-15",
+      "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2014-15",
+      "bytes": 33405,
+      "sha256": "e6a03032e35765885111d24bfffadf1f97afd3ab73cf4b4044522012e3e94eaa",
+      "downloaded_utc": "2026-11-30T03:48:27Z"
+    },
+    "rtc_2014-15": {
+      "table": "rtc",
+      "year": "2014-15",
+      "url": "https://cer.gov.au/document/greenhouse-and-energy-information-reporting-transfer-certificate-holders-2014-15",
+      "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2014-15",
+      "bytes": 460,
+      "sha256": "27ee12eefb70a8b7854e3b9cf961fe2a03ff970d18314709751b842901cc6425",
+      "downloaded_utc": "2026-11-30T03:48:27Z"
+    },
+    "corp_2015-16": {
+      "table": "corp",
+      "year": "2015-16",
+      "url": "https://cer.gov.au/document/greenhouse-and-energy-information-registered-corporation-2015-160-csv",
+      "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2015-16",
+      "bytes": 29711,
+      "sha256": "2a707eec90f9859f1ce0c45d1f3e6b1b65b4ef68497d48319bc07da4af09bfe5",
+      "downloaded_utc": "2026-11-30T03:48:27Z"
+    },
+    "rtc_2015-16": {
+      "table": "rtc",
+      "year": "2015-16",
+      "url": "https://cer.gov.au/document/greenhouse-and-energy-information-reporting-transfer-certificate-holders-2015-16",
+      "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2015-16",
+      "bytes": 2116,
+      "sha256": "5342808b73f76c178dc5a31090d302d1ea7e40258f48ae3a65b564d5c99622ba",
+      "downloaded_utc": "2026-11-30T03:48:27Z"
+    },
+    "corp_2016-17": {
+      "table": "corp",
+      "year": "2016-17",
+      "url": "https://cer.gov.au/document/greenhouse-and-energy-information-registered-corporation-2016-17",
+      "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2016-17",
+      "bytes": 31161,
+      "sha256": "55a33c22ce170e1e49dba5ca024267e2974e9f5cd5b8a9d454bb14b2aaf590f9",
+      "downloaded_utc": "2026-11-30T03:48:27Z"
+    },
+    "rtc_2016-17": {
+      "table": "rtc",
+      "year": "2016-17",
+      "url": "https://cer.gov.au/document/greenhouse-and-energy-information-reporting-transfer-certificate-holders-2016-17",
+      "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2016-17",
+      "bytes": 542,
+      "sha256": "cd0f65c7021bef8bcdeac97af377313c12f6d4b0a8e062b5f450a2c2f1b728e6",
+      "downloaded_utc": "2026-11-30T03:48:27Z"
+    },
+    "corp_2017-18": {
+      "table": "corp",
+      "year": "2017-18",
+      "url": "https://cer.gov.au/document/greenhouse-and-energy-information-registered-corporation-2017-18",
+      "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2017-18",
+      "bytes": 34378,
+      "sha256": "47ca46135c5690a4d2f181fc871949d7924a81d19f0aaac523822d45dccdc8ea",
+      "downloaded_utc": "2026-11-30T03:48:27Z"
+    },
+    "rtc_2017-18": {
+      "table": "rtc",
+      "year": "2017-18",
+      "url": "https://cer.gov.au/document/greenhouse-and-energy-information-reporting-transfer-certificate-holders-2017-18",
+      "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2017-18",
+      "bytes": 569,
+      "sha256": "9069311f11c7262a4219785bbea45cccc0d4d4b12010f8e0f23236af084bbafb",
+      "downloaded_utc": "2026-11-30T03:48:27Z"
+    },
+    "corp_2018-19": {
+      "table": "corp",
+      "year": "2018-19",
+      "url": "https://cer.gov.au/document/greenhouse-and-energy-information-registered-corporation-2018-19-0",
+      "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2018-19",
+      "bytes": 34518,
+      "sha256": "1eb8f18941fa9b1b4ec046c3b2640414ab4970b7f4fc7f0acdec4832fde62aa0",
+      "downloaded_utc": "2026-11-30T03:48:27Z"
+    },
+    "rtc_2018-19": {
+      "table": "rtc",
+      "year": "2018-19",
+      "url": "https://cer.gov.au/document/greenhouse-and-energy-information-reporting-transfer-certificate-holders-2018-19-0",
+      "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2018-19",
+      "bytes": 466,
+      "sha256": "9bcb59ab2661c0df463ac190d4dff7423a6d992b71e3a335af2163c3bf0ef0ff",
+      "downloaded_utc": "2026-11-30T03:48:27Z"
+    },
+    "corp_2019-20": {
+      "table": "corp",
+      "year": "2019-20",
+      "url": "https://cer.gov.au/document/greenhouse-and-energy-information-registered-corporation-2019-20",
+      "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2019-20",
+      "bytes": 34505,
+      "sha256": "fcf5099713e3e9cfb907e83dcecfbbcc4963251a3c65a6956934636f2bb4636e",
+      "downloaded_utc": "2026-11-30T03:48:27Z"
+    },
+    "rtc_2019-20": {
+      "table": "rtc",
+      "year": "2019-20",
+      "url": "https://cer.gov.au/document/greenhouse-and-energy-information-reporting-transfer-certificate-holder-2019-20-0",
+      "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2019-20",
+      "bytes": 466,
+      "sha256": "1cfd4293296561c5a93194bcf8c1cd4b5926e7d086e956687a52d69817dfb5e1",
+      "downloaded_utc": "2026-11-30T03:48:27Z"
+    },
+    "corp_2020-21": {
+      "table": "corp",
+      "year": "2020-21",
+      "url": "https://cer.gov.au/document/greenhouse-and-energy-information-registered-corporation-2020-21",
+      "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2020-21",
+      "bytes": 34015,
+      "sha256": "d75c23391809bf9727f60dd924cd5e98f74692476be85575d3131f62edc0392b",
+      "downloaded_utc": "2026-11-30T03:48:28Z"
+    },
+    "rtc_2020-21": {
+      "table": "rtc",
+      "year": "2020-21",
+      "url": "https://cer.gov.au/document/greenhouse-and-energy-information-reporting-transfer-certificate-holder-2020-21-0",
+      "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2020-21",
+      "bytes": 405,
+      "sha256": "0ee0c50522b01b903de9f3f101a34b280f66b0e781f69c63bf71badaacf50d8e",
+      "downloaded_utc": "2026-11-30T03:48:28Z"
+    },
+    "corp_2021-22": {
+      "table": "corp",
+      "year": "2021-22",
+      "url": "https://cer.gov.au/document/greenhouse-and-energy-information-registered-corporation-2021-22-0",
+      "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2021-22",
+      "bytes": 34020,
+      "sha256": "9d9c152ff16e1d63545931efc4fafcba88fc815423f958c88c3c2e1e84634e05",
+      "downloaded_utc": "2026-11-30T03:48:28Z"
+    },
+    "rtc_2021-22": {
+      "table": "rtc",
+      "year": "2021-22",
+      "url": "https://cer.gov.au/document/greenhouse-and-energy-information-reporting-transfer-certificate-holder-2021-22",
+      "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2021-22",
+      "bytes": 406,
+      "sha256": "bcb2c9ec363ee7692fc09e3bf745ed697fba47859209a08c67f9196326199998",
+      "downloaded_utc": "2026-11-30T03:48:28Z"
+    },
+    "corp_2022-23": {
+      "table": "corp",
+      "year": "2022-23",
+      "url": "https://cer.gov.au/document/greenhouse-and-energy-information-registered-corporation-2022-23-0",
+      "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2022-23",
+      "bytes": 31894,
+      "sha256": "ad475ad911901b9c14d414b796c03ac62468a4db814e43b17ac3ede0ac9d694f",
+      "downloaded_utc": "2026-11-30T03:48:28Z"
+    },
+    "rtc_2022-23": {
+      "table": "rtc",
+      "year": "2022-23",
+      "url": "https://cer.gov.au/document/greenhouse-and-energy-information-reporting-transfer-certificate-holder-2022-23-0",
+      "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2022-23",
+      "bytes": 334,
+      "sha256": "95a37fff871bc43e985e10b4acdf9694ec2501e4612a1b141c5b129da4ab3243",
+      "downloaded_utc": "2026-11-30T03:48:28Z"
+    },
+    "corp_2023-24": {
+      "table": "corp",
+      "year": "2023-24",
+      "url": "https://cer.gov.au/document/greenhouse-and-energy-information-registered-corporation-2023-24-0",
+      "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2023-24",
+      "bytes": 31177,
+      "sha256": "f59f0f7c4240d0aa581cfce61619c24972b04b88238b28615f7a45dad1b2c7bf",
+      "downloaded_utc": "2026-11-30T03:48:28Z"
+    },
+    "rtc_2023-24": {
+      "table": "rtc",
+      "year": "2023-24",
+      "url": "https://cer.gov.au/document/greenhouse-and-energy-information-reporting-transfer-certificate-holder-2023-24-0",
+      "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2023-24",
+      "bytes": 335,
+      "sha256": "e3b209503fb0035c132ff777f93d20a9c453ded16f5ca60e78a1ac3b42763950",
+      "downloaded_utc": "2026-11-30T03:48:28Z"
+    },
+    "corp_2024-25": {
+      "table": "corp",
+      "year": "2024-25",
+      "url": "https://cer.gov.au/document/greenhouse-and-energy-information-registered-corporation-2024-25-0",
+      "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2024-25",
+      "bytes": 31535,
+      "sha256": "9f55b15d52985271207b5378434f6bf424fee166e62d82e79ed9564f3b06da11",
+      "downloaded_utc": "2026-11-30T03:48:28Z"
+    },
+    "rtc_2024-25": {
+      "table": "rtc",
+      "year": "2024-25",
+      "url": "https://cer.gov.au/document/greenhouse-and-energy-information-reporting-transfer-certificate-holder-2024-25-0",
+      "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2024-25",
+      "bytes": 391,
+      "sha256": "2e091ef8ac62d1b2d3b9f838113722179ac32452a8df127413633515d3d920db",
+      "downloaded_utc": "2026-11-30T03:48:28Z"
+    }
+  }
+}
