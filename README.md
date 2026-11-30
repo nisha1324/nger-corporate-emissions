@@ -1,0 +1,112 @@
+# Australian corporate emissions: who emits most, and who is cutting
+
+[![CI](https://github.com/nisha1324/nger-corporate-emissions/actions/workflows/ci.yml/badge.svg)](https://github.com/nisha1324/nger-corporate-emissions/actions/workflows/ci.yml)
+
+**Status: work in progress (Part 1 of 5 done).**
+
+Every large Australian company group reports its greenhouse gas emissions and energy use to the Clean Energy
+Regulator under the National Greenhouse and Energy Reporting (NGER) scheme, and the regulator publishes a table of
+them each February. A sustainability team can use it to benchmark against peers, a bank or investor to see how
+concentrated the emissions in its lending or portfolio are, and a procurement team to size the emissions in its
+supply chain.
+
+This project reads 17 years of those tables (2008-09 to 2024-25) as **a sustainability, finance or ESG analyst**
+would: how much is reported and how reliable it is, which corporations and sectors emit most, who is actually
+cutting, and how that compares with the government's Safeguard Mechanism baselines. It is SQL (DuckDB) and Python
+on real public data, with no machine learning, and will end with a star-schema model ready for Power BI.
+
+## The data
+
+- **Source:** Clean Energy Regulator (CER), [NGER reporting data and registers](https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers):
+  *Greenhouse and energy information by controlling corporation* and *by reporting transfer certificate holder*,
+  one CSV of each per reporting year (July to June), 2008-09 to 2024-25. The 2024-25 table is "information as at
+  27 February 2026".
+- **Licence:** CC BY 4.0 ([CER copyright page](https://cer.gov.au/about-us/our-policies/copyright)). Based on
+  Clean Energy Regulator material licensed under a Creative Commons Attribution 4.0 licence; this project parses,
+  combines and summarises it.
+- **Files:** 34 CSVs, about 600 KB in total, committed in [`data/raw/`](data/raw/) with their URLs and SHA-256
+  pinned in [`nger/source.py`](nger/source.py) and download times in [`data/SNAPSHOT.json`](data/SNAPSHOT.json).
+  The CER sometimes republishes a year's table after compliance work; `python scripts/download_data.py --refetch DIR`
+  shows whether anything has changed since this snapshot.
+- **National totals** stated on each year's "published data highlights" page (2014-15 on) are recorded in
+  [`data/reference/cer_national_totals.csv`](data/reference/cer_national_totals.csv), to check how much of the
+  national total the published tables cover.
+- **What it does not include:** corporations below the publication threshold (50 kt CO2-e of scope 1 + scope 2),
+  and any industry or state breakdown. NGER does not collect emissions from agriculture, forestry, private vehicles or households;
+  the CER puts its coverage at about 68% of Australia's emissions.
+
+## Roadmap
+
+| Part | What | Status |
+| --- | --- | --- |
+| 1 | **Source, snapshot and data profile**: parsing 17 years of changing layouts, 20 data-quality checks, totals against the CER's stated national totals, concentration, scope 1 vs scope 2 | done: [`results/PROFILE.md`](results/PROFILE.md) |
+| 2 | **Who is cutting**: each corporation followed across years by its ABN/ACN (through renames), change split into same-company cuts versus companies entering and leaving the table, the biggest cutters and risers, emissions per unit of energy, and the size of the double-counted power stations | next |
+| 3 | **Sectors and the Safeguard Mechanism**: the CER's facility-level Safeguard data (industry, covered emissions against baselines, 2023-24 and 2024-25): which sectors and facilities are above their baselines | planned |
+| 4 | **Star-schema model for Power BI**: fact and dimension tables as Parquet, DAX measures, check queries and a build guide | planned |
+| 5 | **Summary**: findings, ranked recommendations and limits | planned |
+
+## Part 1 findings
+
+Full report: [`results/PROFILE.md`](results/PROFILE.md).
+
+- **Reported direct emissions are falling, slowly.** Corporations in the published table emitted **294.6 Mt** of
+  scope 1 in 2024-25. That is down **13.0%** from the 2018-19 peak of 338.6 Mt, with a fall every year since.
+  Scope 2 (emissions from electricity bought) fell faster, 18.8% over the same years, to 68.8 Mt.
+- **For scope 1, the published table is in effect the national NGER total.** Corporations and RTC holders add up to
+  98.5% to 100.5% of the scope 1 total the CER states each year from 2014-15, and 94.4% to 96.8% of scope 2.
+- **A handful of corporations emit most of it.** The 10 largest emitted 46.1% of scope 1 in 2024-25; 12
+  corporations account for half and 42 for 80%, out of 398. The 16 corporations with 5 Mt or more of scope 1 + 2
+  have 56.5% of scope 1.
+- **For 152 of the 398, the electricity they buy is the bigger source.** Those corporations emit more as scope 2
+  than as scope 1: 2.8% of scope 1 but 56.4% of scope 2.
+- **The files need real cleaning before they can be compared across years.** Four column layouts, UTF-8 with and
+  without a byte-order mark and Windows-1252, footnote digits stuck to names ("Boral Limited2"), two corporations listed with no figures, ABN
+  columns holding company numbers, addresses or blanks, a one-digit ABN typo caught by its check digit, and an
+  energy column whose meaning changes (its total falls from 8,218 PJ to 3,611 PJ between 2011-12 and 2012-13).
+  Two power stations are counted twice, Callide C (noted in 11 of the 12 years from 2013-14) and Daandine (2017-18
+  to 2021-22), because each corporation with operational control reports the station in full. 8 of 9 tested quality checks pass; the one "note" is the ABN typo.
+
+**What it means for the business.** An engagement or lending programme does not need to cover hundreds of
+companies to cover most reported emissions: 12 corporations cover half. But the headline totals cannot be used to
+track an individual company or sector's progress: the number of corporations changes every year (392 to 422 since
+2010-11) and the energy measure changes. Part 2 follows the same corporations from year to year to separate real cuts from changes in who
+reports.
+
+![Emissions by year](results/charts/01_emissions_by_year.png)
+
+![Largest emitters](results/charts/02_top_emitters.png)
+
+## How to run
+
+Python 3.12.
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements-lock.txt          # exact versions the committed outputs were made with
+python scripts/download_data.py --check       # the 34 committed CSVs match the pinned hashes (no network)
+python scripts/profile_report.py              # builds data/nger.duckdb, writes results/ (Part 1)
+pytest -q
+```
+
+`python scripts/download_data.py` re-downloads any missing file; `--refetch DIR` downloads all 34 into another
+folder and compares them with the pins. `python scripts/fetch_national_totals.py` rebuilds the national totals file
+from the CER's highlights pages.
+
+**Tests.** The parser is tested on a hand-made three-file snapshot (`tests/conftest.py`: a byte-order mark, a
+Windows-1252 file, lines above the header, a corporation with no figures, a footnote, blank padding, an address in
+the ABN column, an invalid ABN) and every Part 1 query against results worked out by hand. On the real data, the
+tests check the pinned hashes, known values, that `results/PROFILE.md` and every CSV regenerate exactly, and that
+every figure in this README matches the committed results. CI also rebuilds the report and fails if anything under
+`results/` changes.
+
+## Project layout
+
+```
+nger/source.py        the 34 files: URLs, SHA-256, paths
+nger/load.py          parser for every layout (encodings, headers, odd rows, names, ABN/ACN check digits)
+nger/build.py         loads everything into DuckDB
+nger/profile.py       runs the Part 1 queries; headline figures
+sql/                  one query per table in the report, plus the quality checks
+scripts/              download, national totals, report
+results/              PROFILE.md, CSVs, charts
+```

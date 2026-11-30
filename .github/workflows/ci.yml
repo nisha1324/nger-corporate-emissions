@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-lock.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements-lock.txt
+
+      # The raw CSVs are committed (CC BY 4.0, ~600 KB), so CI needs no network:
+      # check them against the pinned hashes, rebuild the Part 1 report and fail
+      # if anything committed under results/ changes, then run the tests.
+      - name: Check the raw files
+        run: python scripts/download_data.py --check
+
+      - name: Rebuild the Part 1 report
+        run: |
+          python scripts/profile_report.py
+          git diff --exit-code -- results/
+
+      - name: pytest
+        run: pytest -q -rs
