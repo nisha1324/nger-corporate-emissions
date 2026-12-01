@@ -16,6 +16,13 @@ gen_2024-25   the current 14-column layout (Windows-1252, two lines above the he
               DELTA and OMEGA PTY LTD, which is not in the corporate table (5,000 t: counted once); Split
               Station under ALPHA (10,000 t) and BETA HOLDINGS (5,000 t), different figures (not a double
               count); a station with no report; a corporate-total row cut short after the scope columns.
+Safeguard tables (data/raw/safeguard/ layout; expected results worked by hand in tests/test_safeguard.py):
+safeguard_2023-24  Windows-1252 (an en dash in a name): Alpha Mine (coal, 70,000 t short, ACCUs issued added
+                   back), Beta Mine split between two responsible emitters (one 20,000 t short, one 10,000 t of
+                   headroom), Gamma Gas Plant (100,000 t of headroom), a 58B eligible facility (left out of the
+                   scheme totals) and Epsilon Plant on a multi-year monitoring period (still 50,000 t above).
+safeguard_2024-25  UTF-8: Alpha Mine (90,000 t short, ACCUs deemed surrendered, a note over two lines), Gamma,
+                   a facility with no baseline ("N/A") and a national transport facility.
 """
 from __future__ import annotations
 
@@ -110,6 +117,60 @@ def write_fixture(raw: Path) -> None:
         'ZETA PTY LTD,"30,000","1,000","100,000"\n')
 
 
+SG_FILES = {
+    "safeguard_2023-24": {"table": "safeguard", "year": "2023-24", "format": "csv"},
+    "safeguard_2024-25": {"table": "safeguard", "year": "2024-25", "format": "csv"},
+}
+SG_HEADER = ("Facility name,Responsible emitter,State/Territory of operation,ANZSIC,ERC,Baseline emissions number,"
+             "Covered emissions,Borrowing adjustment amount,ACCUs issued,ACCUs deemed surrendered,ACCUs surrendered,"
+             "SMCs surrendered,Net emissions number,Net position number,SMCs issued,Units relinquished,"
+             "Cumulative MYMP net emissions number,Cumulative MYMP net position number,GHG Carbon dioxide,"
+             "GHG Methane,GHG Nitrous oxide,GHG Other,Notes\r\n")
+SG_MYMP = "Please refer to the Multi-year monitoring period reported emissions data table for more information."
+
+
+def write_sg_fixture(sg: Path) -> None:
+    sg.mkdir(parents=True, exist_ok=True)
+    rows_2324 = [
+        'Alpha Mine,ALPHA COAL PTY LTD,QLD,Coal mining (060),0.951,"200,000","260,000",0,"10,000",0,"50,000",'
+        '"20,000","200,000",0,0,0,-,-,"60,000","200,000",0,0,-',
+        'Beta Mine,OLD OWNER PTY LTD,WA,Metal ore mining (080),0.951,"100,000","120,000",0,0,0,"20,000",0,'
+        '"100,000",0,0,0,-,-,"120,000",0,0,0,-',
+        'Beta Mine,NEW OWNER PTY LTD,WA,Metal ore mining (080),0.951,"100,000","90,000",0,0,0,0,0,"90,000",'
+        '"-10,000","10,000",0,-,-,"90,000",0,0,0,-',
+        'Gamma Gas Plant,GAMMA ENERGY LTD,WA,Oil and gas extraction (070),0.951,"1,000,000","900,000",0,0,0,0,0,'
+        '"900,000","-100,000","100,000",0,-,-,"850,000","50,000",0,0,-',
+        'Delta Smelter – Small,DELTA METALS LIMITED,NSW,Basic non-ferrous metal manufacturing (213),0.951,'
+        '"100,000","60,000",0,0,0,0,0,"60,000","-40,000","40,000",0,-,-,"60,000",0,0,0,'
+        'The facility is an eligible facility under 58B.',
+        'Epsilon Plant,EPSILON CHEMICALS PTY LTD,QLD,Other basic chemical product manufacturing (189),0.990,'
+        f'"300,000","350,000",0,0,0,0,0,"350,000","50,000",0,0,"500,000","20,000","340,000",0,"10,000",0,{SG_MYMP}',
+    ]
+    (sg / "safeguard_2023-24.csv").write_bytes((SG_HEADER + "\r\n".join(rows_2324) + "\r\n").encode("cp1252"))
+    rows_2425 = [
+        'Alpha Mine,ALPHA COAL PTY LTD,QLD,Coal mining (060),0.902,"180,000","270,000",0,0,"20,000","50,000",'
+        '"20,000","180,000",0,0,0,-,-,"70,000","200,000",0,0,"As the facility surrendered 30% or more of its '
+        'baseline in ACCUs, see the letter.\n\nSecond paragraph."',
+        'Gamma Gas Plant,GAMMA ENERGY LTD,WA,Oil and gas extraction (070),0.902,"900,000","880,000",0,0,0,0,0,'
+        '"880,000","-20,000","20,000",0,-,-,"830,000","50,000",0,0,-',
+        'Zeta Works,ZETA FOODS PTY LTD,QLD,Meat and meat product manufacturing (111),0.902,N/A,"110,000",0,0,0,0,'
+        '0,"110,000",N/A,0,0,-,-,"110,000",0,0,0,The facility has no production variable applicable to its '
+        'activities and therefore no baseline has been set by the CER.',
+        'Eta Air National Transport Facility,ETA AIR LTD,National,Air and space transport (490),0.902,"500,000",'
+        '"480,000",0,0,0,0,0,"480,000","-20,000",0,0,-,-,"475,000",0,"5,000",0,-',
+    ]
+    (sg / "safeguard_2024-25.csv").write_bytes((SG_HEADER + "\r\n".join(rows_2425) + "\r\n").encode("utf-8"))
+
+
+def write_sg_headlines(path: Path) -> None:
+    path.write_text(
+        "year,metric,value,unit,stated_as,source_url,retrieved\n"
+        "2023-24,covered_facilities,4,facilities,4 facilities,https://example.org,2026-12-01\n"
+        "2023-24,smcs_issued,0.11,million units,0.11 million,https://example.org,2026-12-01\n"
+        "2024-25,covered_emissions,1.7,Mt,1.7 Mt,https://example.org,2026-12-01\n"
+        "2024-25,total_excess,0.2,Mt,0.2 Mt,https://example.org,2026-12-01\n")
+
+
 @pytest.fixture(scope="session")
 def fixture_dirs(tmp_path_factory) -> dict:
     root = tmp_path_factory.mktemp("nger_fixture")
@@ -119,8 +180,12 @@ def fixture_dirs(tmp_path_factory) -> dict:
     totals = root / "totals.csv"
     totals.write_text("year,scope1_mt,scope2_mt,net_energy_pj,source_url,retrieved\n"
                       "2024-25,1.1,0.42,6.0,https://example.org,2026-11-30\n")
-    db = build.build(root / "fixture.duckdb", raw, FILES, totals, raw / "generation", GEN_FILES)
-    return {"raw": raw, "gen": raw / "generation", "db": db, "totals": totals}
+    write_sg_fixture(raw / "safeguard")
+    sg_headlines = root / "sg_headlines.csv"
+    write_sg_headlines(sg_headlines)
+    db = build.build(root / "fixture.duckdb", raw, FILES, totals, raw / "generation", GEN_FILES,
+                     raw / "safeguard", SG_FILES, sg_headlines)
+    return {"raw": raw, "gen": raw / "generation", "sg": raw / "safeguard", "db": db, "totals": totals}
 
 
 @pytest.fixture(scope="session")

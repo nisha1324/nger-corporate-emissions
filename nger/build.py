@@ -10,6 +10,9 @@ Tables:
     generation       the CER's designated generation facility tables (power stations; nger.generation)
     station_reports  view: power-station rows linked to that year's corporate entity (sql/station_reports.sql)
     station_double_counts  view: stations reported in full by more than one corporation (sql/station_double_counts.sql)
+    safeguard        the CER's Safeguard Mechanism baselines and emissions tables (nger.safeguard)
+    safeguard_facilities  view: Safeguard rows with the shortfall against the baseline (sql/safeguard_facilities.sql)
+    safeguard_headlines   the CER's stated Safeguard scheme totals, from data/reference/cer_safeguard_headlines.csv
 """
 from __future__ import annotations
 
@@ -17,14 +20,17 @@ from pathlib import Path
 
 import duckdb
 
-from nger import entities, generation, load, source
+from nger import entities, generation, load, safeguard, source
 
 
 def build(db_path: Path = source.DB_PATH, raw_dir: Path = source.RAW_DIR,
           files: dict | None = None, totals_csv: Path | None = None,
-          gen_dir: Path | None = None, gen_files: dict | None = None) -> Path:
+          gen_dir: Path | None = None, gen_files: dict | None = None,
+          sg_dir: Path | None = None, sg_files: dict | None = None, sg_headlines_csv: Path | None = None) -> Path:
     filings = load.load_all(raw_dir, files)
     gen = generation.load_all(gen_dir or source.GEN_DIR, gen_files)
+    sg = safeguard.load_all(sg_dir or source.SAFEGUARD_DIR, sg_files)
+    sg_headlines_csv = sg_headlines_csv or source.REFERENCE_DIR / "cer_safeguard_headlines.csv"
     footnotes = load.load_footnotes(raw_dir, files)
     ents, suspects = entities.resolve(filings)
     totals_csv = totals_csv or source.REFERENCE_DIR / "cer_national_totals.csv"
@@ -47,6 +53,13 @@ def build(db_path: Path = source.DB_PATH, raw_dir: Path = source.RAW_DIR,
         con.execute("CREATE TABLE generation AS SELECT * FROM generation_df")
         con.execute((source.ROOT / "sql" / "station_reports.sql").read_text())
         con.execute((source.ROOT / "sql" / "station_double_counts.sql").read_text())
+        con.register("safeguard_df", sg)
+        con.execute("CREATE TABLE safeguard AS SELECT * FROM safeguard_df")
+        con.execute((source.ROOT / "sql" / "safeguard_facilities.sql").read_text())
+        con.execute("CREATE TABLE safeguard_headlines AS SELECT * FROM read_csv(?, header = true, "
+                    "columns = {'year': 'VARCHAR', 'metric': 'VARCHAR', 'value': 'DOUBLE', 'unit': 'VARCHAR', "
+                    "'stated_as': 'VARCHAR', 'source_url': 'VARCHAR', 'retrieved': 'DATE'})",
+                    [str(sg_headlines_csv)])
         con.execute("CREATE TABLE national_totals AS SELECT * FROM read_csv(?, header = true, "
                     "columns = {'year': 'VARCHAR', 'scope1_mt': 'DOUBLE', 'scope2_mt': 'DOUBLE', "
                     "'net_energy_pj': 'DOUBLE', 'source_url': 'VARCHAR', 'retrieved': 'DATE'})",
