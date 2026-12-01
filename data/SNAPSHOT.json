@@ -1,5 +1,5 @@
 {
-  "source": "Clean Energy Regulator, National Greenhouse and Energy Reporting (NGER) corporate data",
+  "source": "Clean Energy Regulator, National Greenhouse and Energy Reporting (NGER) corporate and designated generation facility data",
   "licence": "CC BY 4.0",
   "attribution": "Based on Clean Energy Regulator material licensed under a Creative Commons Attribution 4.0 licence.",
   "files": {
@@ -10,7 +10,8 @@
       "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2008-09",
       "bytes": 14195,
       "sha256": "f04aeefb9c6eb4efe23bcd798b32b3752bb300c66bea6b1fedfd4a2708f709c3",
-      "downloaded_utc": "2026-11-30T03:48:25Z"
+      "downloaded_utc": "2026-11-30T03:48:25Z",
+      "path": "data/raw/corp_2008-09.csv"
     },
     "rtc_2008-09": {
       "table": "rtc",
@@ -19,7 +20,8 @@
       "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2008-09",
       "bytes": 268,
       "sha256": "5d3ba36af7b820c77f82839e74db7f033c018877131bea7b1a235fec3c3ccb01",
-      "downloaded_utc": "2026-11-30T03:48:26Z"
+      "downloaded_utc": "2026-11-30T03:48:26Z",
+      "path": "data/raw/rtc_2008-09.csv"
     },
     "corp_2009-10": {
       "table": "corp",
@@ -28,7 +30,8 @@
       "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2009-10",
       "bytes": 17811,
       "sha256": "c31e000575042d222f65b65d2d09b1af5944258e668ca9f9235d23ba6601deef",
-      "downloaded_utc": "2026-11-30T03:48:26Z"
+      "downloaded_utc": "2026-11-30T03:48:26Z",
+      "path": "data/raw/corp_2009-10.csv"
     },
     "rtc_2009-10": {
       "table": "rtc",
@@ -37,7 +40,8 @@
       "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2009-10",
       "bytes": 390,
       "sha256": "b2aa0ec0c62339cabae758986a09ca89a40318dfb5108134b668395c4b25768d",
-      "downloaded_utc": "2026-11-30T03:48:26Z"
+      "downloaded_utc": "2026-11-30T03:48:26Z",
+      "path": "data/raw/rtc_2009-10.csv"
     },
     "corp_2010-11": {
       "table": "corp",
@@ -46,7 +50,8 @@
       "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2010-11",
       "bytes": 25130,
       "sha256": "5f005de06d063bad4f2349241e531ba046cd25847298bb0fa5efe506280040ff",
-      "downloaded_utc": "2026-11-30T03:48:26Z"
+      "downloaded_utc": "2026-11-30T03:48:26Z",
+      "path": "data/raw/corp_2010-11.csv"
     },
     "rtc_2010-11": {
       "table": "rtc",
@@ -55,7 +60,8 @@
       "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2010-11",
       "bytes": 930,
       "sha256": "d864629f4e7baa065c440a89af2016d83f35459e15f46258c874751faf180a86",
-      "downloaded_utc": "2026-11-30T03:48:26Z"
+      "downloaded_utc": "2026-11-30T03:48:26Z",
+      "path": "data/raw/rtc_2010-11.csv"
     },
     "corp_2011-12": {
       "table": "corp",
@@ -64,7 +70,8 @@
       "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2011-12",
       "bytes": 29485,
       "sha256": "7c45c879f3d08624ac15058d5ee5ded164193f368e5509937de62f3ae4e4abb6",
-      "downloaded_utc": "2026-11-30T03:48:26Z"
+      "downloaded_utc": "2026-11-30T03:48:26Z",
+      "path": "data/raw/corp_2011-12.csv"
     },
     "rtc_2011-12": {
       "table": "rtc",
@@ -73,7 +80,8 @@
       "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2011-12",
       "bytes": 1066,
       "sha256": "478adec51da4d6f962dc44eefcbcac02045e312d7e939a81833805c0450c8afe",
-      "downloaded_utc": "2026-11-30T03:48:26Z"
+      "downloaded_utc": "2026-11-30T03:48:26Z",
+      "path": "data/raw/rtc_2011-12.csv"
     },
     "corp_2012-13": {
       "table": "corp",
@@ -82,7 +90,8 @@
       "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2012-13",
       "bytes": 28323,
       "sha256": "7ffca9b7ab792f996edfcd7a3d48b0dc7e8d09ccdbc6c52f1f73ffb190875698",
-      "downloaded_utc": "2026-11-30T03:48:26Z"
+      "downloaded_utc": "2026-11-30T03:48:26Z",
+      "path": "data/raw/corp_2012-13.csv"
     },
     "rtc_2012-13": {
       "table": "rtc",
@@ -91,7 +100,8 @@
       "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2012-13",
       "bytes": 328,
       "sha256": "5c0be045a65faa2891cedf495c9c2845dcd012ee294264e94488363659af1c13",
-      "downloaded_utc": "2026-11-30T03:48:26Z"
+      "downloaded_utc": "2026-11-30T03:48:26Z",
+      "path": "data/raw/rtc_2012-13.csv"
     },
     "corp_2013-14": {
       "table": "corp",
@@ -100,7 +110,8 @@
       "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2013-14",
       "bytes": 33456,
       "sha256": "791ef3897e96e4ce1c82e030f18b35125f07fce43b5893e1eda75b6615724e76",
-      "downloaded_utc": "2026-11-30T03:48:26Z"
+      "downloaded_utc": "2026-11-30T03:48:26Z",
+      "path": "data/raw/corp_2013-14.csv"
     },
     "rtc_2013-14": {
       "table": "rtc",
@@ -109,7 +120,8 @@
       "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2013-14",
       "bytes": 757,
       "sha256": "496bda6a83fa1c5c81bb405d1f331fa0e60cbd83eac3176a7fb0d91a3a598059",
-      "downloaded_utc": "2026-11-30T03:48:26Z"
+      "downloaded_utc": "2026-11-30T03:48:26Z",
+      "path": "data/raw/rtc_2013-14.csv"
     },
     "corp_2014-15": {
       "table": "corp",
@@ -118,7 +130,8 @@
       "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2014-15",
       "bytes": 33405,
       "sha256": "e6a03032e35765885111d24bfffadf1f97afd3ab73cf4b4044522012e3e94eaa",
-      "downloaded_utc": "2026-11-30T03:48:27Z"
+      "downloaded_utc": "2026-11-30T03:48:27Z",
+      "path": "data/raw/corp_2014-15.csv"
     },
     "rtc_2014-15": {
       "table": "rtc",
@@ -127,7 +140,8 @@
       "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2014-15",
       "bytes": 460,
       "sha256": "27ee12eefb70a8b7854e3b9cf961fe2a03ff970d18314709751b842901cc6425",
-      "downloaded_utc": "2026-11-30T03:48:27Z"
+      "downloaded_utc": "2026-11-30T03:48:27Z",
+      "path": "data/raw/rtc_2014-15.csv"
     },
     "corp_2015-16": {
       "table": "corp",
@@ -136,7 +150,8 @@
       "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2015-16",
       "bytes": 29711,
       "sha256": "2a707eec90f9859f1ce0c45d1f3e6b1b65b4ef68497d48319bc07da4af09bfe5",
-      "downloaded_utc": "2026-11-30T03:48:27Z"
+      "downloaded_utc": "2026-11-30T03:48:27Z",
+      "path": "data/raw/corp_2015-16.csv"
     },
     "rtc_2015-16": {
       "table": "rtc",
@@ -145,7 +160,8 @@
       "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2015-16",
       "bytes": 2116,
       "sha256": "5342808b73f76c178dc5a31090d302d1ea7e40258f48ae3a65b564d5c99622ba",
-      "downloaded_utc": "2026-11-30T03:48:27Z"
+      "downloaded_utc": "2026-11-30T03:48:27Z",
+      "path": "data/raw/rtc_2015-16.csv"
     },
     "corp_2016-17": {
       "table": "corp",
@@ -154,7 +170,8 @@
       "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2016-17",
       "bytes": 31161,
       "sha256": "55a33c22ce170e1e49dba5ca024267e2974e9f5cd5b8a9d454bb14b2aaf590f9",
-      "downloaded_utc": "2026-11-30T03:48:27Z"
+      "downloaded_utc": "2026-11-30T03:48:27Z",
+      "path": "data/raw/corp_2016-17.csv"
     },
     "rtc_2016-17": {
       "table": "rtc",
@@ -163,7 +180,8 @@
       "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2016-17",
       "bytes": 542,
       "sha256": "cd0f65c7021bef8bcdeac97af377313c12f6d4b0a8e062b5f450a2c2f1b728e6",
-      "downloaded_utc": "2026-11-30T03:48:27Z"
+      "downloaded_utc": "2026-11-30T03:48:27Z",
+      "path": "data/raw/rtc_2016-17.csv"
     },
     "corp_2017-18": {
       "table": "corp",
@@ -172,7 +190,8 @@
       "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2017-18",
       "bytes": 34378,
       "sha256": "47ca46135c5690a4d2f181fc871949d7924a81d19f0aaac523822d45dccdc8ea",
-      "downloaded_utc": "2026-11-30T03:48:27Z"
+      "downloaded_utc": "2026-11-30T03:48:27Z",
+      "path": "data/raw/corp_2017-18.csv"
     },
     "rtc_2017-18": {
       "table": "rtc",
@@ -181,7 +200,8 @@
       "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2017-18",
       "bytes": 569,
       "sha256": "9069311f11c7262a4219785bbea45cccc0d4d4b12010f8e0f23236af084bbafb",
-      "downloaded_utc": "2026-11-30T03:48:27Z"
+      "downloaded_utc": "2026-11-30T03:48:27Z",
+      "path": "data/raw/rtc_2017-18.csv"
     },
     "corp_2018-19": {
       "table": "corp",
@@ -190,7 +210,8 @@
       "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2018-19",
       "bytes": 34518,
       "sha256": "1eb8f18941fa9b1b4ec046c3b2640414ab4970b7f4fc7f0acdec4832fde62aa0",
-      "downloaded_utc": "2026-11-30T03:48:27Z"
+      "downloaded_utc": "2026-11-30T03:48:27Z",
+      "path": "data/raw/corp_2018-19.csv"
     },
     "rtc_2018-19": {
       "table": "rtc",
@@ -199,7 +220,8 @@
       "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2018-19",
       "bytes": 466,
       "sha256": "9bcb59ab2661c0df463ac190d4dff7423a6d992b71e3a335af2163c3bf0ef0ff",
-      "downloaded_utc": "2026-11-30T03:48:27Z"
+      "downloaded_utc": "2026-11-30T03:48:27Z",
+      "path": "data/raw/rtc_2018-19.csv"
     },
     "corp_2019-20": {
       "table": "corp",
@@ -208,7 +230,8 @@
       "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2019-20",
       "bytes": 34505,
       "sha256": "fcf5099713e3e9cfb907e83dcecfbbcc4963251a3c65a6956934636f2bb4636e",
-      "downloaded_utc": "2026-11-30T03:48:27Z"
+      "downloaded_utc": "2026-11-30T03:48:27Z",
+      "path": "data/raw/corp_2019-20.csv"
     },
     "rtc_2019-20": {
       "table": "rtc",
@@ -217,7 +240,8 @@
       "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2019-20",
       "bytes": 466,
       "sha256": "1cfd4293296561c5a93194bcf8c1cd4b5926e7d086e956687a52d69817dfb5e1",
-      "downloaded_utc": "2026-11-30T03:48:27Z"
+      "downloaded_utc": "2026-11-30T03:48:27Z",
+      "path": "data/raw/rtc_2019-20.csv"
     },
     "corp_2020-21": {
       "table": "corp",
@@ -226,7 +250,8 @@
       "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2020-21",
       "bytes": 34015,
       "sha256": "d75c23391809bf9727f60dd924cd5e98f74692476be85575d3131f62edc0392b",
-      "downloaded_utc": "2026-11-30T03:48:28Z"
+      "downloaded_utc": "2026-11-30T03:48:28Z",
+      "path": "data/raw/corp_2020-21.csv"
     },
     "rtc_2020-21": {
       "table": "rtc",
@@ -235,7 +260,8 @@
       "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2020-21",
       "bytes": 405,
       "sha256": "0ee0c50522b01b903de9f3f101a34b280f66b0e781f69c63bf71badaacf50d8e",
-      "downloaded_utc": "2026-11-30T03:48:28Z"
+      "downloaded_utc": "2026-11-30T03:48:28Z",
+      "path": "data/raw/rtc_2020-21.csv"
     },
     "corp_2021-22": {
       "table": "corp",
@@ -244,7 +270,8 @@
       "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2021-22",
       "bytes": 34020,
       "sha256": "9d9c152ff16e1d63545931efc4fafcba88fc815423f958c88c3c2e1e84634e05",
-      "downloaded_utc": "2026-11-30T03:48:28Z"
+      "downloaded_utc": "2026-11-30T03:48:28Z",
+      "path": "data/raw/corp_2021-22.csv"
     },
     "rtc_2021-22": {
       "table": "rtc",
@@ -253,7 +280,8 @@
       "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2021-22",
       "bytes": 406,
       "sha256": "bcb2c9ec363ee7692fc09e3bf745ed697fba47859209a08c67f9196326199998",
-      "downloaded_utc": "2026-11-30T03:48:28Z"
+      "downloaded_utc": "2026-11-30T03:48:28Z",
+      "path": "data/raw/rtc_2021-22.csv"
     },
     "corp_2022-23": {
       "table": "corp",
@@ -262,7 +290,8 @@
       "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2022-23",
       "bytes": 31894,
       "sha256": "ad475ad911901b9c14d414b796c03ac62468a4db814e43b17ac3ede0ac9d694f",
-      "downloaded_utc": "2026-11-30T03:48:28Z"
+      "downloaded_utc": "2026-11-30T03:48:28Z",
+      "path": "data/raw/corp_2022-23.csv"
     },
     "rtc_2022-23": {
       "table": "rtc",
@@ -271,7 +300,8 @@
       "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2022-23",
       "bytes": 334,
       "sha256": "95a37fff871bc43e985e10b4acdf9694ec2501e4612a1b141c5b129da4ab3243",
-      "downloaded_utc": "2026-11-30T03:48:28Z"
+      "downloaded_utc": "2026-11-30T03:48:28Z",
+      "path": "data/raw/rtc_2022-23.csv"
     },
     "corp_2023-24": {
       "table": "corp",
@@ -280,7 +310,8 @@
       "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2023-24",
       "bytes": 31177,
       "sha256": "f59f0f7c4240d0aa581cfce61619c24972b04b88238b28615f7a45dad1b2c7bf",
-      "downloaded_utc": "2026-11-30T03:48:28Z"
+      "downloaded_utc": "2026-11-30T03:48:28Z",
+      "path": "data/raw/corp_2023-24.csv"
     },
     "rtc_2023-24": {
       "table": "rtc",
@@ -289,7 +320,8 @@
       "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2023-24",
       "bytes": 335,
       "sha256": "e3b209503fb0035c132ff777f93d20a9c453ded16f5ca60e78a1ac3b42763950",
-      "downloaded_utc": "2026-11-30T03:48:28Z"
+      "downloaded_utc": "2026-11-30T03:48:28Z",
+      "path": "data/raw/rtc_2023-24.csv"
     },
     "corp_2024-25": {
       "table": "corp",
@@ -298,7 +330,8 @@
       "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2024-25",
       "bytes": 31535,
       "sha256": "9f55b15d52985271207b5378434f6bf424fee166e62d82e79ed9564f3b06da11",
-      "downloaded_utc": "2026-11-30T03:48:28Z"
+      "downloaded_utc": "2026-11-30T03:48:28Z",
+      "path": "data/raw/corp_2024-25.csv"
     },
     "rtc_2024-25": {
       "table": "rtc",
@@ -307,7 +340,138 @@
       "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/corporate-emissions-and-energy-data-2024-25",
       "bytes": 391,
       "sha256": "2e091ef8ac62d1b2d3b9f838113722179ac32452a8df127413633515d3d920db",
-      "downloaded_utc": "2026-11-30T03:48:28Z"
+      "downloaded_utc": "2026-11-30T03:48:28Z",
+      "path": "data/raw/rtc_2024-25.csv"
+    },
+    "gen_2012-13": {
+      "table": "gen",
+      "year": "2012-13",
+      "url": "https://cer.gov.au/document/greenhouse-and-energy-information-designated-generation-facilities-2012-13",
+      "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/electricity-sector-emissions-and-generation-data-2012-13",
+      "path": "data/raw/generation/gen_2012-13.csv",
+      "bytes": 33836,
+      "sha256": "9b23f75bc348e2079eb9544e22a0b2e69a231110a0bff919325ba3267a73c9e4",
+      "downloaded_utc": "2026-12-01T03:36:15Z"
+    },
+    "gen_2013-14": {
+      "table": "gen",
+      "year": "2013-14",
+      "url": "https://cer.gov.au/document/greenhouse-and-energy-information-designated-generation-facilities-2013-14",
+      "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/electricity-sector-emissions-and-generation-data-2013-14",
+      "path": "data/raw/generation/gen_2013-14.csv",
+      "bytes": 37100,
+      "sha256": "921e46305a2a5bc4e6e99429c11525277d1c4c6ee22f25b6b70f80f604135aa6",
+      "downloaded_utc": "2026-12-01T03:36:15Z"
+    },
+    "gen_2014-15": {
+      "table": "gen",
+      "year": "2014-15",
+      "url": "https://cer.gov.au/document/greenhouse-and-energy-information-designated-generation-facilities-2014-15",
+      "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/electricity-sector-emissions-and-generation-data-2014-15",
+      "path": "data/raw/generation/gen_2014-15.csv",
+      "bytes": 48908,
+      "sha256": "8c72cf790bbd2a1a508b45681ec14f8198f1fb69e25fc3106cced5bf7cac22e4",
+      "downloaded_utc": "2026-12-01T03:36:16Z"
+    },
+    "gen_2015-16": {
+      "table": "gen",
+      "year": "2015-16",
+      "url": "https://cer.gov.au/document/greenhouse-and-energy-information-designated-generation-facilities-2015-16",
+      "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/electricity-sector-emissions-and-generation-data-2015-16",
+      "path": "data/raw/generation/gen_2015-16.csv",
+      "bytes": 54360,
+      "sha256": "034cae414e99e4c41ff07b06c29a940a2d19b94a32daff9cb93b9ac11c9e36fa",
+      "downloaded_utc": "2026-12-01T03:36:16Z"
+    },
+    "gen_2016-17": {
+      "table": "gen",
+      "year": "2016-17",
+      "url": "https://cer.gov.au/document/greenhouse-and-energy-information-designated-generation-facilities-2016-17",
+      "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/electricity-sector-emissions-and-generation-data-2016-17",
+      "path": "data/raw/generation/gen_2016-17.csv",
+      "bytes": 58868,
+      "sha256": "94a027bcc9bca12589764c1c29cd3f7dacbebdae24aee08fb08676fd0161a065",
+      "downloaded_utc": "2026-12-01T03:36:16Z"
+    },
+    "gen_2017-18": {
+      "table": "gen",
+      "year": "2017-18",
+      "url": "https://cer.gov.au/document/greenhouse-and-energy-information-designated-generation-facilities-2017-18",
+      "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/electricity-sector-emissions-and-generation-data-2017-18",
+      "path": "data/raw/generation/gen_2017-18.csv",
+      "bytes": 61745,
+      "sha256": "e6897f77bcce8087677d3b936d2ec5eb428d018626e82906e9f8818197dcea6e",
+      "downloaded_utc": "2026-12-01T03:36:16Z"
+    },
+    "gen_2018-19": {
+      "table": "gen",
+      "year": "2018-19",
+      "url": "https://cer.gov.au/document/greenhouse-and-energy-information-designated-generation-facilities-2018-19",
+      "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/electricity-sector-emissions-and-generation-data-2018-19",
+      "path": "data/raw/generation/gen_2018-19.csv",
+      "bytes": 69532,
+      "sha256": "714664ebb7d2164ed63faea2a658ddef952302ea78cfd57b86b4ebf97d76726f",
+      "downloaded_utc": "2026-12-01T03:36:16Z"
+    },
+    "gen_2019-20": {
+      "table": "gen",
+      "year": "2019-20",
+      "url": "https://cer.gov.au/document/greenhouse-and-energy-information-designated-generation-facility-2019-20-0",
+      "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/electricity-sector-emissions-and-generation-data-2019-20",
+      "path": "data/raw/generation/gen_2019-20.xlsx",
+      "bytes": 86463,
+      "sha256": "d4304b1b9020325c0b2bf53ba7ebb8a2c68812c266abfaea85bcb24588b9a35e",
+      "downloaded_utc": "2026-12-01T03:36:16Z"
+    },
+    "gen_2020-21": {
+      "table": "gen",
+      "year": "2020-21",
+      "url": "https://cer.gov.au/document/greenhouse-and-energy-information-designated-generation-facility-2020-21-0",
+      "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/electricity-sector-emissions-and-generation-data-2020-21",
+      "path": "data/raw/generation/gen_2020-21.csv",
+      "bytes": 77549,
+      "sha256": "56af8bab8fbcc5765f6a6c11661c5ea0b3fc1b9241f71d4745200a4fd878bdc3",
+      "downloaded_utc": "2026-12-01T03:36:16Z"
+    },
+    "gen_2021-22": {
+      "table": "gen",
+      "year": "2021-22",
+      "url": "https://cer.gov.au/document/greenhouse-and-energy-information-designated-generation-facility-2021-22",
+      "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/electricity-sector-emissions-and-generation-data-2021-22",
+      "path": "data/raw/generation/gen_2021-22.csv",
+      "bytes": 81841,
+      "sha256": "19ae5d7f01993d4c4b68b5455b8d737adcec53693ebdbb392041e1199f1c951b",
+      "downloaded_utc": "2026-12-01T03:36:16Z"
+    },
+    "gen_2022-23": {
+      "table": "gen",
+      "year": "2022-23",
+      "url": "https://cer.gov.au/document/greenhouse-and-energy-information-designated-generation-facility-2022-23-0",
+      "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/electricity-sector-emissions-and-generation-data-2022-23",
+      "path": "data/raw/generation/gen_2022-23.csv",
+      "bytes": 81653,
+      "sha256": "ca227741d06bbc9af1ecab43849cff042a65e5cc41d987e8f5e61accd76e0f32",
+      "downloaded_utc": "2026-12-01T03:36:17Z"
+    },
+    "gen_2023-24": {
+      "table": "gen",
+      "year": "2023-24",
+      "url": "https://cer.gov.au/document/greenhouse-and-energy-information-designated-generation-facility-2023-24-0",
+      "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/electricity-sector-emissions-and-generation-data-2023-24",
+      "path": "data/raw/generation/gen_2023-24.csv",
+      "bytes": 90014,
+      "sha256": "42b9f21e2274d187d01bfe9edf95113a0df47aab5e6dfefcb6c08b6800df0acb",
+      "downloaded_utc": "2026-12-01T03:36:17Z"
+    },
+    "gen_2024-25": {
+      "table": "gen",
+      "year": "2024-25",
+      "url": "https://cer.gov.au/document/greenhouse-and-energy-information-designated-generation-facility-2024-25-0",
+      "page": "https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers/electricity-sector-emissions-and-generation-data-2024-25",
+      "path": "data/raw/generation/gen_2024-25.csv",
+      "bytes": 94807,
+      "sha256": "cf29fbdbc46a802fe1c925b31aa0c4ad5b747af429c54f259f96745b9a73a648",
+      "downloaded_utc": "2026-12-01T03:36:17Z"
     }
   }
 }

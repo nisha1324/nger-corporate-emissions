@@ -2,4 +2,5 @@ duckdb>=1.1
 numpy>=2
 pandas>=2.2,<3
 matplotlib>=3.8
+openpyxl>=3.1          # the 2019-20 power-station table is published as xlsx only
 pytest>=8.0

@@ -6,6 +6,8 @@ cycler==0.12.1
     # via matplotlib
 duckdb==2.0.1
     # via -r requirements.txt
+et-xmlfile==2.0.0
+    # via openpyxl
 fonttools==4.69.1
     # via matplotlib
 iniconfig==2.3.1
@@ -20,6 +22,8 @@ numpy==2.5.5
     #   contourpy
     #   matplotlib
     #   pandas
+openpyxl==3.1.5
+    # via -r requirements.txt
 packaging==26.4
     # via
     #   matplotlib

@@ -1,13 +1,19 @@
-"""Download the 34 NGER corporate CSVs from cer.gov.au and check them against the pinned hashes.
+"""Download the NGER files from cer.gov.au and check them against the pinned hashes.
 
-    python scripts/download_data.py                 # download any file missing from data/raw/, then check all 34
+    python scripts/download_data.py                 # download any file missing from data/raw/, then check all 47
     python scripts/download_data.py --check         # check data/raw/ only; never touches the network
-    python scripts/download_data.py --refetch DIR   # download all 34 again into DIR and compare with the pins
+    python scripts/download_data.py --refetch DIR   # download all 47 again into DIR and compare with the pins
 
-The files are small (~600 KB) and CC BY 4.0, so they are committed in data/raw/ and the analysis
-never needs the network. The CER sometimes republishes a year's table after compliance work
-("We may periodically republish NGER data"); `--refetch` shows whether that has happened since
-the snapshot. A changed file fails the check rather than being analysed silently.
+Two sets of files, all pinned in nger/source.py:
+
+* the 34 corporate tables (controlling corporations and RTC holders, 2008-09 to 2024-25), in data/raw/;
+* the 13 tables of designated generation facilities (power stations, 2012-13 to 2024-25), in
+  data/raw/generation/ (CSV, except 2019-20, which the CER publishes as xlsx only).
+
+The files are small (~1.5 MB) and CC BY 4.0, so they are committed and the analysis never needs
+the network. The CER sometimes republishes a year's table after compliance work ("We may
+periodically republish NGER data"); `--refetch` shows whether that has happened since the
+snapshot. A changed file fails the check rather than being analysed silently.
 """
 from __future__ import annotations
 
@@ -22,6 +28,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from nger import source  # noqa: E402
 
 USER_AGENT = "Mozilla/5.0 (compatible; portfolio data analysis; one-off download)"
+CONTENT_TYPES = {"csv": "text/csv", "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}
 
 
 def fetch(url: str, timeout: int = 60) -> tuple[bytes, str | None]:
@@ -30,32 +37,39 @@ def fetch(url: str, timeout: int = 60) -> tuple[bytes, str | None]:
         return resp.read(), resp.headers.get("Content-Type")
 
 
+def all_files(raw_dir: Path) -> dict[str, tuple[dict, Path]]:
+    """Every pinned file with where it lives under raw_dir (generation files in raw_dir/generation)."""
+    out = {name: (spec, source.raw_path(name, raw_dir)) for name, spec in source.FILES.items()}
+    out |= {name: (spec, source.gen_path(name, raw_dir / "generation")) for name, spec in source.GEN_FILES.items()}
+    return out
+
+
 def check(raw_dir: Path) -> bool:
-    ok = True
-    for name, spec in source.FILES.items():
-        path = source.raw_path(name, raw_dir)
+    ok, n_ok = True, 0
+    files = all_files(raw_dir)
+    for name, (spec, path) in files.items():
         if not path.exists():
             print(f"MISSING   {name}", file=sys.stderr)
             ok = False
         elif (digest := source.sha256_file(path)) != spec["sha256"]:
             print(f"CHANGED   {name}: pinned {spec['sha256'][:12]}…, file {digest[:12]}…", file=sys.stderr)
             ok = False
-    n_ok = sum(source.raw_path(k, raw_dir).exists() and source.sha256_file(source.raw_path(k, raw_dir)) == s["sha256"]
-               for k, s in source.FILES.items())
-    print(f"{n_ok} of {len(source.FILES)} files match the pinned SHA-256")
+        else:
+            n_ok += 1
+    print(f"{n_ok} of {len(files)} files match the pinned SHA-256")
     return ok
 
 
 def download_into(raw_dir: Path, only_missing: bool) -> dict:
-    raw_dir.mkdir(parents=True, exist_ok=True)
     got = {}
-    for name, spec in source.FILES.items():
-        path = source.raw_path(name, raw_dir)
+    for name, (spec, path) in all_files(raw_dir).items():
         if only_missing and path.exists() and source.sha256_file(path) == spec["sha256"]:
             continue
         data, ctype = fetch(spec["url"])
-        if not (ctype or "").startswith("text/csv"):
-            raise OSError(f"{name}: expected text/csv, got {ctype!r}")
+        want = CONTENT_TYPES[spec.get("format", "csv")]
+        if not (ctype or "").startswith(want):
+            raise OSError(f"{name}: expected {want}, got {ctype!r}")
+        path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)
         got[name] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         print(f"downloaded {name} ({len(data):,} bytes)")
@@ -65,16 +79,18 @@ def download_into(raw_dir: Path, only_missing: bool) -> dict:
 def write_manifest(downloaded: dict) -> None:
     old = json.loads(source.MANIFEST_PATH.read_text()) if source.MANIFEST_PATH.exists() else {}
     files = old.get("files", {})
-    for name, spec in source.FILES.items():
+    for name, (spec, path) in all_files(source.RAW_DIR).items():
         entry = files.get(name, {})
         entry.update({"table": spec["table"], "year": spec["year"], "url": spec["url"], "page": spec["page"],
-                      "bytes": spec["bytes"], "sha256": spec["sha256"]})
+                      "path": path.relative_to(source.ROOT).as_posix(), "bytes": spec["bytes"],
+                      "sha256": spec["sha256"]})
         if name in downloaded:
             entry["downloaded_utc"] = downloaded[name]
         files[name] = entry
-    out = {"source": "Clean Energy Regulator, National Greenhouse and Energy Reporting (NGER) corporate data",
+    out = {"source": "Clean Energy Regulator, National Greenhouse and Energy Reporting (NGER) corporate and "
+                     "designated generation facility data",
            "licence": source.LICENCE, "attribution": source.ATTRIBUTION,
-           "files": {k: files[k] for k in source.FILES}}
+           "files": {k: files[k] for k in all_files(source.RAW_DIR)}}
     source.MANIFEST_PATH.write_text(json.dumps(out, indent=2) + "\n")
 
 

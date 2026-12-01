@@ -3,10 +3,11 @@
 Each reporting year (July to June) the Clean Energy Regulator (CER) publishes, by 28 February,
 the scope 1 and scope 2 emissions and the energy use of every controlling corporation above the
 publication threshold, plus a small table for reporting transfer certificate (RTC) holders.
-This module pins the 34 CSV files used (17 years x 2 tables) by URL and SHA-256.
+This module pins the 34 CSV files used (17 years x 2 tables) by URL and SHA-256, and, for Part 2,
+the 13 yearly tables of designated generation facilities (power stations, 2012-13 to 2024-25).
 
 Licence: CC BY 4.0 (https://cer.gov.au/about-us/our-policies/copyright). The files are small
-(~600 KB in total) and are committed in data/raw/ with that attribution.
+(~600 KB and ~0.9 MB in total) and are committed in data/raw/ with that attribution.
 """
 from __future__ import annotations
 
@@ -72,8 +73,40 @@ YEARS: list[str] = sorted({spec["year"] for spec in FILES.values()})
 LATEST_YEAR = YEARS[-1]
 
 
+# Designated generation facilities (power stations), one file per year from 2012-13 (Part 2).
+# Each row is one power station as reported by one controlling corporation, so a station that two
+# corporations both report in full appears twice. CSV every year except 2019-20 (published as xlsx only).
+GEN_DIR = RAW_DIR / "generation"
+GEN_PAGE = BASE_URL + "/markets/reports-and-data/nger-reporting-data-and-registers/electricity-sector-emissions-and-generation-data-{year}"
+# (reporting year, format, document path on cer.gov.au, SHA-256, bytes)
+_GEN_SPECS = [
+    ("2012-13", "csv", "/document/greenhouse-and-energy-information-designated-generation-facilities-2012-13", "9b23f75bc348e2079eb9544e22a0b2e69a231110a0bff919325ba3267a73c9e4", 33836),
+    ("2013-14", "csv", "/document/greenhouse-and-energy-information-designated-generation-facilities-2013-14", "921e46305a2a5bc4e6e99429c11525277d1c4c6ee22f25b6b70f80f604135aa6", 37100),
+    ("2014-15", "csv", "/document/greenhouse-and-energy-information-designated-generation-facilities-2014-15", "8c72cf790bbd2a1a508b45681ec14f8198f1fb69e25fc3106cced5bf7cac22e4", 48908),
+    ("2015-16", "csv", "/document/greenhouse-and-energy-information-designated-generation-facilities-2015-16", "034cae414e99e4c41ff07b06c29a940a2d19b94a32daff9cb93b9ac11c9e36fa", 54360),
+    ("2016-17", "csv", "/document/greenhouse-and-energy-information-designated-generation-facilities-2016-17", "94a027bcc9bca12589764c1c29cd3f7dacbebdae24aee08fb08676fd0161a065", 58868),
+    ("2017-18", "csv", "/document/greenhouse-and-energy-information-designated-generation-facilities-2017-18", "e6897f77bcce8087677d3b936d2ec5eb428d018626e82906e9f8818197dcea6e", 61745),
+    ("2018-19", "csv", "/document/greenhouse-and-energy-information-designated-generation-facilities-2018-19", "714664ebb7d2164ed63faea2a658ddef952302ea78cfd57b86b4ebf97d76726f", 69532),
+    ("2019-20", "xlsx", "/document/greenhouse-and-energy-information-designated-generation-facility-2019-20-0", "d4304b1b9020325c0b2bf53ba7ebb8a2c68812c266abfaea85bcb24588b9a35e", 86463),
+    ("2020-21", "csv", "/document/greenhouse-and-energy-information-designated-generation-facility-2020-21-0", "56af8bab8fbcc5765f6a6c11661c5ea0b3fc1b9241f71d4745200a4fd878bdc3", 77549),
+    ("2021-22", "csv", "/document/greenhouse-and-energy-information-designated-generation-facility-2021-22", "19ae5d7f01993d4c4b68b5455b8d737adcec53693ebdbb392041e1199f1c951b", 81841),
+    ("2022-23", "csv", "/document/greenhouse-and-energy-information-designated-generation-facility-2022-23-0", "ca227741d06bbc9af1ecab43849cff042a65e5cc41d987e8f5e61accd76e0f32", 81653),
+    ("2023-24", "csv", "/document/greenhouse-and-energy-information-designated-generation-facility-2023-24-0", "42b9f21e2274d187d01bfe9edf95113a0df47aab5e6dfefcb6c08b6800df0acb", 90014),
+    ("2024-25", "csv", "/document/greenhouse-and-energy-information-designated-generation-facility-2024-25-0", "cf29fbdbc46a802fe1c925b31aa0c4ad5b747af429c54f259f96745b9a73a648", 94807),
+]
+GEN_FILES: dict[str, dict] = {
+    f"gen_{year}": {"table": "gen", "year": year, "format": fmt, "url": BASE_URL + path,
+                    "page": GEN_PAGE.format(year=year), "sha256": sha, "bytes": size}
+    for year, fmt, path, sha, size in _GEN_SPECS
+}
+
+
 def raw_path(name: str, raw_dir: Path = RAW_DIR) -> Path:
     return raw_dir / f"{name}.csv"
+
+
+def gen_path(name: str, gen_dir: Path = GEN_DIR) -> Path:
+    return gen_dir / f"{name}.{GEN_FILES[name]['format']}"
 
 
 def sha256_file(path: Path) -> str:
