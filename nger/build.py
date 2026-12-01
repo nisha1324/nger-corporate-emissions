@@ -7,6 +7,9 @@ Tables:
     entities         each corporation row's entity (the same corporation across years; nger.entities)
     suspect_ids      identifiers not used to link years (failed check digit, or borrowed)
     entity_years     view: one row per entity per year (sql/entity_years.sql)
+    generation       the CER's designated generation facility tables (power stations; nger.generation)
+    station_reports  view: power-station rows linked to that year's corporate entity (sql/station_reports.sql)
+    station_double_counts  view: stations reported in full by more than one corporation (sql/station_double_counts.sql)
 """
 from __future__ import annotations
 
@@ -14,12 +17,14 @@ from pathlib import Path
 
 import duckdb
 
-from nger import entities, load, source
+from nger import entities, generation, load, source
 
 
 def build(db_path: Path = source.DB_PATH, raw_dir: Path = source.RAW_DIR,
-          files: dict | None = None, totals_csv: Path | None = None) -> Path:
+          files: dict | None = None, totals_csv: Path | None = None,
+          gen_dir: Path | None = None, gen_files: dict | None = None) -> Path:
     filings = load.load_all(raw_dir, files)
+    gen = generation.load_all(gen_dir or source.GEN_DIR, gen_files)
     footnotes = load.load_footnotes(raw_dir, files)
     ents, suspects = entities.resolve(filings)
     totals_csv = totals_csv or source.REFERENCE_DIR / "cer_national_totals.csv"
@@ -38,6 +43,10 @@ def build(db_path: Path = source.DB_PATH, raw_dir: Path = source.RAW_DIR,
         con.execute("CREATE TABLE entities AS SELECT * FROM entities_df")
         con.execute("CREATE TABLE suspect_ids AS SELECT * FROM suspects_df")
         con.execute((source.ROOT / "sql" / "entity_years.sql").read_text())
+        con.register("generation_df", gen)
+        con.execute("CREATE TABLE generation AS SELECT * FROM generation_df")
+        con.execute((source.ROOT / "sql" / "station_reports.sql").read_text())
+        con.execute((source.ROOT / "sql" / "station_double_counts.sql").read_text())
         con.execute("CREATE TABLE national_totals AS SELECT * FROM read_csv(?, header = true, "
                     "columns = {'year': 'VARCHAR', 'scope1_mt': 'DOUBLE', 'scope2_mt': 'DOUBLE', "
                     "'net_energy_pj': 'DOUBLE', 'source_url': 'VARCHAR', 'retrieved': 'DATE'})",
