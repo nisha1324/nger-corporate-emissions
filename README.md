@@ -35,6 +35,13 @@ on real public data, with no machine learning, and will end with a star-schema m
   per year from 2012-13 to 2024-25 (CSV, except 2019-20, which is published as xlsx only; ~0.9 MB in total), same
   licence, committed in [`data/raw/generation/`](data/raw/generation/) with URLs and SHA-256 pinned. Each lists
   every power station with the corporation that reported it, which is how Part 2 finds stations counted twice.
+- **Safeguard Mechanism:** the CER's [*Baselines and emissions table*](https://cer.gov.au/markets/reports-and-data/safeguard-data)
+  for 2023-24 and 2024-25, the two years since the 2023 reform (CSV, ~95 KB in total), same licence, committed in
+  [`data/raw/safeguard/`](data/raw/safeguard/) with URLs and SHA-256 pinned. One row per Safeguard facility (the
+  sites with over 100,000 t of covered scope 1 a year): responsible emitter, state, industry (ANZSIC), baseline,
+  covered emissions, carbon units issued and surrendered, and net position against the baseline. The CER's stated
+  scheme totals from its *2024-25 Safeguard Mechanism data insights* (as at 1 April 2026) are recorded in
+  [`data/reference/cer_safeguard_headlines.csv`](data/reference/cer_safeguard_headlines.csv) to check the parse.
 - **What it does not include:** corporations below the publication threshold (50 kt CO2-e of scope 1 + scope 2),
   and any industry or state breakdown. NGER does not collect emissions from agriculture, forestry, private vehicles or households;
   the CER puts its coverage at about 68% of Australia's emissions.
@@ -127,13 +134,13 @@ Python 3.12.
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements-lock.txt          # exact versions the committed outputs were made with
-python scripts/download_data.py --check       # the 47 committed files match the pinned hashes (no network)
+python scripts/download_data.py --check       # the 49 committed files match the pinned hashes (no network)
 python scripts/profile_report.py              # builds data/nger.duckdb, writes results/ (Part 1)
 python scripts/changes_report.py              # Part 2: results/CHANGES.md, its CSVs, charts 04-06
 pytest -q
 ```
 
-`python scripts/download_data.py` re-downloads any missing file; `--refetch DIR` downloads all 47 into another
+`python scripts/download_data.py` re-downloads any missing file; `--refetch DIR` downloads all 49 into another
 folder and compares them with the pins. `python scripts/fetch_national_totals.py` rebuilds the national totals file
 from the CER's highlights pages.
 
@@ -153,7 +160,7 @@ figure in this README matches the committed results. CI also rebuilds both repor
 ## Project layout
 
 ```
-nger/source.py        the 47 files: URLs, SHA-256, paths
+nger/source.py        the 49 files: URLs, SHA-256, paths
 nger/load.py          parser for every layout (encodings, headers, odd rows, names, ABN/ACN check digits)
 nger/generation.py    parser for the power-station tables (CSV and xlsx layouts)
 nger/build.py         loads everything into DuckDB

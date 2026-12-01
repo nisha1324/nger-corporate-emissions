@@ -3,11 +3,12 @@
 Each reporting year (July to June) the Clean Energy Regulator (CER) publishes, by 28 February,
 the scope 1 and scope 2 emissions and the energy use of every controlling corporation above the
 publication threshold, plus a small table for reporting transfer certificate (RTC) holders.
-This module pins the 34 CSV files used (17 years x 2 tables) by URL and SHA-256, and, for Part 2,
-the 13 yearly tables of designated generation facilities (power stations, 2012-13 to 2024-25).
+This module pins the 34 CSV files used (17 years x 2 tables) by URL and SHA-256, for Part 2
+the 13 yearly tables of designated generation facilities (power stations, 2012-13 to 2024-25),
+and for Part 3 the Safeguard Mechanism baselines and emissions tables (2023-24 and 2024-25).
 
 Licence: CC BY 4.0 (https://cer.gov.au/about-us/our-policies/copyright). The files are small
-(~600 KB and ~0.9 MB in total) and are committed in data/raw/ with that attribution.
+(~600 KB, ~0.9 MB and ~95 KB in total) and are committed in data/raw/ with that attribution.
 """
 from __future__ import annotations
 
@@ -101,12 +102,33 @@ GEN_FILES: dict[str, dict] = {
 }
 
 
+# Safeguard Mechanism baselines and emissions tables, one per year since the 2023 reform (Part 3).
+# One row per Safeguard facility: its responsible emitter, state, industry (ANZSIC), baseline,
+# covered emissions, units issued and surrendered, and net position against the baseline.
+SAFEGUARD_DIR = RAW_DIR / "safeguard"
+SG_PAGE = BASE_URL + "/markets/reports-and-data/safeguard-data/{year}-baselines-and-emissions-data"
+# (reporting year, document path on cer.gov.au, SHA-256, bytes)
+_SG_SPECS = [
+    ("2023-24", "/document/2023-24-baselines-and-emissions-table", "a28706ce02c98c216d2182d70287f641a125e171c4276f156581575868d09a2b", 48724),
+    ("2024-25", "/document/baselines-and-emissions-table-2024-25", "f5614b28ab73ecb7cc0983d780b3fb997170a26c3ab80f781ed37783d1b6df21", 48243),
+]
+SG_FILES: dict[str, dict] = {
+    f"safeguard_{year}": {"table": "safeguard", "year": year, "format": "csv", "url": BASE_URL + path,
+                          "page": SG_PAGE.format(year=year), "sha256": sha, "bytes": size}
+    for year, path, sha, size in _SG_SPECS
+}
+
+
 def raw_path(name: str, raw_dir: Path = RAW_DIR) -> Path:
     return raw_dir / f"{name}.csv"
 
 
 def gen_path(name: str, gen_dir: Path = GEN_DIR) -> Path:
     return gen_dir / f"{name}.{GEN_FILES[name]['format']}"
+
+
+def sg_path(name: str, sg_dir: Path = SAFEGUARD_DIR) -> Path:
+    return sg_dir / f"{name}.csv"
 
 
 def sha256_file(path: Path) -> str:

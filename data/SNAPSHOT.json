@@ -1,5 +1,5 @@
 {
-  "source": "Clean Energy Regulator, National Greenhouse and Energy Reporting (NGER) corporate and designated generation facility data",
+  "source": "Clean Energy Regulator, National Greenhouse and Energy Reporting (NGER) corporate and designated generation facility data, and Safeguard Mechanism baselines and emissions data",
   "licence": "CC BY 4.0",
   "attribution": "Based on Clean Energy Regulator material licensed under a Creative Commons Attribution 4.0 licence.",
   "files": {
@@ -472,6 +472,26 @@
       "bytes": 94807,
       "sha256": "cf29fbdbc46a802fe1c925b31aa0c4ad5b747af429c54f259f96745b9a73a648",
       "downloaded_utc": "2026-12-01T03:36:17Z"
+    },
+    "safeguard_2023-24": {
+      "table": "safeguard",
+      "year": "2023-24",
+      "url": "https://cer.gov.au/document/2023-24-baselines-and-emissions-table",
+      "page": "https://cer.gov.au/markets/reports-and-data/safeguard-data/2023-24-baselines-and-emissions-data",
+      "path": "data/raw/safeguard/safeguard_2023-24.csv",
+      "bytes": 48724,
+      "sha256": "a28706ce02c98c216d2182d70287f641a125e171c4276f156581575868d09a2b",
+      "downloaded_utc": "2026-12-01T15:43:35Z"
+    },
+    "safeguard_2024-25": {
+      "table": "safeguard",
+      "year": "2024-25",
+      "url": "https://cer.gov.au/document/baselines-and-emissions-table-2024-25",
+      "page": "https://cer.gov.au/markets/reports-and-data/safeguard-data/2024-25-baselines-and-emissions-data",
+      "path": "data/raw/safeguard/safeguard_2024-25.csv",
+      "bytes": 48243,
+      "sha256": "f5614b28ab73ecb7cc0983d780b3fb997170a26c3ab80f781ed37783d1b6df21",
+      "downloaded_utc": "2026-12-01T15:43:35Z"
     }
   }
 }
