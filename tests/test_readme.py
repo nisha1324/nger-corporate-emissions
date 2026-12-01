@@ -21,7 +21,12 @@ def findings() -> str:
 
 
 def findings2() -> str:
-    return README.split("## Part 2 findings")[1].split("## How to run")[0]
+    return README.split("## Part 2 findings")[1].split("## Part 3 findings")[0]
+
+
+def findings3() -> str:
+    """Part 3's findings with line breaks folded, so a statement can wrap anywhere."""
+    return " ".join(README.split("## Part 3 findings so far")[1].split("## How to run")[0].split())
 
 
 def expected_statements() -> list[str]:
@@ -78,11 +83,12 @@ def test_only_note_is_the_abn_typo():
 
 
 def test_status_and_roadmap():
-    assert "**Status: work in progress (Parts 1 and 2 of 5 done).**" in README
+    assert "**Status: work in progress (Parts 1 and 2 of 5 done; Part 3 under way).**" in README
     rows = [line for line in README.splitlines() if re.match(r"\| [1-5] \|", line)]
     assert len(rows) == 5 and rows[0].endswith("done: [`results/PROFILE.md`](results/PROFILE.md) |")
     assert rows[1].endswith("| done: [`results/CHANGES.md`](results/CHANGES.md) |")
-    assert all(r.endswith("| planned |") for r in rows[2:])
+    assert rows[2].endswith("| under way: [`results/SAFEGUARD.md`](results/SAFEGUARD.md) |")
+    assert all(r.endswith("| planned |") for r in rows[3:])
 
 
 def part2_statements() -> list[str]:
@@ -174,3 +180,44 @@ def test_part2_corporation_count():
 def test_links_resolve():
     for target in re.findall(r"\]\(((?!https?://)[^)#]+)\)", README):
         assert (source.ROOT / target).exists(), target
+
+
+def part3_statements() -> list[str]:
+    """The README's Part 3 figures, rebuilt from the committed CSVs (whitespace folded)."""
+    rec, sch = csv("safeguard_reconcile"), csv("safeguard_scheme").set_index("year")
+    sec, ch = csv("safeguard_sectors"), csv("safeguard_sector_change").set_index("sector")
+    first, latest = sch.index[0], sch.index[-1]
+    a, b = sch.loc[first], sch.loc[latest]
+    sl = sec[sec["year"] == latest].set_index("sector")
+    coal, og = sl.loc["Coal mining"], sl.loc["Oil and gas extraction"]
+    corp = csv("year_summary").set_index("year").loc[latest, "corp_scope1_mt"]
+    assert sl["shortfall_mt"].idxmax() == "Coal mining" and sl["covered_mt"].idxmax() == "Oil and gas extraction"
+    assert abs(og["net_gap_mt"]) < 0.1 * og["shortfall_mt"]                  # "roughly at its baselines"
+    assert rec.loc[~rec["matches"], "metric"].isin(["total_excess", "facilities_above_baseline"]).all()
+    assert b["smcs_issued_m"] > 2 * b["smcs_surrendered_m"]                  # "well above"
+    assert coal["methane_pct"] > 50                                          # "methane is most of the emissions"
+    return [
+        f"{rec['matches'].sum()} of the {len(rec)} scheme totals the CER states for {first} and {latest} match",
+        f"({int(a['facilities'])} and {int(b['facilities'])} facilities; {b['covered_mt']:.1f} Mt of covered emissions in {latest})",
+        f"The {(~rec['matches']).sum()} that do not are its \"total excess\" figures",
+        f"From {first} to {latest}, covered emissions fell {-100 * (b['covered_mt'] / a['covered_mt'] - 1):.1f}% and "
+        f"baselines {-100 * (b['baseline_mt'] / a['baseline_mt'] - 1):.1f}%",
+        f"went from {a['net_gap_mt']:+.2f} Mt against their baselines to {b['net_gap_mt']:+.2f} Mt",
+        f"{int(b['above'])} of {int(b['facilities'])} ({100 * b['above'] / (b['facilities'] - b['no_baseline']):.0f}%) were "
+        f"above their baseline in {latest}, with a combined shortfall of {b['shortfall_mt']:.2f} Mt, up "
+        f"{100 * (b['shortfall_mt'] / a['shortfall_mt'] - 1):.0f}% in a year",
+        f"It has {100 * coal['shortfall_mt'] / b['shortfall_mt']:.0f}% of the shortfall ({coal['shortfall_mt']:.2f} Mt)",
+        f"Its covered emissions rose {ch.loc['Coal mining', 'covered_change_pct']:.1f}% while its baselines fell "
+        f"{-ch.loc['Coal mining', 'baseline_change_pct']:.1f}%, and {coal['methane_pct']:.0f}% of its covered "
+        "emissions are methane",
+        f"the biggest emitter ({og['covered_mt']:.1f} Mt)",
+        f"ACCUs were {b['accu_share_pct']:.0f}% of the {b['units_surrendered_m']:.1f} million units surrendered in "
+        f"{latest}, and SMCs issued ({b['smcs_issued_m']:.1f} million) were well above SMCs surrendered "
+        f"({b['smcs_surrendered_m']:.1f} million)",
+        f"**The Safeguard covers {100 * b['covered_mt'] / corp:.0f}% of the corporate table's scope 1** in {latest}",
+    ]
+
+
+@pytest.mark.parametrize("statement", part3_statements())
+def test_part3_statement_in_readme(statement):
+    assert statement in findings3(), statement

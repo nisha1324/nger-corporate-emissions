@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/nisha1324/nger-corporate-emissions/actions/workflows/ci.yml/badge.svg)](https://github.com/nisha1324/nger-corporate-emissions/actions/workflows/ci.yml)
 
-**Status: work in progress (Parts 1 and 2 of 5 done).**
+**Status: work in progress (Parts 1 and 2 of 5 done; Part 3 under way).**
 
 Every large Australian company group reports its greenhouse gas emissions and energy use to the Clean Energy
 Regulator under the National Greenhouse and Energy Reporting (NGER) scheme, and the regulator publishes a table of
@@ -43,7 +43,8 @@ on real public data, with no machine learning, and will end with a star-schema m
   scheme totals from its *2024-25 Safeguard Mechanism data insights* (as at 1 April 2026) are recorded in
   [`data/reference/cer_safeguard_headlines.csv`](data/reference/cer_safeguard_headlines.csv) to check the parse.
 - **What it does not include:** corporations below the publication threshold (50 kt CO2-e of scope 1 + scope 2),
-  and any industry or state breakdown. NGER does not collect emissions from agriculture, forestry, private vehicles or households;
+  and any industry or state breakdown in the corporate tables (the Safeguard tables add both, for the largest
+  facilities). NGER does not collect emissions from agriculture, forestry, private vehicles or households;
   the CER puts its coverage at about 68% of Australia's emissions.
 
 ## Roadmap
@@ -52,7 +53,7 @@ on real public data, with no machine learning, and will end with a star-schema m
 | --- | --- | --- |
 | 1 | **Source, snapshot and data profile**: parsing 17 years of changing layouts, 20 data-quality checks, totals against the CER's stated national totals, concentration, scope 1 vs scope 2 | done: [`results/PROFILE.md`](results/PROFILE.md) |
 | 2 | **Who is cutting**: each corporation followed across years by its ABN/ACN (through renames), change split into same-company cuts versus companies entering and leaving the table, the biggest cutters and risers, emissions per unit of energy, and the size of the double-counted power stations | done: [`results/CHANGES.md`](results/CHANGES.md) |
-| 3 | **Sectors and the Safeguard Mechanism**: the CER's facility-level Safeguard data (industry, covered emissions against baselines, 2023-24 and 2024-25): which sectors and facilities are above their baselines | planned |
+| 3 | **Sectors and the Safeguard Mechanism**: the CER's facility-level Safeguard data (industry, covered emissions against baselines, 2023-24 and 2024-25): which sectors and facilities are above their baselines | under way: [`results/SAFEGUARD.md`](results/SAFEGUARD.md) |
 | 4 | **Star-schema model for Power BI**: fact and dimension tables as Parquet, DAX measures, check queries and a build guide | planned |
 | 5 | **Summary**: findings, ranked recommendations and limits | planned |
 
@@ -127,6 +128,39 @@ once: adding the published figures counts Callide C twice.
 
 ![Coverage as published and counted once](results/charts/06_coverage_counted_once.png)
 
+## Part 3 findings so far
+
+Full report: [`results/SAFEGUARD.md`](results/SAFEGUARD.md). This first half covers the Safeguard Mechanism and its
+sectors; following the same facilities across years and linking each facility's responsible emitter to Part 2's
+corporations come next.
+
+- **The parsed tables match the regulator.** 14 of the 17 scheme totals the CER states for 2023-24 and 2024-25
+  match the table (219 and 208 facilities; 132.8 Mt of covered emissions in 2024-25). The 3 that do not are its
+  "total excess" figures, which cannot be rebuilt from the published table; the report shows both.
+- **Limits are tightening faster than emissions are falling.** From 2023-24 to 2024-25, covered emissions fell
+  2.3% and baselines 7.3%. Before carbon units, Safeguard facilities went from +0.21 Mt against their baselines to
+  +7.43 Mt.
+- **Most facilities are over their limit.** 149 of 208 (72%) were above their baseline in 2024-25, with a combined
+  shortfall of 14.42 Mt, up 58% in a year.
+- **Coal mining is the pressure point.** It has 49% of the shortfall (7.09 Mt). Its covered emissions rose 0.7%
+  while its baselines fell 11.2%, and 62% of its covered emissions are methane. Oil and gas extraction, the
+  biggest emitter (41.5 Mt), is roughly at its baselines overall.
+- **Offsets do most of the work.** ACCUs were 81% of the 13.4 million units surrendered in 2024-25, and SMCs issued
+  (6.7 million) were well above SMCs surrendered (2.6 million).
+- **The Safeguard covers 45% of the corporate table's scope 1** in 2024-25. Grid-connected power stations are
+  outside its facility baselines, and smaller facilities are under its threshold.
+
+**What it means for the business.** Safeguard compliance is becoming a cost for most large industrial sites, not a
+few, and it grows each year that baselines fall faster than emissions. Coal mining carries most of the shortfall,
+and methane is most of its emissions, so coal exposure is where a lender or investor should look first. Oil and gas
+is roughly in balance overall but split between facilities that must surrender units and facilities that earn
+credits. And because the Safeguard covers under half of reported scope 1, a company's Safeguard position and its
+corporate total (Parts 1 and 2) need to be read together.
+
+![Shortfall and headroom by sector](results/charts/08_safeguard_sector_gap.png)
+
+![Change in emissions and baselines by sector](results/charts/07_safeguard_sector_change.png)
+
 ## How to run
 
 Python 3.12.
@@ -137,6 +171,7 @@ pip install -r requirements-lock.txt          # exact versions the committed out
 python scripts/download_data.py --check       # the 49 committed files match the pinned hashes (no network)
 python scripts/profile_report.py              # builds data/nger.duckdb, writes results/ (Part 1)
 python scripts/changes_report.py              # Part 2: results/CHANGES.md, its CSVs, charts 04-06
+python scripts/safeguard_report.py            # Part 3: results/SAFEGUARD.md, its CSVs, charts 07-08
 pytest -q
 ```
 
@@ -150,11 +185,15 @@ the ABN column, an invalid ABN) and every Part 1 and Part 2 query against result
 cross-year linking is tested on small tables for each rule (renames, an ACN inside an ABN, a failed check digit,
 a borrowed number, two rows of one year). The power-station parser and the double-counting queries have their own
 fixture (two layouts, a station reported in full by two corporations, one by a corporation outside the table, one
-split between two corporations with different figures, a short total row, an xlsx). On the real data, the tests check the pinned hashes, known values, known
+split between two corporations with different figures, a short total row, an xlsx). The Safeguard parser and
+Part 3 queries have a two-year fixture (Windows-1252 and UTF-8, a facility split between two responsible emitters,
+a 58B eligible facility, a multi-year monitoring period, a facility with no baseline, a note over two lines) with
+every result worked out by hand. On the real data, the tests check the pinned hashes, known values, known
 links (Caltex -> Ampol) and non-links, that each year's change splits exactly into its three parts and matches
-Part 1's totals, that the bridge with each power station counted once adds up exactly, that
-`results/PROFILE.md`, `results/CHANGES.md` and every CSV regenerate exactly, and that every
-figure in this README matches the committed results. CI also rebuilds both reports and fails if anything under
+Part 1's totals, that the bridge with each power station counted once adds up exactly, that the Safeguard
+table's net emissions and net position identities hold on every row, that
+`results/PROFILE.md`, `results/CHANGES.md`, `results/SAFEGUARD.md` and every CSV regenerate exactly, and that every
+figure in this README matches the committed results. CI also rebuilds all three reports and fails if anything under
 `results/` changes.
 
 ## Project layout
@@ -167,7 +206,9 @@ nger/build.py         loads everything into DuckDB
 nger/profile.py       runs the Part 1 queries; headline figures
 nger/entities.py      follows each corporation across years (identifier, ACN-in-ABN and name links)
 nger/changes.py       runs the Part 2 queries; headline figures
+nger/safeguard.py     parser for the Safeguard baselines and emissions tables; ANZSIC sectors
+nger/sectors.py       runs the Part 3 queries; headline figures
 sql/                  one query per table in the report, plus the quality checks
 scripts/              download, national totals, reports
-results/              PROFILE.md, CHANGES.md, CSVs, charts
+results/              PROFILE.md, CHANGES.md, SAFEGUARD.md, CSVs, charts
 ```
