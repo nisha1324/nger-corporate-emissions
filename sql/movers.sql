@@ -5,7 +5,22 @@
 -- and energy commodities produced, as defined by the CER).
 -- shared_facility_start / _latest: a power station this corporation reports in full although another
 -- corporation reports it too (the table's own notes), in that year. Its change is in both corporations' figures.
-WITH shared AS (
+-- shared_scope1_*_mt: the corporation's scope 1 from power stations double counted in either year (from the
+-- CER's generation tables; sql/period_stations.sql), and change_excl_shared_mt its change without them.
+WITH s AS (
+    SELECT DISTINCT facility_key FROM station_double_counts
+    WHERE double_counted_t > 0 AND year IN (getvariable('start_year'), getvariable('latest_year'))
+),
+sh AS (
+    SELECT entity_id,
+           sum(scope1_t) FILTER (WHERE year = getvariable('start_year'))  AS sh0,
+           sum(scope1_t) FILTER (WHERE year = getvariable('latest_year')) AS sh1
+    FROM station_reports
+    WHERE entity_id IS NOT NULL AND facility_key IN (SELECT facility_key FROM s)
+      AND year IN (getvariable('start_year'), getvariable('latest_year'))
+    GROUP BY entity_id
+),
+shared AS (
     SELECT e.entity_id,
            string_agg(DISTINCT regexp_extract(f.note, 'same data for the (.+?) in their', 1), ', ')
                FILTER (WHERE f.year = getvariable('start_year'))  AS facility_start,
@@ -46,7 +61,11 @@ SELECT
     round(100 * (e1 - e0) / nullif(e0, 0), 1)                           AS energy_change_pct,
     round(100 * ((s1 / nullif(e1, 0)) / nullif(s0 / nullif(e0, 0), 0) - 1), 1) AS intensity_change_pct,
     shared.facility_start                                               AS shared_facility_start,
-    shared.facility_latest                                              AS shared_facility_latest
+    shared.facility_latest                                              AS shared_facility_latest,
+    coalesce(sh.sh0, 0) / 1e6                                           AS shared_scope1_start_mt,
+    coalesce(sh.sh1, 0) / 1e6                                           AS shared_scope1_latest_mt,
+    ((s1 - coalesce(sh.sh1, 0)) - (s0 - coalesce(sh.sh0, 0))) / 1e6     AS change_excl_shared_mt
 FROM pairs
 LEFT JOIN shared USING (entity_id)
+LEFT JOIN sh USING (entity_id)
 ORDER BY change_mt, entity_id;

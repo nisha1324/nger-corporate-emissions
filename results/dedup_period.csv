@@ -1,0 +1,2 @@
+from_year,to_year,from_once_mt,to_once_mt,double_counted_start_mt,double_counted_latest_mt,change_once_mt,cut,rose,continuing_cuts_mt,continuing_rises_mt,continuing_change_mt,entered_mt,left_mt,stations_change_mt
+2018-19,2024-25,332.744267,290.925464,5.868719,3.699076,-41.818803,135,138,-52.82896,11.892707,-40.936253,33.132596,-31.845503,-2.169643

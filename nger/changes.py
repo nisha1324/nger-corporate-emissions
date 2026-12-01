@@ -23,6 +23,11 @@ QUERIES = {
     "movers": "movers.sql",
     "entries_exits": "entries_exits.sql",
     "intensity": "intensity.sql",
+    "double_counted": "double_counted.sql",
+    "split_stations": "split_stations.sql",
+    "dedup_by_year": "dedup_by_year.sql",
+    "period_stations": "period_stations.sql",
+    "dedup_period": "dedup_period.sql",
 }
 
 
@@ -108,4 +113,61 @@ def headline(out: dict[str, pd.DataFrame], links: dict, renames: pd.DataFrame) -
         "shared_entrants": ee[(ee["direction"] == "entered") & ee["shared_facility"].notna()]["name"].tolist(),
         "shared_entrants_mt": ee[(ee["direction"] == "entered") & ee["shared_facility"].notna()]["scope1_mt"].sum(),
         "intensity_max_year": inten["scope1_kt_per_pj"].idxmax(), "intensity_max": inten["scope1_kt_per_pj"].max(),
+    }
+
+
+def dedup_headline(out: dict[str, pd.DataFrame], h: dict) -> dict:
+    """Figures for the 'counting each power station once' section, all read from the results."""
+    dy = out["dedup_by_year"]
+    dc = out["double_counted"]
+    dp = out["dedup_period"].iloc[0]
+    ps = out["period_stations"]
+    mv = out["movers"]
+    counted = dc[dc["double_counted_mt"] > 0]
+    cov = dy.dropna(subset=["cer_scope1_mt"])
+    cuts = mv[mv["change_excl_shared_mt"] < 0].sort_values("change_excl_shared_mt", ignore_index=True)
+    gross = -cuts["change_excl_shared_mt"].sum()
+    top = lambda k: 100 * -cuts["change_excl_shared_mt"].head(k).sum() / gross  # noqa: E731
+    n_half = int((-cuts["change_excl_shared_mt"].cumsum() < gross / 2).sum() + 1)
+    rank = {n: i + 1 for i, n in enumerate(cuts["name"])}
+    shared_movers = mv[(mv["shared_scope1_start_mt"] != 0) | (mv["shared_scope1_latest_mt"] != 0)]
+    peak_once = dy.loc[dy["corp_scope1_once_mt"].idxmax(), "year"]
+    years_by_station = {f: sorted(g["year"]) for f, g in counted.groupby("facility")}
+    split = out["split_stations"]
+    no_table = dc[(dc["reporters_in_table"] < dc["reporters"])]
+    return {
+        "gen_first_year": dy["year"].iloc[0], "gen_years": len(dy),
+        "dc_station_years": len(counted), "dc_stations": sorted(counted["facility"].unique()),
+        "dc_years_by_station": years_by_station,
+        "dc_years_none": sorted(set(dy["year"]) - set(counted["year"])),
+        "dc_max_mt": counted.groupby("year")["double_counted_mt"].sum().max(),
+        "dc_max_year": counted.groupby("year")["double_counted_mt"].sum().idxmax(),
+        "dup_not_counted": no_table[["year", "facility", "reporters_not_in_table", "scope1_mt"]].to_dict("records"),
+        "split_station_years": len(split), "split_years": split["year"].nunique(),
+        "published_cov_min": cov["published_covered_pct"].min(), "published_cov_max": cov["published_covered_pct"].max(),
+        "once_cov_min": cov["once_covered_pct"].min(), "once_cov_max": cov["once_covered_pct"].max(),
+        "published_over_100": int((cov["published_covered_pct"] > 100).sum()),
+        "once_over_100": int((cov["once_covered_pct"] > 100).sum()),
+        "cov_years": len(cov), "cov_first_year": cov["year"].iloc[0],
+        "peak_once_year": peak_once,
+        "from_once_mt": dp["from_once_mt"], "to_once_mt": dp["to_once_mt"],
+        "change_once_mt": dp["change_once_mt"], "change_once_pct": 100 * dp["change_once_mt"] / dp["from_once_mt"],
+        "dc_start_mt": dp["double_counted_start_mt"], "dc_latest_mt": dp["double_counted_latest_mt"],
+        "once_continuing_mt": dp["continuing_change_mt"], "once_cuts_mt": dp["continuing_cuts_mt"],
+        "once_rises_mt": dp["continuing_rises_mt"], "once_entered_mt": dp["entered_mt"], "once_left_mt": dp["left_mt"],
+        "once_turnover_net_mt": dp["entered_mt"] + dp["left_mt"],
+        "once_stations_mt": dp["stations_change_mt"],
+        "once_continuing_and_stations_mt": dp["continuing_change_mt"] + dp["stations_change_mt"],
+        "once_continuing_and_stations_share_pct": 100 * (dp["continuing_change_mt"] + dp["stations_change_mt"])
+                                                  / dp["change_once_mt"],
+        "once_cut": int(dp["cut"]), "once_rose": int(dp["rose"]),
+        "period_stations": ps.to_dict("records"),
+        "once_top5_share": top(5), "once_cutters_for_half": n_half,
+        "once_top5": cuts["name"].head(5).tolist(),
+        "shared_movers": shared_movers[["name", "change_mt", "change_excl_shared_mt",
+                                        "shared_scope1_start_mt", "shared_scope1_latest_mt"]].to_dict("records"),
+        "shared_mover_ranks": {n: rank.get(n) for n in shared_movers["name"]},
+        "published_top5_share": h["top5_cut_share"], "published_cutters_for_half": h["cutters_for_half"],
+        "published_rank_genuity": int(mv.sort_values("change_mt", ignore_index=True)["name"].tolist()
+                                      .index("GENUITY PTY LTD") + 1),
     }

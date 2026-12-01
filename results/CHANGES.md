@@ -104,7 +104,7 @@ The 10 biggest rises:
 | MINERAL RESOURCES LIMITED | 0.2 | 0.7 | +0.49 | +225.4% | 4.2% | +227.7% | -0.7% |
 | WHITEHAVEN COAL LIMITED | 1.5 | 2.0 | +0.44 | +29.2% | 3.7% | +153.1% | -48.9% |
 
-\* **Callide C is in the figures of both GENUITY PTY LTD and C S ENERGY LIMITED, and moved.** Each corporation with operational control of Callide C reports the whole station (Part 1). In 2024-25, the second report of Callide C came from IG POWER HOLDINGS LIMITED, a corporation new to the table, and no longer from GENUITY PTY LTD. So part of GENUITY PTY LTD's cut is the station moving to another corporation's report, not a cut, and any change in Callide C's own emissions is counted twice. APA Infrastructure (then APT Pipelines) shared Daandine in 2018-19 in the same way. The next step sizes both from the CER's power-station data.
+\* **Callide C is in the figures of both GENUITY PTY LTD and C S ENERGY LIMITED, and moved.** Each corporation with operational control of Callide C reports the whole station (Part 1). In 2024-25, the second report of Callide C came from IG POWER HOLDINGS LIMITED, a corporation new to the table, and no longer from GENUITY PTY LTD. So part of GENUITY PTY LTD's cut is the station moving to another corporation's report, not a cut, and any change in Callide C's own emissions is counted twice. APA Infrastructure (then APT Pipelines) shared Daandine in 2018-19 in the same way. Both are sized below, from the CER's power-station tables.
 
 **Most big cuts moved in step with energy use.** For 6 of the 10 biggest cutters, scope 1 per unit of net energy changed by less than 10%: they used less energy, rather than emitting less for the energy they used. For the other 4 (ANGLO AMERICAN AUSTRALIA LIMITED, SOUTH32 LIMITED, SANTOS LIMITED, LIBERTY PRIMARY METALS AUSTRALIA PTY LTD) the ratio moved by more than 10%; the table does not say why.
 
@@ -157,16 +157,66 @@ Across all published corporations, scope 1 per petajoule of net energy consumed 
 | 2023-24 | 298.1 | 3,464 | 86.1 |
 | 2024-25 | 294.6 | 3,454 | 85.3 |
 
+## Counting each power station once
+
+The CER also publishes, for each year, every designated generation facility (power station) with the corporation that reported it ([`data/raw/generation/`](../data/raw/generation/), 2012-13 to 2024-25). A station that two corporations both report in full is listed twice there, with identical figures, so the double counting can be measured rather than read from the notes. The rule (`sql/station_double_counts.sql`): the same station name in the same year, under more than one corporation, with identical electricity, scope 1 and scope 2. It is only counted twice in the corporate table if both corporations are in that year's table. Another 33 station-years list one name under two corporations with *different* figures (all in `split_stations.csv`), for example Bayswater and Liddell in 2014-15 under AGL Energy and Macquarie Generation. That pattern fits a change of control during the year, where each corporation reports its own months, or a generic name ("Facility"); nothing is counted twice there.
+
+![Coverage as published and counted once](charts/06_coverage_counted_once.png)
+
+- **Two stations, 17 station-years.** Callide C is counted twice in 12 of the 13 years (every year except 2015-16), and Daandine in 2016-17 to 2020-21. The most in one year was 5.9 Mt in 2018-19, 1.7% of that year's published scope 1.
+- **The corporate table's notes are close, but not exact.** Daandine was also counted twice in 2016-17, a year with no note in the corporate table (the power-station table has one). In 2021-22 Daandine is also listed under CLARKE ENERGY (AUSTRALIA) PTY. LTD., but that corporation is not in 2021-22's corporate table: its total (11,323 t of scope 1 + scope 2) is under the 50 kt publication threshold, so nothing is counted twice that year, although the corporate table's note names it. In 2015-16 Callide C is listed under CS Energy only, and OzGen's corporate total (5.5 Mt) is about half what it reported in the years either side (10.3 Mt in each), so that year the station is counted once.
+- **This explains the coverage over 100% in Part 1.** As published, the table adds up to 98.5% to 100.5% of the CER's stated national scope 1, over 100% in 6 of 11 years. Counting each station once, it is 98.2% to 98.9% every year, never over 100%. That is consistent with the national total counting each station once.
+- **The fall, counted once.** 2018-19 is still the peak. Scope 1 fell from 332.7 Mt to 290.9 Mt, **-41.8 Mt (-12.6%)**, against -44.0 Mt (-13.0%) as published, because 5.9 Mt was counted twice in 2018-19 and 3.7 Mt in 2024-25.
+- **Same conclusion: the fall is not a change in who reports.** Without the two stations, corporations in both years changed by -40.9 Mt (-52.8 Mt of cuts, +11.9 Mt of rises); the two stations, counted once, by -2.2 Mt; corporations entering (+33.1 Mt) and leaving (-31.8 Mt) net to +1.3 Mt. Corporations in both years and the two stations together make -43.1 Mt, 103% of the fall.
+- **Genuity's cut is mostly Callide C leaving its report.** As published, GENUITY PTY LTD changed by -6.48 Mt; without Callide C, by -0.70 Mt, so 89% of its apparent cut is the station's second report moving to IG POWER HOLDINGS LIMITED. It drops from 2nd to 21st among cutters. Callide C itself, counted once, changed by -2.08 Mt.
+- **Cuts stay concentrated.** Counting each station once, the 5 biggest cutters (AGL ENERGY LIMITED, ANGLO AMERICAN AUSTRALIA LIMITED, SOUTH32 LIMITED, SANTOS LIMITED, C S ENERGY LIMITED) made 46.9% of all cuts (49.9% as published) and 6 corporations make half.
+
+Each year, as published and counted once:
+
+| Year | Published scope 1 (Mt) | Counted twice (Mt) | Each station once (Mt) | Stations counted twice | Share of CER total, published | Share of CER total, once |
+| --- | ---: | ---: | ---: | --- | ---: | ---: |
+| 2012-13 | 308.8 | 4.13 | 304.6 | Callide C |  |  |
+| 2013-14 | 305.8 | 2.89 | 302.9 | Callide C |  |  |
+| 2014-15 | 321.9 | 4.96 | 316.9 | Callide C | 100.1% | 98.6% |
+| 2015-16 | 329.1 | 0.00 | 329.1 | none | 98.7% | 98.7% |
+| 2016-17 | 336.1 | 5.02 | 331.0 | Callide C, Daandine | 100.2% | 98.7% |
+| 2017-18 | 336.7 | 5.35 | 331.3 | Callide C, Daandine | 100.4% | 98.8% |
+| 2018-19 | 338.6 | 5.87 | 332.7 | Callide C, Daandine | 100.3% | 98.6% |
+| 2019-20 | 328.0 | 5.21 | 322.8 | Callide C, Daandine | 100.5% | 98.9% |
+| 2020-21 | 314.9 | 4.61 | 310.3 | Callide C, Daandine | 100.2% | 98.7% |
+| 2021-22 | 307.1 | 2.25 | 304.9 | Callide C | 99.3% | 98.5% |
+| 2022-23 | 302.7 | 0.92 | 301.8 | Callide C | 98.8% | 98.5% |
+| 2023-24 | 298.1 | 0.68 | 297.5 | Callide C | 98.5% | 98.3% |
+| 2024-25 | 294.6 | 3.70 | 290.9 | Callide C | 99.5% | 98.2% |
+
+The two stations in 2018-19 and 2024-25, counted once:
+
+| Station | 2018-19, counted once (Mt) | Reported by (2018-19) | 2024-25, counted once (Mt) | Reported by (2024-25) | Change (Mt) |
+| --- | ---: | --- | ---: | --- | ---: |
+| Callide C Power Station | 5.78 | C S Energy Limited and OzGen Holdings Australia Pty Ltd | 3.70 | C S ENERGY LIMITED and IG POWER HOLDINGS LIMITED | -2.08 |
+| Daandine Power Station | 0.09 | APT Pipelines Limited and Clarke Energy (Australia) Pty Ltd | 0.00 | APA INFRASTRUCTURE LIMITED | -0.09 |
+
+The corporations whose change includes them:
+
+| Corporation (latest name) | Change as published (Mt) | Of which shared stations, 2018-19 -> 2024-25 (Mt) | Change without them (Mt) | Rank among cutters, without them |
+| --- | ---: | ---: | ---: | ---: |
+| GENUITY PTY LTD | -6.48 | 5.78 -> 0.00 | -0.70 | 21 |
+| C S ENERGY LIMITED | -5.03 | 5.78 -> 3.70 | -2.95 | 5 |
+| APA INFRASTRUCTURE LIMITED | +0.63 | 0.09 -> 0.00 | +0.72 |  |
+
+All of these are in `double_counted.csv`, `dedup_by_year.csv`, `period_stations.csv` and `dedup_period.csv`; `movers.csv` and `entries_exits.csv` carry each corporation's shared-station part.
+
 ## What it means for the business
 
-- **The fall is not a change in who reports.** A bank, investor or sustainability team can read the 13% fall since 2018-19 as change at companies that are still reporting (-48.9 Mt); companies entering and leaving the table net to +4.9 Mt. Some of that change is assets changing hands rather than cuts: IG POWER HOLDINGS LIMITED, which reports Callide C, entered with 3.7 Mt in 2024-25. The next step nets out the double-counted stations.
+- **The fall is not a change in who reports.** A bank, investor or sustainability team can read the 13% fall since 2018-19 as change at companies that are still reporting (-48.9 Mt as published). Counting each double-counted power station once, the fall is -41.8 Mt, and companies entering and leaving the table net to only +1.3 Mt.
 - **A handful of companies made it.** 6 corporations made half of all cuts, led by AGL ENERGY LIMITED (-12.3 Mt). A portfolio's progress depends on whether it holds those few, not on the average company: 138 of 273 continuing corporations emitted more in 2024-25 than in 2018-19.
 - **Mostly less energy used, not cleaner energy use.** 6 of the 10 biggest cuts came with a similar fall in energy use, and across all corporations emissions per unit of energy fell only 3.5% against a 9.8% fall in energy. An investor should ask whether a company's cut comes from lower output or from cleaner processes: the first can reverse if output rises.
-- **Check before crediting a company.** A corporation's change can include buying, selling or re-reporting assets (as with Callide C). Engagement and lending teams should ask which facilities explain a company's change before treating it as a reduction.
+- **Check before crediting a company.** A corporation's change can include buying, selling or re-reporting assets. Engagement and lending teams should ask which facilities explain a company's change before treating it as a reduction: 89% of Genuity's apparent cut is Callide C moving to another corporation's report.
+- **De-duplicate jointly run assets before adding companies up.** Adding corporations' published figures counts Callide C twice: up to 5.9 Mt a year here. That is small against the national total (1.7% at most), but it is large inside a portfolio or supply-chain footprint that holds both reporting corporations.
 
 ## Limits
 
 - Linking by name can miss a corporation that changed both its name and its identifier in the same year, and could join two companies that used the same name in different years. The 6 corporations joined across a change of identifier were checked by hand.
 - Purchases, sales and restructures are inside a corporation's change and in the entering/leaving figures; the corporate table cannot separate them. Changes to the NGER measurement rules between years are also inside the figures.
-- Callide C (and Daandine until 2021-22) are in two corporations' figures, so their changes count twice; sized in the next step.
+- Double counting is measured here only for power stations, from the CER's power-station tables. A jointly run mine or plant reported in full by two corporations would not be found. Stations are matched by name and identical figures, and reporters to the corporate table by name in the same year. Reporters of stations listed twice that are not in that year's corporate table: OAKEY 1 ASSET COMPANY PTY LTD and OAKEY 1 NEW HOLDCO PTY LTD (2020-21, Oakey 1 Solar Farm, no scope 1); CLARKE ENERGY (AUSTRALIA) PTY. LTD. (2021-22, Daandine Power Station, 11,323 t, under the threshold). Every other one was matched.
 - Net energy for energy producers subtracts what they produce, so emissions per unit of net energy is only a rough guide to efficiency.
