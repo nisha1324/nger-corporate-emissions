@@ -1,0 +1,53 @@
+year,sector,anzsic_code,anzsic_name,facilities,covered_mt,baseline_mt,net_gap_mt,above,shortfall_mt,headroom_mt
+2023-24,"Cement, lime, glass and minerals",201,Glass and glass product manufacturing,2,0.3,0.29,0.01,2,0.01,0.0
+2023-24,"Cement, lime, glass and minerals",203,"Cement, lime, plaster and concrete product manufacturing",6,5.1,5.25,-0.11,2,0.01,0.12
+2023-24,"Cement, lime, glass and minerals",209,Other non-metallic mineral product manufacturing,1,0.24,0.24,0.0,1,0.0,0.0
+2023-24,Coal mining,060,Coal mining,67,31.46,30.14,1.31,47,4.43,3.11
+2023-24,"Electricity, gas, water and waste",261,Electricity generation,6,1.49,1.67,-0.13,3,0.04,0.16
+2023-24,"Electricity, gas, water and waste",270,Gas supply,4,0.81,0.81,-0.0,3,0.01,0.01
+2023-24,"Electricity, gas, water and waste",281,"Water supply, sewerage and drainage services",1,0.14,0.13,0.01,1,0.01,0.0
+2023-24,"Electricity, gas, water and waste",292,"Waste treatment, disposal and remediation services",2,0.28,0.68,-0.22,0,0.0,0.22
+2023-24,"Food, paper and other manufacturing",116,Grain mill and cereal product manufacturing,1,0.4,0.45,-0.05,0,0.0,0.05
+2023-24,"Food, paper and other manufacturing",151,"Pulp, paper and paperboard manufacturing",2,0.41,0.41,0.02,1,0.02,0.01
+2023-24,"Food, paper and other manufacturing",152,Converted paper product manufacturing,1,0.1,0.1,0.0,1,0.0,0.0
+2023-24,"Fuels, chemicals and fertiliser",170,Petroleum and coal product manufacturing,3,1.77,1.67,0.1,2,0.2,0.1
+2023-24,"Fuels, chemicals and fertiliser",181,Basic chemical manufacturing,4,0.89,0.82,0.08,3,0.08,0.0
+2023-24,"Fuels, chemicals and fertiliser",183,Fertiliser and pesticide manufacturing,3,2.46,2.49,-0.03,2,0.03,0.06
+2023-24,"Fuels, chemicals and fertiliser",189,Other basic chemical product manufacturing,3,1.32,1.74,-0.42,1,0.08,0.49
+2023-24,Metal ore mining,080,Metal ore mining,52,12.14,11.64,0.51,44,1.43,0.92
+2023-24,Metals manufacturing,211,Basic ferrous metal manufacturing,5,7.56,7.62,-0.07,3,0.17,0.24
+2023-24,Metals manufacturing,212,Basic ferrous product manufacturing,1,0.11,0.12,-0.01,0,0.0,0.01
+2023-24,Metals manufacturing,213,Basic non-ferrous metal manufacturing,14,15.9,15.27,0.63,8,0.84,0.22
+2023-24,Oil and gas extraction,070,Oil and gas extraction,27,42.58,44.23,-1.65,13,1.43,3.07
+2023-24,Transport,461,Road freight transport,1,0.11,0.12,-0.0,0,0.0,0.0
+2023-24,Transport,471,Rail freight transport,5,2.87,2.7,0.18,5,0.18,0.0
+2023-24,Transport,472,Rail passenger transport,1,0.14,0.16,-0.02,0,0.0,0.02
+2023-24,Transport,482,Water passenger transport,1,0.17,0.13,0.06,1,0.06,0.0
+2023-24,Transport,490,Air and space transport,3,6.74,6.74,-0.0,2,0.07,0.07
+2023-24,Transport,502,Pipeline and other transport,3,0.49,0.48,0.01,2,0.01,0.0
+2024-25,"Cement, lime, glass and minerals",201,Glass and glass product manufacturing,1,0.13,0.15,-0.02,0,0.0,0.02
+2024-25,"Cement, lime, glass and minerals",203,"Cement, lime, plaster and concrete product manufacturing",6,4.81,4.81,-0.0,4,0.16,0.16
+2024-25,"Cement, lime, glass and minerals",209,Other non-metallic mineral product manufacturing,1,0.26,0.26,-0.0,0,0.0,0.0
+2024-25,Coal mining,060,Coal mining,66,31.69,26.78,4.91,51,7.09,2.18
+2024-25,"Electricity, gas, water and waste",261,Electricity generation,4,1.34,1.43,-0.03,2,0.06,0.09
+2024-25,"Electricity, gas, water and waste",270,Gas supply,4,0.73,0.75,-0.01,3,0.03,0.04
+2024-25,"Electricity, gas, water and waste",281,"Water supply, sewerage and drainage services",1,0.15,0.13,0.02,1,0.02,0.0
+2024-25,"Electricity, gas, water and waste",292,"Waste treatment, disposal and remediation services",2,0.33,0.57,-0.03,0,0.0,0.03
+2024-25,"Food, paper and other manufacturing",111,Meat and meat product manufacturing,1,0.1,,,0,0.0,0.0
+2024-25,"Food, paper and other manufacturing",116,Grain mill and cereal product manufacturing,1,0.4,0.45,-0.05,0,0.0,0.05
+2024-25,"Food, paper and other manufacturing",151,"Pulp, paper and paperboard manufacturing",2,0.35,0.37,-0.0,1,0.04,0.05
+2024-25,"Fuels, chemicals and fertiliser",170,Petroleum and coal product manufacturing,2,1.71,1.55,0.15,2,0.15,0.0
+2024-25,"Fuels, chemicals and fertiliser",181,Basic chemical manufacturing,3,0.69,0.63,0.05,3,0.05,0.0
+2024-25,"Fuels, chemicals and fertiliser",183,Fertiliser and pesticide manufacturing,3,2.75,2.82,-0.07,1,0.03,0.09
+2024-25,"Fuels, chemicals and fertiliser",189,Other basic chemical product manufacturing,3,0.97,1.59,-0.02,1,0.26,0.28
+2024-25,Metal ore mining,080,Metal ore mining,49,11.68,10.56,1.13,42,1.89,0.76
+2024-25,Metals manufacturing,211,Basic ferrous metal manufacturing,4,7.65,7.45,0.21,3,0.49,0.29
+2024-25,Metals manufacturing,212,Basic ferrous product manufacturing,1,0.11,0.11,-0.01,0,0.0,0.01
+2024-25,Metals manufacturing,213,Basic non-ferrous metal manufacturing,13,14.79,14.06,0.73,10,0.91,0.17
+2024-25,Oil and gas extraction,070,Oil and gas extraction,27,41.45,41.54,-0.09,15,2.59,2.68
+2024-25,Transport,461,Road freight transport,3,0.36,0.32,0.04,2,0.04,0.0
+2024-25,Transport,471,Rail freight transport,5,2.85,2.53,0.34,5,0.34,0.0
+2024-25,Transport,472,Rail passenger transport,1,0.15,0.17,-0.02,0,0.0,0.02
+2024-25,Transport,482,Water passenger transport,1,0.15,0.11,0.04,1,0.04,0.0
+2024-25,Transport,490,Air and space transport,2,6.84,6.67,0.17,1,0.22,0.05
+2024-25,Transport,502,Pipeline and other transport,2,0.35,0.36,-0.0,1,0.02,0.02

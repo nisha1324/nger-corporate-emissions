@@ -1,0 +1,18 @@
+year,metric,unit,cer_stated,this_table,difference,matches
+2023-24,baselines,Mt,136.1,136.07,-0.03,True
+2023-24,covered_emissions,Mt,136.0,135.96,-0.04,True
+2023-24,covered_facilities,facilities,219.0,219.0,0.0,True
+2023-24,net_emissions,Mt,127.3,127.28,-0.02,True
+2023-24,smcs_issued,million units,8.3,8.3,0.0,True
+2023-24,total_excess,Mt,9.2,9.11,-0.09,False
+2024-25,accus_surrendered,million units,10.8,10.83,0.03,True
+2024-25,baselines,Mt,126.2,126.17,-0.03,True
+2024-25,covered_emissions,Mt,132.8,132.81,0.01,True
+2024-25,covered_facilities,facilities,208.0,208.0,0.0,True
+2024-25,facilities_above_baseline,facilities,141.0,149.0,8.0,False
+2024-25,facilities_surrendering,facilities,139.0,139.0,0.0,True
+2024-25,net_emissions,Mt,120.3,120.3,-0.0,True
+2024-25,smcs_issued,million units,6.7,6.7,-0.0,True
+2024-25,smcs_surrendered,million units,2.6,2.58,-0.02,True
+2024-25,total_excess,Mt,13.7,14.42,0.72,False
+2024-25,units_surrendered,million units,13.4,13.41,0.01,True
