@@ -212,7 +212,7 @@ All of these are in `double_counted.csv`, `dedup_by_year.csv`, `period_stations.
 - **A handful of companies made it.** 6 corporations made half of all cuts, led by AGL ENERGY LIMITED (-12.3 Mt). A portfolio's progress depends on whether it holds those few, not on the average company: 138 of 273 continuing corporations emitted more in 2024-25 than in 2018-19.
 - **Mostly less energy used, not cleaner energy use.** 6 of the 10 biggest cuts came with a similar fall in energy use, and across all corporations emissions per unit of energy fell only 3.5% against a 9.8% fall in energy. An investor should ask whether a company's cut comes from lower output or from cleaner processes: the first can reverse if output rises.
 - **Check before crediting a company.** A corporation's change can include buying, selling or re-reporting assets. Engagement and lending teams should ask which facilities explain a company's change before treating it as a reduction: 89% of Genuity's apparent cut is Callide C moving to another corporation's report.
-- **De-duplicate jointly run assets before adding companies up.** Adding corporations' published figures counts Callide C twice: up to 5.9 Mt a year here. That is small against the national total (1.7% at most), but it is large inside a portfolio or supply-chain footprint that holds both reporting corporations.
+- **De-duplicate jointly run assets before adding companies up.** Adding corporations' published figures counts Callide C twice: up to 5.9 Mt a year here. That is small against the national total (1.7% at most), but a portfolio or supply-chain footprint that holds both reporting corporations counts the whole station twice.
 
 ## Limits
 

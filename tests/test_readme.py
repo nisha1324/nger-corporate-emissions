@@ -152,7 +152,7 @@ def dedup_statements() -> list[str]:
         f"{g['change_mt']:.2f} Mt is Callide C leaving its report",
         f"Callide C is counted twice in {per_station['Callide C Power Station']} of {len(dy)} years and\n  "
         f"Daandine in {per_station['Daandine Power Station']}, up to {worst.max():.1f} Mt a year "
-        f"({100 * worst.max() / dy.loc[worst.idxmax(), 'corp_scope1_mt']:.1f}% of scope 1)",
+        f"({100 * worst.max() / dy.loc[worst.idxmax(), 'corp_scope1_mt']:.1f}% of that year's scope 1)",
         f"Genuity drops from the {ordinal(cuts_pub.index('GENUITY PTY LTD') + 1)} biggest cutter to "
         f"{ordinal(cuts_once.index('GENUITY PTY LTD') + 1)}",
         f"over 100% in {(cov['published_covered_pct'] > 100).sum()} of {len(cov)} years; counting each station once, "

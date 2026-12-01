@@ -491,8 +491,8 @@ def render(out: dict, renamed: pd.DataFrame, h: dict, d: dict) -> str:
         "Callide C moving to another corporation's report.",
         f"- **De-duplicate jointly run assets before adding companies up.** Adding corporations' published figures "
         f"counts Callide C twice: up to {mt(d['dc_max_mt'])} a year here. That is small against the national total "
-        f"({d['dc_max_pct']:.1f}% at most), but it is large inside a portfolio or supply-chain footprint that holds "
-        f"both reporting corporations.",
+        f"({d['dc_max_pct']:.1f}% at most), but a portfolio or supply-chain footprint that holds both reporting "
+        f"corporations counts the whole station twice.",
         "",
         "## Limits",
         "",

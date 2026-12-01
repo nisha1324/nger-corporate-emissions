@@ -98,7 +98,7 @@ Full report: [`results/CHANGES.md`](results/CHANGES.md).
   the second report moved from Genuity to IG Power Holdings, which entered the table with 3.7 Mt. So **89%** of
   Genuity's -6.48 Mt is Callide C leaving its report; without it, Genuity drops from the 2nd biggest cutter to 21st.
 - **Counted once, the table sits just under the national total.** Callide C is counted twice in 12 of 13 years and
-  Daandine in 5, up to 5.9 Mt a year (1.7% of scope 1). As published, the table adds up to 98.5% to 100.5% of the
+  Daandine in 5, up to 5.9 Mt a year (1.7% of that year's scope 1). As published, the table adds up to 98.5% to 100.5% of the
   CER's national scope 1, over 100% in 6 of 11 years; counting each station once, 98.2% to 98.9% every year. The
   power-station tables also show where the corporate table's notes are off: Daandine was counted twice in 2016-17
   with no note, and in 2021-22 the note names Clarke Energy, which is under the publication threshold.
