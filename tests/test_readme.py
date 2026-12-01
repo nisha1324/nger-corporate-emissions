@@ -21,7 +21,7 @@ def findings() -> str:
 
 
 def findings2() -> str:
-    return README.split("## Part 2 findings (so far)")[1].split("## How to run")[0]
+    return README.split("## Part 2 findings")[1].split("## How to run")[0]
 
 
 def expected_statements() -> list[str]:
@@ -78,10 +78,11 @@ def test_only_note_is_the_abn_typo():
 
 
 def test_status_and_roadmap():
-    assert "**Status: work in progress (Part 1 of 5 done; Part 2 under way).**" in README
+    assert "**Status: work in progress (Parts 1 and 2 of 5 done).**" in README
     rows = [line for line in README.splitlines() if re.match(r"\| [1-5] \|", line)]
     assert len(rows) == 5 and rows[0].endswith("done: [`results/PROFILE.md`](results/PROFILE.md) |")
-    assert rows[1].endswith("| in progress: [`results/CHANGES.md`](results/CHANGES.md); next, size the double-counted stations |")
+    assert rows[1].endswith("| done: [`results/CHANGES.md`](results/CHANGES.md) |")
+    assert all(r.endswith("| planned |") for r in rows[2:])
 
 
 def part2_statements() -> list[str]:
@@ -120,6 +121,42 @@ def part2_statements() -> list[str]:
         f"to IG Power Holdings, which entered the table with {ig['scope1_mt']:.1f} Mt",
         f"Three\n  identifiers are set aside" if len(sus) == 3 else "never",
         f"{len(ren)} were published under more than one\n  name",
+        *dedup_statements(),
+    ]
+
+
+def ordinal(k: int) -> str:
+    return f"{k}{'th' if 10 <= k % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(k % 10, 'th')}"
+
+
+def dedup_statements() -> list[str]:
+    """The README's figures from 'counting each power station once', rebuilt from the committed CSVs."""
+    dp = csv("dedup_period").iloc[0]
+    dy = csv("dedup_by_year").set_index("year")
+    dc = csv("double_counted")
+    mv = csv("movers")
+    counted = dc[dc["double_counted_mt"] > 0]
+    per_station = counted.groupby("facility")["year"].nunique()
+    cov = dy.dropna(subset=["cer_scope1_mt"])
+    g = mv[mv["name"] == "GENUITY PTY LTD"].iloc[0]
+    cuts_pub = mv.sort_values("change_mt", ignore_index=True)["name"].tolist()
+    cuts_once = mv[mv["change_excl_shared_mt"] < 0].sort_values("change_excl_shared_mt", ignore_index=True)["name"].tolist()
+    worst = counted.groupby("year")["double_counted_mt"].sum()
+    assert cuts_pub.index("GENUITY PTY LTD") == 1 and cuts_once.index("GENUITY PTY LTD") == 20
+    by_daandine = sorted(counted[counted["facility"] == "Daandine Power Station"]["year"])
+    assert by_daandine[0] == "2016-17"                                            # the year with no note
+    return [
+        f"**{dp['change_once_mt']:.1f} Mt** ({100 * dp['change_once_mt'] / dp['from_once_mt']:.1f}%) and companies "
+        f"entering and leaving net to only {dp['entered_mt'] + dp['left_mt']:+.1f} Mt",
+        f"So **{100 * (g['change_mt'] - g['change_excl_shared_mt']) / g['change_mt']:.0f}%** of\n  Genuity's "
+        f"{g['change_mt']:.2f} Mt is Callide C leaving its report",
+        f"Callide C is counted twice in {per_station['Callide C Power Station']} of {len(dy)} years and\n  "
+        f"Daandine in {per_station['Daandine Power Station']}, up to {worst.max():.1f} Mt a year "
+        f"({100 * worst.max() / dy.loc[worst.idxmax(), 'corp_scope1_mt']:.1f}% of scope 1)",
+        f"Genuity drops from the {ordinal(cuts_pub.index('GENUITY PTY LTD') + 1)} biggest cutter to "
+        f"{ordinal(cuts_once.index('GENUITY PTY LTD') + 1)}",
+        f"over 100% in {(cov['published_covered_pct'] > 100).sum()} of {len(cov)} years; counting each station once, "
+        f"{cov['once_covered_pct'].min():.1f}% to {cov['once_covered_pct'].max():.1f}% every year",
     ]
 
 

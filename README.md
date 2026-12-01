@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/nisha1324/nger-corporate-emissions/actions/workflows/ci.yml/badge.svg)](https://github.com/nisha1324/nger-corporate-emissions/actions/workflows/ci.yml)
 
-**Status: work in progress (Part 1 of 5 done; Part 2 under way).**
+**Status: work in progress (Parts 1 and 2 of 5 done).**
 
 Every large Australian company group reports its greenhouse gas emissions and energy use to the Clean Energy
 Regulator under the National Greenhouse and Energy Reporting (NGER) scheme, and the regulator publishes a table of
@@ -31,6 +31,10 @@ on real public data, with no machine learning, and will end with a star-schema m
 - **National totals** stated on each year's "published data highlights" page (2014-15 on) are recorded in
   [`data/reference/cer_national_totals.csv`](data/reference/cer_national_totals.csv), to check how much of the
   national total the published tables cover.
+- **Power stations:** the CER's *Greenhouse and energy information by designated generation facility* tables, one
+  per year from 2012-13 to 2024-25 (CSV, except 2019-20, which is published as xlsx only; ~0.9 MB in total), same
+  licence, committed in [`data/raw/generation/`](data/raw/generation/) with URLs and SHA-256 pinned. Each lists
+  every power station with the corporation that reported it, which is how Part 2 finds stations counted twice.
 - **What it does not include:** corporations below the publication threshold (50 kt CO2-e of scope 1 + scope 2),
   and any industry or state breakdown. NGER does not collect emissions from agriculture, forestry, private vehicles or households;
   the CER puts its coverage at about 68% of Australia's emissions.
@@ -40,7 +44,7 @@ on real public data, with no machine learning, and will end with a star-schema m
 | Part | What | Status |
 | --- | --- | --- |
 | 1 | **Source, snapshot and data profile**: parsing 17 years of changing layouts, 20 data-quality checks, totals against the CER's stated national totals, concentration, scope 1 vs scope 2 | done: [`results/PROFILE.md`](results/PROFILE.md) |
-| 2 | **Who is cutting**: each corporation followed across years by its ABN/ACN (through renames), change split into same-company cuts versus companies entering and leaving the table, the biggest cutters and risers, emissions per unit of energy, and the size of the double-counted power stations | in progress: [`results/CHANGES.md`](results/CHANGES.md); next, size the double-counted stations |
+| 2 | **Who is cutting**: each corporation followed across years by its ABN/ACN (through renames), change split into same-company cuts versus companies entering and leaving the table, the biggest cutters and risers, emissions per unit of energy, and the size of the double-counted power stations | done: [`results/CHANGES.md`](results/CHANGES.md) |
 | 3 | **Sectors and the Safeguard Mechanism**: the CER's facility-level Safeguard data (industry, covered emissions against baselines, 2023-24 and 2024-25): which sectors and facilities are above their baselines | planned |
 | 4 | **Star-schema model for Power BI**: fact and dimension tables as Parquet, DAX measures, check queries and a build guide | planned |
 | 5 | **Summary**: findings, ranked recommendations and limits | planned |
@@ -54,6 +58,7 @@ Full report: [`results/PROFILE.md`](results/PROFILE.md).
   Scope 2 (emissions from electricity bought) fell faster, 18.8% over the same years, to 68.8 Mt.
 - **For scope 1, the published table is in effect the national NGER total.** Corporations and RTC holders add up to
   98.5% to 100.5% of the scope 1 total the CER states each year from 2014-15, and 94.4% to 96.8% of scope 2.
+  (Counting two double-counted power stations once brings every year under 100%: Part 2.)
 - **A handful of corporations emit most of it.** The 10 largest emitted 46.1% of scope 1 in 2024-25; 12
   corporations account for half and 42 for 80%, out of 398. The 16 corporations with 5 Mt or more of scope 1 + 2
   have 56.5% of scope 1.
@@ -63,8 +68,8 @@ Full report: [`results/PROFILE.md`](results/PROFILE.md).
   without a byte-order mark and Windows-1252, footnote digits stuck to names ("Boral Limited2"), two corporations listed with no figures, ABN
   columns holding company numbers, addresses or blanks, a one-digit ABN typo caught by its check digit, and an
   energy column whose meaning changes (its total falls from 8,218 PJ to 3,611 PJ between 2011-12 and 2012-13).
-  Two power stations are counted twice, Callide C (noted in 11 of the 12 years from 2013-14) and Daandine (2017-18
-  to 2021-22), because each corporation with operational control reports the station in full. 8 of 9 tested quality checks pass; the one "note" is the ABN typo.
+  The table's notes name two power stations that two corporations each report in full, Callide C (noted in 11 of the 12 years from 2013-14) and Daandine (2017-18
+  to 2021-22); Part 2 measures the double counting. 8 of 9 tested quality checks pass; the one "note" is the ABN typo.
 
 **What it means for the business.** An engagement or lending programme does not need to cover hundreds of
 companies to cover most reported emissions: 12 corporations cover half. But the headline totals cannot be used to
@@ -76,20 +81,27 @@ reports.
 
 ![Largest emitters](results/charts/02_top_emitters.png)
 
-## Part 2 findings (so far)
+## Part 2 findings
 
 Full report: [`results/CHANGES.md`](results/CHANGES.md).
 
 - **The fall is not a change in who reports.** From 2018-19 to 2024-25, the 273 corporations in the table in both
   years changed scope 1 by **-48.9 Mt**, more than the whole fall of 44.0 Mt. The 125 corporations that entered
-  the table and the 145 that left net to +4.9 Mt.
+  the table and the 145 that left net to +4.9 Mt. Counting each double-counted power station once, the fall is
+  **-41.8 Mt** (-12.6%) and companies entering and leaving net to only +1.3 Mt.
 - **A handful of companies made the cuts.** 135 of the 273 cut and 138 rose. The 5 biggest cutters made **49.9%**
   of all cuts and 6 make half, led by AGL Energy (-12.3 Mt, -28.8%). The biggest rise by a corporation in both years was 0.96 Mt.
 - **Mostly less energy used, not cleaner energy use.** For 6 of the 10 biggest cutters, emissions per unit of net
   energy changed by less than 10%. Across all corporations, net energy fell 9.8% and emissions per unit of energy
   only 3.5%.
-- **Some "cuts" are assets changing reports.** Callide C is reported in full by two corporations. In 2024-25 the
-  second report moved from Genuity (the #2 cutter) to IG Power Holdings, which entered the table with 3.7 Mt.
+- **Some "cuts" are a power station changing reports.** Two corporations each report Callide C in full. In 2024-25
+  the second report moved from Genuity to IG Power Holdings, which entered the table with 3.7 Mt. So **89%** of
+  Genuity's -6.48 Mt is Callide C leaving its report; without it, Genuity drops from the 2nd biggest cutter to 21st.
+- **Counted once, the table sits just under the national total.** Callide C is counted twice in 12 of 13 years and
+  Daandine in 5, up to 5.9 Mt a year (1.7% of scope 1). As published, the table adds up to 98.5% to 100.5% of the
+  CER's national scope 1, over 100% in 6 of 11 years; counting each station once, 98.2% to 98.9% every year. The
+  power-station tables also show where the corporate table's notes are off: Daandine was counted twice in 2016-17
+  with no note, and in 2021-22 the note names Clarke Energy, which is under the publication threshold.
 - **Following companies takes care.** 724 corporations since 2013-14; 102 were published under more than one
   name (Caltex -> Ampol, Adelaide Brighton -> Adbri, OzGen -> Genuity) and are followed by ABN or ACN. Three
   identifiers are set aside: one fails its check digit, and two 2020-21 ACNs appear under other companies'
@@ -97,12 +109,16 @@ Full report: [`results/CHANGES.md`](results/CHANGES.md).
 
 **What it means for the business.** A lender or investor can read the fall since 2018-19 as change at companies
 that are still reporting, but should check which facilities explain a company's change before crediting it: a
-purchase, a sale or a re-reported power station looks the same as a cut in this table. And because the cuts are
-concentrated, a portfolio's progress depends on whether it holds the few companies that made them.
+purchase, a sale or a re-reported power station looks the same as a cut in this table. Because the cuts are
+concentrated, a portfolio's progress depends on whether it holds the few companies that made them. And anyone
+adding companies' figures together, for a portfolio or a supply chain, should count jointly run power stations
+once: adding the published figures counts Callide C twice.
 
 ![Bridge from 2018-19 to 2024-25](results/charts/04_change_bridge.png)
 
 ![Biggest cuts and rises](results/charts/05_movers.png)
+
+![Coverage as published and counted once](results/charts/06_coverage_counted_once.png)
 
 ## How to run
 
@@ -111,13 +127,13 @@ Python 3.12.
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements-lock.txt          # exact versions the committed outputs were made with
-python scripts/download_data.py --check       # the 34 committed CSVs match the pinned hashes (no network)
+python scripts/download_data.py --check       # the 47 committed files match the pinned hashes (no network)
 python scripts/profile_report.py              # builds data/nger.duckdb, writes results/ (Part 1)
-python scripts/changes_report.py              # Part 2: results/CHANGES.md, its CSVs, charts 04-05
+python scripts/changes_report.py              # Part 2: results/CHANGES.md, its CSVs, charts 04-06
 pytest -q
 ```
 
-`python scripts/download_data.py` re-downloads any missing file; `--refetch DIR` downloads all 34 into another
+`python scripts/download_data.py` re-downloads any missing file; `--refetch DIR` downloads all 47 into another
 folder and compares them with the pins. `python scripts/fetch_national_totals.py` rebuilds the national totals file
 from the CER's highlights pages.
 
@@ -125,17 +141,21 @@ from the CER's highlights pages.
 Windows-1252 file, lines above the header, a corporation with no figures, a footnote, blank padding, an address in
 the ABN column, an invalid ABN) and every Part 1 and Part 2 query against results worked out by hand. The
 cross-year linking is tested on small tables for each rule (renames, an ACN inside an ABN, a failed check digit,
-a borrowed number, two rows of one year). On the real data, the tests check the pinned hashes, known values, known
+a borrowed number, two rows of one year). The power-station parser and the double-counting queries have their own
+fixture (two layouts, a station reported in full by two corporations, one by a corporation outside the table, one
+split between two corporations with different figures, a short total row, an xlsx). On the real data, the tests check the pinned hashes, known values, known
 links (Caltex -> Ampol) and non-links, that each year's change splits exactly into its three parts and matches
-Part 1's totals, that `results/PROFILE.md`, `results/CHANGES.md` and every CSV regenerate exactly, and that every
+Part 1's totals, that the bridge with each power station counted once adds up exactly, that
+`results/PROFILE.md`, `results/CHANGES.md` and every CSV regenerate exactly, and that every
 figure in this README matches the committed results. CI also rebuilds both reports and fails if anything under
 `results/` changes.
 
 ## Project layout
 
 ```
-nger/source.py        the 34 files: URLs, SHA-256, paths
+nger/source.py        the 47 files: URLs, SHA-256, paths
 nger/load.py          parser for every layout (encodings, headers, odd rows, names, ABN/ACN check digits)
+nger/generation.py    parser for the power-station tables (CSV and xlsx layouts)
 nger/build.py         loads everything into DuckDB
 nger/profile.py       runs the Part 1 queries; headline figures
 nger/entities.py      follows each corporation across years (identifier, ACN-in-ABN and name links)
