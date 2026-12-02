@@ -17,6 +17,9 @@ Tables:
     safeguard_links       the hand-checked facility links and decisions (data/reference/safeguard_facility_links.csv)
     safeguard_site_years  view: one row per site per year (sql/safeguard_site_years.sql)
     safeguard_site_change view: each site from the first to the latest year (sql/safeguard_site_change.sql)
+    safeguard_owners      each Safeguard year's responsible emitter with its controlling corporation, if linked
+                          (nger.owners: same name, or data/reference/safeguard_emitter_links.csv)
+    safeguard_corp_years  view: one row per linked corporation per year (sql/safeguard_corp_years.sql)
 """
 from __future__ import annotations
 
@@ -24,14 +27,14 @@ from pathlib import Path
 
 import duckdb
 
-from nger import entities, generation, load, safeguard, source
+from nger import entities, generation, load, owners, safeguard, source
 
 
 def build(db_path: Path = source.DB_PATH, raw_dir: Path = source.RAW_DIR,
           files: dict | None = None, totals_csv: Path | None = None,
           gen_dir: Path | None = None, gen_files: dict | None = None,
           sg_dir: Path | None = None, sg_files: dict | None = None, sg_headlines_csv: Path | None = None,
-          sg_links_csv: Path | None = None) -> Path:
+          sg_links_csv: Path | None = None, sg_emitter_links_csv: Path | None = None) -> Path:
     filings = load.load_all(raw_dir, files)
     gen = generation.load_all(gen_dir or source.GEN_DIR, gen_files)
     sg = safeguard.load_all(sg_dir or source.SAFEGUARD_DIR, sg_files)
@@ -40,6 +43,8 @@ def build(db_path: Path = source.DB_PATH, raw_dir: Path = source.RAW_DIR,
     sites = safeguard.assign_sites(sg, sg_links)
     footnotes = load.load_footnotes(raw_dir, files)
     ents, suspects = entities.resolve(filings)
+    corp = filings[filings["table"] == "corp"].merge(ents, on=["table", "year", "row_no"])
+    sg_owners = owners.assign_owners(sg, corp, owners.load_links(sg_emitter_links_csv or source.SG_EMITTER_LINKS_CSV))
     totals_csv = totals_csv or source.REFERENCE_DIR / "cer_national_totals.csv"
     db_path.parent.mkdir(parents=True, exist_ok=True)
     if db_path.exists():
@@ -69,6 +74,9 @@ def build(db_path: Path = source.DB_PATH, raw_dir: Path = source.RAW_DIR,
         con.execute("CREATE TABLE safeguard_links AS SELECT * FROM sg_links_df")
         con.execute((source.ROOT / "sql" / "safeguard_site_years.sql").read_text())
         con.execute((source.ROOT / "sql" / "safeguard_site_change.sql").read_text())
+        con.register("sg_owners_df", sg_owners)
+        con.execute("CREATE TABLE safeguard_owners AS SELECT * FROM sg_owners_df")
+        con.execute((source.ROOT / "sql" / "safeguard_corp_years.sql").read_text())
         con.execute("CREATE TABLE safeguard_headlines AS SELECT * FROM read_csv(?, header = true, "
                     "columns = {'year': 'VARCHAR', 'metric': 'VARCHAR', 'value': 'DOUBLE', 'unit': 'VARCHAR', "
                     "'stated_as': 'VARCHAR', 'source_url': 'VARCHAR', 'retrieved': 'DATE'})",

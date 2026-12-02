@@ -27,7 +27,15 @@ QUERIES = {
     "safeguard_sites": "safeguard_sites.sql",
     "safeguard_sector_bridge": "safeguard_sector_bridge.sql",
     "safeguard_states": "safeguard_states.sql",
+    "safeguard_owner_match": "safeguard_owner_match.sql",
+    "safeguard_corporations": "safeguard_corporations.sql",
+    "safeguard_corp_exposure": "safeguard_corp_exposure.sql",
+    "safeguard_unlinked": "safeguard_unlinked.sql",
 }
+TOP_CORPS = 10          # "the 10 biggest corporations" in the owner section
+LOW_SHARE_PCT = 5       # a large emitter with under this share of its scope 1 in the Safeguard
+HIGH_SHARE_PCT = 80     # ... and with at least this share
+POWER_SHARE_PCT = 95    # a corporation with at least this share of its scope 1 at power stations
 
 
 def connect(db_path: Path = source.DB_PATH, latest_year: str | None = None) -> duckdb.DuckDBPyConnection:
@@ -107,6 +115,7 @@ def headline(out: dict[str, pd.DataFrame], corp_scope1_latest_mt: float) -> dict
         "sectors_net_short_latest": int((sl["net_gap_mt"] > 0).sum()),
         "top10_shortfall_share_pct": 100 * top["shortfall_mt"].head(10).sum() / top["shortfall_mt"].sum(),
         **site_headline(out),
+        **owner_headline(out, corp_scope1_latest_mt),
     }
 
 
@@ -157,4 +166,44 @@ def site_headline(out: dict[str, pd.DataFrame]) -> dict:
         "top_short_state_sector": stl.loc[top_short_state, "top_sector"],
         "top_covered_state": stl["covered_mt"].idxmax(),
         "top_covered_state_share_pct": stl["covered_share_pct"].max(),
+    }
+
+
+def owner_headline(out: dict[str, pd.DataFrame], corp_scope1_latest_mt: float) -> dict:
+    """Figures from linking responsible emitters to controlling corporations (section 7)."""
+    m = out["safeguard_owner_match"]
+    linked = m[m["how"] != "not linked"].groupby("year")
+    em_all = m.groupby("year")["emitters"].sum()
+    cp = out["safeguard_corporations"]
+    latest = cp["year"].max()
+    cl = cp[cp["year"] == latest].sort_values("covered_mt", ascending=False)
+    by_short = cl.sort_values("shortfall_mt", ascending=False)
+    ex = out["safeguard_corp_exposure"]
+    un = out["safeguard_unlinked"]
+    unl = un[un["year"] == latest]
+    hand = m[m["how"].str.startswith("hand-checked")].groupby("year")["emitters"].sum()
+    return {
+        "owner_linked_pct": (100 * linked["covered_mt"].sum() / m.groupby("year")["covered_mt"].sum()).dropna().to_dict(),
+        "owner_linked_emitters": linked["emitters"].sum().to_dict(),
+        "owner_emitters": em_all.to_dict(),
+        "owner_hand_emitters": hand.to_dict(),
+        "owner_corps_latest": len(cl),
+        "owner_top_corp": cl.iloc[0]["corporation"], "owner_top_corp_mt": cl.iloc[0]["covered_mt"],
+        "owner_top_corps_covered_pct": cl["covered_share_pct"].head(TOP_CORPS).sum(),
+        "owner_top_corps_shortfall_pct": by_short["shortfall_share_pct"].head(TOP_CORPS).sum(),
+        "owner_top_short_corp": by_short.iloc[0]["corporation"],
+        "owner_top_short_corp_mt": by_short.iloc[0]["shortfall_mt"],
+        "owner_corps_net_short": int((cl["net_gap_mt"] > 0).sum()),
+        "owner_corps_short_covered_by_own_headroom": int(((cl["shortfall_mt"] > 0)
+                                                          & (cl["net_gap_mt"] <= 0)).sum()),
+        "owner_linked_share_of_corp_scope1_pct": 100 * cl["covered_mt"].sum() / corp_scope1_latest_mt,
+        "owner_over_scope1": cp.loc[cp["covered_above_scope1"], ["year", "corporation"]].values.tolist(),
+        "exposure_n": len(ex),
+        "exposure_low": int((ex["share_in_safeguard_pct"] < LOW_SHARE_PCT).sum()),
+        "exposure_high": int((ex["share_in_safeguard_pct"] >= HIGH_SHARE_PCT).sum()),
+        "exposure_low_power": int(((ex["share_in_safeguard_pct"] < LOW_SHARE_PCT)
+                                   & (ex["share_at_power_stations_pct"] >= POWER_SHARE_PCT)).sum()),
+        "exposure_share_pct": 100 * ex["safeguard_covered_mt"].sum() / ex["scope1_mt"].sum(),
+        "exposure_scope1_mt": ex["scope1_mt"].sum(),
+        "unlinked_latest": len(unl), "unlinked_latest_mt": unl["covered_mt"].sum(),
     }

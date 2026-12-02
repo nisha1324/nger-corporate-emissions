@@ -28,6 +28,11 @@ safeguard_2024-25  UTF-8: Alpha Mine (90,000 t short, ACCUs deemed surrendered, 
 sg_links.csv       the hand link Gamma Gas Plant -> Gamma Gas Plant - Train 1, and a "not linked" decision
                    (ignored). Sites: Alpha and Gamma continue; Beta leaves the table; Epsilon falls below the
                    threshold; Zeta and Eta are new; Delta Smelter is outside the scheme (58B in its only year).
+sg_emitter_links.csv  responsible emitter -> corporation (expected results in tests/test_owners.py): ALPHA COAL
+                   -> ALPHA LTD / ALPHA LIMITED (group name, both years); in 2023-24 Beta Mine's two emitters go to
+                   different corporations (OLD OWNER -> BETA PTY LTD, NEW OWNER -> ALPHA LTD, published
+                   ownership). GAMMA ENERGY, EPSILON, ZETA and ETA stay unlinked (GAMMA LIMITED's 50,000 t of scope 1
+                   could not hold Gamma's 900,000 t; tested in tests/test_owners.py).
 """
 from __future__ import annotations
 
@@ -178,6 +183,15 @@ def write_sg_links(path: Path) -> None:
         'linked.",fixture\n')
 
 
+def write_sg_emitter_links(path: Path) -> None:
+    path.write_text(
+        "year,emitter,corporation,evidence,reason,source\n"
+        "2023-24,ALPHA COAL PTY LTD,ALPHA LTD,group name,Same group name.,\n"
+        "2024-25,ALPHA COAL PTY LTD,ALPHA LIMITED,group name,Same group name.,\n"
+        "2023-24,OLD OWNER PTY LTD,BETA PTY LTD,published ownership,Owned by Beta.,fixture\n"
+        "2023-24,NEW OWNER PTY LTD,ALPHA LTD,published ownership,Bought by Alpha during the year.,fixture\n")
+
+
 def write_sg_headlines(path: Path) -> None:
     path.write_text(
         "year,metric,value,unit,stated_as,source_url,retrieved\n"
@@ -201,8 +215,10 @@ def fixture_dirs(tmp_path_factory) -> dict:
     write_sg_headlines(sg_headlines)
     sg_links = root / "sg_links.csv"
     write_sg_links(sg_links)
+    sg_emitter_links = root / "sg_emitter_links.csv"
+    write_sg_emitter_links(sg_emitter_links)
     db = build.build(root / "fixture.duckdb", raw, FILES, totals, raw / "generation", GEN_FILES,
-                     raw / "safeguard", SG_FILES, sg_headlines, sg_links)
+                     raw / "safeguard", SG_FILES, sg_headlines, sg_links, sg_emitter_links)
     return {"raw": raw, "gen": raw / "generation", "sg": raw / "safeguard", "db": db, "totals": totals,
             "sg_links": sg_links}
 

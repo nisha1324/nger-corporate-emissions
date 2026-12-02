@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RAW_DIR = ROOT / "data" / "raw"
 REFERENCE_DIR = ROOT / "data" / "reference"
 SG_LINKS_CSV = REFERENCE_DIR / "safeguard_facility_links.csv"   # hand-checked Safeguard facility renames
+SG_EMITTER_LINKS_CSV = REFERENCE_DIR / "safeguard_emitter_links.csv"  # responsible emitter -> corporation
 MANIFEST_PATH = ROOT / "data" / "SNAPSHOT.json"
 DB_PATH = ROOT / "data" / "nger.duckdb"
 
