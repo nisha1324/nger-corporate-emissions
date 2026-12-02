@@ -1,7 +1,5 @@
 # Part 3: sectors and the Safeguard Mechanism
 
-*Part 3 is under way: this report covers the scheme, its sectors and states, and the same facilities followed across both years. Linking each facility's responsible emitter to Part 2's corporations comes next.*
-
 The Safeguard Mechanism covers every Australian facility that emits more than 100,000 t CO2-e of covered scope 1 a year: mines, gas plants, smelters, refineries, airlines and rail freight. Each has a **baseline**, a limit that generally falls by 4.9% a year since the 2023 reform. A facility above its baseline must surrender carbon units for the difference: Australian carbon credit units (**ACCUs**) or Safeguard Mechanism credit units (**SMCs**). A facility below it can be issued SMCs for the headroom and sell or bank them. Grid-connected power stations share one sector-wide baseline (198 Mt) instead; the CER says their total stayed under it in 2024-25, so their emissions were not covered emissions.
 
 Data: the CER's *Baselines and emissions table* for 2023-24 and 2024-25 (CC BY 4.0), one row per facility with its responsible emitter, state and industry (ANZSIC). Industries are grouped into 9 broad sectors by ANZSIC code (`nger/safeguard.py`, `SECTORS`); the ANZSIC detail is in `safeguard_industries.csv`.
@@ -15,6 +13,7 @@ Data: the CER's *Baselines and emissions table* for 2023-24 and 2024-25 (CC BY 4
 - **Most of the fall in covered emissions is facilities leaving the scheme, not cuts.** The 195 facilities in the scheme both years changed their covered emissions by -0.51 Mt (-0.4%). The 24 that left took 4.49 Mt out of the total (13 of them by falling below the 100,000 t threshold) and the 12 that entered added 1.85 Mt: a net 2.64 Mt of the 3.15 Mt fall (section 5).
 - **The gap is widening because baselines fall, not because emissions rise.** Of the +7.22 Mt change in the scheme's position against its baselines, +6.39 Mt (89%) is baselines falling at the same facilities; their emissions on the baseline measure changed by +0.04 Mt. 21 facilities went from below their baseline to above it, 14 the other way.
 - **Queensland carries 40% of the shortfall** (5.82 Mt) with 28% of covered emissions; coal mining is its biggest sector. Western Australia has the most covered emissions (35%) (section 6).
+- **Ten corporations hold about half of the scheme.** Linking each facility's responsible emitter to the corporations of Parts 1 and 2 covers 92% of 2024-25's covered emissions. The 10 biggest corporations have 48% of covered emissions, and the 10 with the biggest shortfalls 54% of the shortfall. Of the 20 biggest corporate emitters, the 11 with under 5% of their scope 1 at Safeguard facilities are all electricity generators, whose grid-connected power stations come under the sector-wide baseline; 8 have 80% or more (section 7).
 - **Oil and gas extraction is the biggest emitter but roughly in balance.** 41.5 Mt covered in 2024-25; the shortfall of facilities above their baselines (2.59 Mt) and the headroom of those below (2.68 Mt) almost cancel out.
 - **Offsets do most of the work.** ACCUs were 81% of the 13.4 million units surrendered in 2024-25 (85% in 2023-24). SMCs issued (6.7 million) were well above SMCs surrendered (2.6 million), which the CER reads as emitters banking them for later years.
 - **The Safeguard covers 45% of the corporate table's scope 1.** 132.8 Mt of covered emissions against 294.6 Mt of scope 1 from controlling corporations (Part 1). The rest includes grid-connected power stations and facilities under the 100,000 t threshold.
@@ -198,6 +197,75 @@ Coal mining had the biggest rise at the same facilities: +1.32 Mt (+4.5%), maske
 
 Queensland has 40% of the shortfall with 28% of covered emissions: its shortfall went from 3.36 Mt to 5.82 Mt, and coal mining is 50% of its covered emissions. Western Australia has the most covered emissions (35%), mostly oil and gas extraction. The biggest fall in headroom was in New South Wales, from 2.03 Mt to 0.84 Mt. "National" is how the table lists transport facilities that run across states (airlines, rail freight); a facility listed in two states is its own row.
 
+## 7. The corporations behind the facilities
+
+The Safeguard table names each facility's *responsible emitter*, the company with operational control, often an operating subsidiary ("Hamersley Iron Pty. Limited"). Parts 1 and 2 follow *controlling corporations*, the top Australian company of each group ("RIO TINTO LIMITED"). Neither table carries the other's identifier, so each year's responsible emitters are linked to that year's corporate table (`nger/owners.py`) by the same name, or by a hand-checked link in [`data/reference/safeguard_emitter_links.csv`](../data/reference/safeguard_emitter_links.csv) with its evidence: the group's name in the emitter's or facility's name, or a published ownership source (annual reports, ASX announcements, company sites). Links are made per year, because ownership changes: Appin and Dendrobium (Illawarra Metallurgical Coal) are South32's in 2023-24 and Golden M NSW's in 2024-25. No link is made from matching figures alone.
+
+Every link is checked against the corporate table. Covered emissions are part of scope 1, so a corporation's linked covered emissions should not be more than the scope 1 it published; a hand link that puts a corporation more than 1% over stops the build. Corporation-years over their scope 1: QGC MIDSTREAM INVESTMENTS PTY LTD in 2023-24; ONESTEEL MANUFACTURING PTY LIMITED in 2024-25. The likely reasons are a facility whose control changed during the year, so that part of its year is in another corporation's total, or a report resubmitted between the two tables' publication dates. Neither table says which.
+
+| Year | Linked by | Responsible emitters | Facility rows | Covered (Mt) | Share of covered |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 2023-24 | Same name | 38 | 56 | 28.51 | 21.0% |
+| 2023-24 | Hand-checked: group name | 38 | 58 | 65.33 | 48.1% |
+| 2023-24 | Hand-checked: published ownership | 46 | 54 | 31.68 | 23.3% |
+| 2023-24 | Not linked | 51 | 53 | 10.44 | 7.7% |
+| 2024-25 | Same name | 37 | 50 | 28.12 | 21.2% |
+| 2024-25 | Hand-checked: group name | 36 | 53 | 62.31 | 46.9% |
+| 2024-25 | Hand-checked: published ownership | 46 | 54 | 31.86 | 24.0% |
+| 2024-25 | Not linked | 51 | 52 | 10.51 | 7.9% |
+
+### The 10 corporations with the most covered emissions, 2024-25
+
+| Corporation | Facilities | Covered (Mt) | Share of its scope 1 | Methane | Shortfall (Mt) | Headroom (Mt) | Net (Mt) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| CHEVRON AUSTRALIA HOLDINGS PTY LTD | 2 | 13.04 | 100% | 4% | 0.48 | 0.00 | +0.47 |
+| WOODSIDE ENERGY GROUP LTD | 5 | 8.18 | 100% | 2% | 1.11 | 0.00 | +1.11 |
+| INPEX HOLDINGS AUSTRALIA PTY LTD | 1 | 6.25 | 100% | 2% | 0.00 | 0.07 | -0.07 |
+| RIO TINTO LIMITED | 15 | 6.13 | 83% | 0% | 0.81 | 0.45 | +0.36 |
+| BLUESCOPE STEEL LIMITED | 1 | 6.06 | 97% | 0% | 0.00 | 0.29 | -0.29 |
+| GLENCORE HOLDINGS PTY LIMITED | 11 | 4.70 | 83% | 42% | 0.63 | 0.43 | +0.20 |
+| QANTAS AIRWAYS LIMITED | 1 | 4.62 | 100% | 0% | 0.22 | 0.00 | +0.22 |
+| SOUTH32 LIMITED | 2 | 3.34 | 96% | 0% | 0.15 | 0.00 | +0.15 |
+| ALCOA AUSTRALIAN HOLDINGS PTY LTD | 4 | 3.31 | 62% | 0% | 0.17 | 0.17 | -0.00 |
+| RTA HOLDCO AUSTRALIA 5 PTY LTD | 1 | 3.17 | 100% | 0% | 0.36 | 0.00 | +0.36 |
+
+79 corporations have Safeguard facilities in 2024-25. Grouped by corporation, the Safeguard is more concentrated than by facility: the 10 biggest corporations have 48% of covered emissions, and the 10 with the biggest shortfalls have 54% of the shortfall (the 10 biggest facilities: 38%, section 4). The biggest shortfall is WOODSIDE ENERGY GROUP LTD's (1.11 Mt). 6 corporations had a facility above its baseline but were at or below their baselines across all their facilities: on paper, the headroom of their other facilities would cover it, if those facilities earn SMCs for it. Net = shortfall minus headroom, before carbon units.
+
+### How much of the biggest emitters' scope 1 faces a Safeguard baseline, 2024-25
+
+![Share of the biggest corporations' scope 1 at Safeguard facilities](charts/10_safeguard_corp_exposure.png)
+
+| Rank | Corporation | Scope 1 (Mt) | At Safeguard facilities (Mt) | Share | Facilities | At power stations |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | AGL ENERGY LIMITED | 30.44 | 0.00 | 0% | 0 | 100% |
+| 2 | ENERGYAUSTRALIA HOLDINGS LIMITED | 17.58 | 0.00 | 0% | 0 | 100% |
+| 3 | STANWELL CORPORATION LIMITED | 16.23 | 0.00 | 0% | 0 | 100% |
+| 4 | ORIGIN ENERGY LIMITED | 15.80 | 0.56 | 4% | 2 | 95% |
+| 5 | CHEVRON AUSTRALIA HOLDINGS PTY LTD | 13.07 | 13.04 | 100% | 2 | 0% |
+| 6 | PIONEER SAIL HOLDINGS PTY LIMITED | 10.46 | 0.00 | 0% | 0 | 100% |
+| 7 | C S ENERGY LIMITED | 10.41 | 0.00 | 0% | 0 | 100% |
+| 8 | WOODSIDE ENERGY GROUP LTD | 8.18 | 8.18 | 100% | 5 | 0% |
+| 9 | RIO TINTO LIMITED | 7.41 | 6.13 | 83% | 15 | 13% |
+| 10 | NRG VICTORIA I PTY LTD | 6.37 | 0.00 | 0% | 0 | 100% |
+| 11 | INPEX HOLDINGS AUSTRALIA PTY LTD | 6.25 | 6.25 | 100% | 1 | 0% |
+| 12 | BLUESCOPE STEEL LIMITED | 6.22 | 6.06 | 97% | 1 | 0% |
+| 13 | SEV.EN GLOBAL INVESTMENTS PTY LTD | 6.11 | 0.00 | 0% | 0 | 100% |
+| 14 | GLENCORE HOLDINGS PTY LIMITED | 5.68 | 4.70 | 83% | 11 | 4% |
+| 15 | ALCOA AUSTRALIAN HOLDINGS PTY LTD | 5.31 | 3.31 | 62% | 4 | 38% |
+| 16 | QANTAS AIRWAYS LIMITED | 4.62 | 4.62 | 100% | 1 | 0% |
+| 17 | GENUITY PTY LTD | 4.35 | 0.00 | 0% | 0 | 99% |
+| 18 | ELECTRICITY GENERATION AND RETAIL CORPORATION | 4.28 | 0.00 | 0% | 0 | 100% |
+| 19 | IG POWER HOLDINGS LIMITED | 3.70 | 0.00 | 0% | 0 | 100% |
+| 20 | SOUTH32 LIMITED | 3.48 | 3.34 | 96% | 2 | 0% |
+
+Of the 20 corporations with the most scope 1, 11 have under 5% of it at Safeguard facilities and 8 have 80% or more. Together 30% of their 185.9 Mt is at Safeguard facilities. All 11 with under 5% report 95% or more of their scope 1 at power stations (the CER's power-station table, Part 2): electricity generators, whose grid-connected stations come under the sector-wide baseline, not facility baselines. The 8 with 80% or more are CHEVRON AUSTRALIA HOLDINGS, WOODSIDE ENERGY GROUP, RIO TINTO, INPEX HOLDINGS AUSTRALIA, BLUESCOPE STEEL, GLENCORE HOLDINGS, QANTAS AIRWAYS and SOUTH32. Across the corporate table, the linked facilities hold 42% of all corporations' scope 1 in 2024-25.
+
+The corporations are as the corporate table publishes them, and it lists some groups under more than one controlling corporation: Rio Tinto's Queensland Alumina and Tomago stakes are reported by RTA Holdco Australia 5 and Pechiney Consolidated Australia, both wholly-owned Rio Tinto companies, not by Rio Tinto Limited.
+
+### Not linked, 2024-25
+
+51 responsible emitters (10.51 Mt covered) are not linked. The largest: HV OPERATIONS PTY LTD (0.67 Mt); Centurion Coal Mining Pty Ltd (0.59 Mt); Delta Power & Energy Pty Ltd (0.56 Mt); Shoalhaven Starches Pty Ltd (0.40 Mt); THIESS PTY LTD (0.32 Mt). Two are left unlinked on purpose. Hunter Valley Operations (HV Operations) is a joint venture of Yancoal (51%) and Glencore (49%) under its own management, and neither table shows which partner reports it. Delta's colliery (Chain Valley in 2023-24, listed as "Vales Point Power Station" in 2024-25) belongs to Sev.en Global Investments, but Sev.en's published scope 1 is within 0.02 Mt of its Vales Point power station's alone in both years, which leaves no room for the colliery's 0.56-0.59 Mt. The rest are mostly mid-sized mines and plants owned by a group whose name they do not carry, each of which would need its own ownership source. All are listed in `safeguard_unlinked.csv`.
+
 ## What it means for the business
 
 - **Compliance costs are set to rise for most Safeguard facilities, not a few.** Baselines keep falling each year, 72% of facilities are already above their baseline, and the shortfall grew 58% in one year. A lender or investor should treat Safeguard units as a growing operating cost and ask each borrower how much of its baseline it will cover with its own cuts.
@@ -206,6 +274,8 @@ Queensland has 40% of the shortfall with 28% of covered emissions: its shortfall
 - **Coal mining has the widest gap between its emissions and its limits.** For a coal-exposed portfolio, the questions are each mine's shortfall as a share of its baseline and whether its methane (62% of the sector's covered emissions) can be captured; for 6 mines the shortfall is at least as large as the baseline itself.
 - **The credit market is lopsided.** Most units surrendered are ACCUs, while SMCs issued outrun SMCs surrendered. Facilities below their baselines (oil and gas extraction was issued the most) earn SMCs that, on the CER's reading, are mostly banked rather than sold, so facilities with a shortfall depend on the ACCU market and its prices.
 - **Queensland is where the cost concentrates.** It has 40% of the shortfall from 28% of covered emissions, so regional lenders, suppliers and the state budget are more exposed to Safeguard costs there than the state's share of emissions suggests.
+- **Engage at group level, and judge a group by its net position.** 10 corporations hold 48% of covered emissions, so a lender or investor reaches about half of the scheme through a handful of groups. A group's facilities below their baselines can offset its facilities above them through SMCs, so its net position across all facilities measures its exposure better than any one site.
+- **The same tonne carries different compliance risk.** The biggest corporate emitters, the electricity generators, have almost none of their scope 1 under a facility baseline; LNG, steel and mining groups have most or all of theirs. Ranking a portfolio by scope 1 alone overstates the generators' Safeguard exposure and understates the resource groups'.
 - **The Safeguard is not the whole story.** It covers under half of the corporate table's scope 1. A company's corporate total (Parts 1 and 2) and its Safeguard position answer different questions, and both are needed to judge its progress.
 
 ## Limits
@@ -213,6 +283,6 @@ Queensland has 40% of the shortfall with 28% of covered emissions: its shortfall
 - Two years of data: the reformed scheme started in 2023-24.
 - Facilities are followed across years by name, plus hand-checked links for renames (section 5). A facility renamed with no other clue would count as one leaving and one entering; the one possible case found is listed, not linked.
 - The broad sectors are this project's grouping of ANZSIC codes. The CER's own sector chart uses its own, unpublished grouping, so sector totals are not compared with it.
-- Responsible emitters are the companies with operational control, not the controlling corporations of Parts 1 and 2; they are not linked yet.
+- Responsible emitters are linked to corporations by name and by checked ownership sources (section 7); 51 emitters (8% of 2024-25's covered emissions) are not linked. Where an ownership source is dated outside 2023-24 and 2024-25 (Glencore's entity list is as at March 2026), it is used for both years only where no change of owner was found.
 - Carbon unit prices are not in the data, so the report does not put a dollar figure on the shortfall.
 - The CER may republish a year's table after NGER resubmissions; the pinned hashes show if it has.

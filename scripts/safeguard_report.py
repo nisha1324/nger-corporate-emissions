@@ -1,4 +1,4 @@
-"""Part 3: sectors and the Safeguard Mechanism. Writes results/SAFEGUARD.md, its CSVs and charts 07-09.
+"""Part 3: sectors and the Safeguard Mechanism. Writes results/SAFEGUARD.md, its CSVs and charts 07-10.
 
     python scripts/safeguard_report.py
 
@@ -19,13 +19,17 @@ import pandas as pd  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from nger import build, safeguard as SG, sectors as S, source  # noqa: E402
+from nger import build, owners as OW, safeguard as SG, sectors as S, source  # noqa: E402
 from scripts.profile_report import (BLUE, INK, INK_2, MUTED, ORANGE, SAVE, _clean_axes, _titles,  # noqa: E402
                                     md_table)
 
 RESULTS = ROOT / "results"
 CHARTS = RESULTS / "charts"
 TOP_FACILITIES = 15
+TOP_CORPS = S.TOP_CORPS
+OVER_SCOPE1_NOTE = ("The likely reasons are a facility whose control changed during the year, so that part of "
+                    "its year is in another corporation's total, or a report resubmitted between the two tables' "
+                    "publication dates. Neither table says which.")
 METRIC_LABELS = {
     "covered_facilities": "Facilities covered",
     "covered_emissions": "Covered emissions (Mt)",
@@ -152,6 +156,49 @@ def chart_gap_bridge(h: dict, path: Path) -> None:
             f"(orange widens the gap, blue narrows it).\n{h['same_sites']} facilities are in the scheme both "
             f"years; their emissions on this measure changed by {mt(h['emissions_effect_mt'], 2, True)}.", 0.935)
     fig.tight_layout(rect=(0, 0, 1, 0.89))
+    fig.savefig(path, **SAVE)
+    plt.close(fig)
+
+
+def and_list(items: list[str]) -> str:
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
+
+
+def short_name(name: str) -> str:
+    """Corporate-table names without the legal suffix, for chart labels."""
+    for suf in (" PTY LIMITED", " PTY LTD", " PTY. LTD.", " LIMITED", " LTD"):
+        if name.endswith(suf):
+            return name[: -len(suf)]
+    return name
+
+
+def chart_corp_exposure(ex: pd.DataFrame, h: dict, path: Path) -> None:
+    """The biggest corporations by scope 1, split into covered emissions at their Safeguard facilities and the rest."""
+    d = ex.iloc[::-1].reset_index(drop=True)              # largest at the top
+    y = list(range(len(d)))
+    rest = d["scope1_mt"] - d["safeguard_covered_mt"]
+    fig, ax = plt.subplots(figsize=(10, 7.4))
+    ax.barh(y, d["safeguard_covered_mt"], color=BLUE, height=0.66, label="Covered emissions at its Safeguard facilities")
+    ax.barh(y, rest.clip(lower=0), left=d["safeguard_covered_mt"], color=MUTED, height=0.66,
+            label="Rest of its scope 1")
+    for i, r in d.iterrows():
+        ax.text(r["scope1_mt"] + 0.3, i, f"{r['share_in_safeguard_pct']:.0f}%", va="center", ha="left",
+                fontsize=8.4, color=INK)
+    ax.set_yticks(y)
+    ax.set_yticklabels([short_name(n) for n in d["corporation"]], fontsize=8.2, color=INK)
+    ax.set_xlim(0, d["scope1_mt"].max() * 1.08)
+    ax.set_xlabel("Scope 1, million tonnes CO2-e (label: share at Safeguard facilities)")
+    ax.legend(loc="lower right", frameon=False, fontsize=9)
+    _clean_axes(ax, "x")
+    lead = ("All" if h["exposure_low_power"] == h["exposure_low"]
+            else f"{h['exposure_low_power']} of the {h['exposure_low']}")
+    _titles(fig, f"{h['exposure_low']} of the {h['exposure_n']} biggest emitters have under {S.LOW_SHARE_PCT}% of "
+                 f"scope 1 at Safeguard facilities, {h['latest_year']}",
+            f"The {h['exposure_n']} corporations with the most scope 1 in the corporate table, and the covered "
+            f"emissions of the Safeguard facilities linked to them (section 7).\n{lead} under "
+            f"{S.LOW_SHARE_PCT}% report {S.POWER_SHARE_PCT}%+ of their scope 1 at power stations; grid-connected "
+            "stations share one sector-wide baseline instead.", 0.94)
+    fig.tight_layout(rect=(0, 0, 1, 0.915))
     fig.savefig(path, **SAVE)
     plt.close(fig)
 
@@ -327,6 +374,116 @@ def state_section(out: dict, h: dict) -> list[str]:
     ]
 
 
+def owner_section(out: dict, h: dict) -> list[str]:
+    """Section 7: the controlling corporations behind the Safeguard facilities."""
+    m, cp = out["safeguard_owner_match"], out["safeguard_corporations"]
+    first, latest = h["first_year"], h["latest_year"]
+    m_tbl = pd.DataFrame({
+        "Year": m["year"], "Linked by": m["how"].str.capitalize(), "Responsible emitters": m["emitters"],
+        "Facility rows": m["rows"], "Covered (Mt)": m["covered_mt"].map(lambda v: f"{v:,.2f}"),
+        "Share of covered": m["covered_share_pct"].map(lambda v: f"{v:.1f}%"),
+    })
+    cl = cp[cp["year"] == latest].head(TOP_CORPS)
+    c_tbl = pd.DataFrame({
+        "Corporation": cl["corporation"], "Facilities": cl["facilities"],
+        "Covered (Mt)": cl["covered_mt"].map(lambda v: f"{v:,.2f}"),
+        "Share of its scope 1": cl["share_of_scope1_pct"].map(lambda v: f"{v:.0f}%"),
+        "Methane": cl["methane_pct"].map(lambda v: f"{v:.0f}%"),
+        "Shortfall (Mt)": cl["shortfall_mt"].map(lambda v: f"{v:,.2f}"),
+        "Headroom (Mt)": cl["headroom_mt"].map(lambda v: f"{v:,.2f}"),
+        "Net (Mt)": cl["net_gap_mt"].map(lambda v: f"{v:+,.2f}"),
+    })
+    ex = out["safeguard_corp_exposure"]
+    e_tbl = pd.DataFrame({
+        "Rank": ex["rank"], "Corporation": ex["corporation"], "Scope 1 (Mt)": ex["scope1_mt"].map(lambda v: f"{v:,.2f}"),
+        "At Safeguard facilities (Mt)": ex["safeguard_covered_mt"].map(lambda v: f"{v:,.2f}"),
+        "Share": ex["share_in_safeguard_pct"].map(lambda v: f"{v:.0f}%"),
+        "Facilities": ex["safeguard_facilities"],
+        "At power stations": ex["share_at_power_stations_pct"].map(lambda v: f"{v:.0f}%"),
+    })
+    low = ex[ex["share_in_safeguard_pct"] < S.LOW_SHARE_PCT]
+    low_other = [short_name(n) for n in low.loc[low["share_at_power_stations_pct"] < S.POWER_SHARE_PCT, "corporation"]]
+    high = [short_name(n) for n in ex.loc[ex["share_in_safeguard_pct"] >= S.HIGH_SHARE_PCT, "corporation"]]
+    low_power_lead = (f"All {h['exposure_low']}" if h["exposure_low_power"] == h["exposure_low"]
+                      else f"{h['exposure_low_power']} of the {h['exposure_low']}")
+    un = out["safeguard_unlinked"]
+    unl = un[un["year"] == latest].head(5)
+    over = cp[cp["covered_above_scope1"]]
+    lines = [
+        "## 7. The corporations behind the facilities",
+        "",
+        "The Safeguard table names each facility's *responsible emitter*, the company with operational control, "
+        "often an operating subsidiary (\"Hamersley Iron Pty. Limited\"). Parts 1 and 2 follow *controlling "
+        "corporations*, the top Australian company of each group (\"RIO TINTO LIMITED\"). Neither table carries the "
+        "other's identifier, so each year's responsible emitters are linked to that year's corporate table "
+        "(`nger/owners.py`) by the same name, or by a hand-checked link in "
+        "[`data/reference/safeguard_emitter_links.csv`](../data/reference/safeguard_emitter_links.csv) with its "
+        "evidence: the group's name in the emitter's or facility's name, or a published ownership source (annual "
+        "reports, ASX announcements, company sites). Links are made per year, because ownership changes: "
+        "Appin and Dendrobium (Illawarra Metallurgical Coal) are South32's in "
+        f"{first} and Golden M NSW's in {latest}. No link is made from matching figures alone.",
+        "",
+        "Every link is checked against the corporate table. Covered emissions are part of scope 1, so a "
+        "corporation's linked covered emissions should not be more than the scope 1 it published; a hand link that "
+        f"puts a corporation more than {OW.SCOPE1_TOLERANCE:.0%} over stops the build. "
+        + (("Corporation-years over their scope 1: " + "; ".join(f"{c} in {y}" for y, c in over[["year", "corporation"]].values)
+            + ". " + OVER_SCOPE1_NOTE) if len(over) else "None is over."),
+        "",
+        md_table(m_tbl, "llrrrr"),
+        "",
+        f"### The {TOP_CORPS} corporations with the most covered emissions, {latest}",
+        "",
+        md_table(c_tbl, "lrrrrrrr"),
+        "",
+        f"{h['owner_corps_latest']} corporations have Safeguard facilities in {latest}. Grouped by corporation, "
+        f"the Safeguard is more concentrated than by facility: the {TOP_CORPS} biggest corporations have "
+        f"{h['owner_top_corps_covered_pct']:.0f}% of covered emissions, and the {TOP_CORPS} with the biggest "
+        f"shortfalls have {h['owner_top_corps_shortfall_pct']:.0f}% of the shortfall (the {TOP_CORPS} biggest "
+        f"facilities: {h['top10_shortfall_share_pct']:.0f}%, section 4). The biggest shortfall is "
+        f"{h['owner_top_short_corp']}'s ({mt(h['owner_top_short_corp_mt'], 2)}). "
+        f"{h['owner_corps_short_covered_by_own_headroom']} corporations had a facility above its baseline but were "
+        "at or below their baselines across all their facilities: on paper, the headroom of their other "
+        "facilities would cover it, if those facilities earn SMCs for it. Net = shortfall minus headroom, before carbon units.",
+        "",
+        f"### How much of the biggest emitters' scope 1 faces a Safeguard baseline, {latest}",
+        "",
+        "![Share of the biggest corporations' scope 1 at Safeguard facilities](charts/10_safeguard_corp_exposure.png)",
+        "",
+        md_table(e_tbl, "rlrrrrr"),
+        "",
+        f"Of the {h['exposure_n']} corporations with the most scope 1, {h['exposure_low']} have under "
+        f"{S.LOW_SHARE_PCT}% of it at Safeguard facilities and {h['exposure_high']} have {S.HIGH_SHARE_PCT}% or "
+        f"more. Together {pct(h['exposure_share_pct'], 0)} of their {mt(h['exposure_scope1_mt'])} is at Safeguard "
+        f"facilities. {low_power_lead} with under {S.LOW_SHARE_PCT}% report "
+        f"{S.POWER_SHARE_PCT}% or more of their scope 1 at power stations (the CER's power-station table, Part 2): "
+        "electricity generators, whose grid-connected stations come under the sector-wide baseline, not facility "
+        f"baselines" + (f"; the other{'s are' if len(low_other) > 1 else ' is'} {', '.join(low_other)}"
+                        if low_other else "") + ". "
+        f"The {h['exposure_high']} with {S.HIGH_SHARE_PCT}% or more are {and_list(high)}. Across the corporate "
+        f"table, the linked facilities hold {pct(h['owner_linked_share_of_corp_scope1_pct'], 0)} of all "
+        f"corporations' scope 1 in {latest}.",
+        "",
+        "The corporations are as the corporate table publishes them, and it lists some groups under more than one "
+        "controlling corporation: Rio Tinto's Queensland Alumina and Tomago stakes are reported by RTA Holdco "
+        "Australia 5 and Pechiney Consolidated Australia, both wholly-owned Rio Tinto companies, not by Rio Tinto "
+        "Limited.",
+        "",
+        f"### Not linked, {latest}",
+        "",
+        f"{h['unlinked_latest']} responsible emitters ({mt(h['unlinked_latest_mt'], 2)} covered) are not linked. "
+        "The largest: " + "; ".join(f"{r.emitter} ({r.covered_mt:.2f} Mt)" for r in unl.itertuples())
+        + ". Two are left unlinked on purpose. Hunter Valley Operations (HV Operations) is a joint venture of Yancoal "
+        "(51%) and Glencore (49%) under its own management, and neither table shows which partner reports it. "
+        "Delta's colliery (Chain Valley in 2023-24, listed as \"Vales Point Power Station\" in 2024-25) belongs to "
+        "Sev.en Global Investments, but Sev.en's published scope 1 is within 0.02 Mt of its Vales Point power "
+        "station's alone in both years, which leaves no room for the colliery's 0.56-0.59 Mt. The rest are mostly mid-sized mines and plants "
+        "owned by a group whose name they do not carry, each of which would need its own ownership source. All "
+        "are listed in `safeguard_unlinked.csv`.",
+        "",
+    ]
+    return lines
+
+
 def render(out: dict, h: dict) -> str:
     rec, sch = out["safeguard_reconcile"], out["safeguard_scheme"]
     sec, ch, top = out["safeguard_sectors"], out["safeguard_sector_change"], out["safeguard_top_shortfall"]
@@ -398,10 +555,6 @@ def render(out: dict, h: dict) -> str:
     lines = [
         "# Part 3: sectors and the Safeguard Mechanism",
         "",
-        "*Part 3 is under way: this report covers the scheme, its sectors and states, and the same facilities "
-        "followed across both years. Linking each facility's responsible emitter to Part 2's corporations comes "
-        "next.*",
-        "",
         "The Safeguard Mechanism covers every Australian facility that emits more than 100,000 t CO2-e of covered "
         "scope 1 a year: mines, gas plants, smelters, refineries, airlines and rail freight. Each has a **baseline**, "
         "a limit that generally falls by 4.9% a year since the 2023 reform. A facility above its "
@@ -459,6 +612,16 @@ def render(out: dict, h: dict) -> str:
         f"{h['top_short_state_sector'].lower()} is its biggest sector. "
         f"{STATE_NAMES.get(h['top_covered_state'], h['top_covered_state'])} has the most covered emissions "
         f"({h['top_covered_state_share_pct']:.0f}%) (section 6).",
+        f"- **Ten corporations hold about half of the scheme.** Linking each facility's responsible emitter to the "
+        f"corporations of Parts 1 and 2 covers {pct(h['owner_linked_pct'][latest], 0)} of {latest}'s covered "
+        f"emissions. The {TOP_CORPS} biggest corporations have {h['owner_top_corps_covered_pct']:.0f}% of covered "
+        f"emissions, and the {TOP_CORPS} with the biggest shortfalls {h['owner_top_corps_shortfall_pct']:.0f}% of "
+        f"the shortfall. Of the {h['exposure_n']} biggest corporate emitters, the {h['exposure_low']} with under "
+        f"{S.LOW_SHARE_PCT}% of their scope 1 at Safeguard facilities "
+        + ("are all electricity generators, " if h["exposure_low_power"] == h["exposure_low"] else
+           f"include {h['exposure_low_power']} electricity generators, ")
+        + f"whose grid-connected power stations come under the sector-wide baseline; {h['exposure_high']} have "
+        f"{S.HIGH_SHARE_PCT}% or more (section 7).",
         f"- **{h['biggest_sector']} is the biggest emitter but roughly in balance.** "
         f"{mt(h['biggest_sector_mt'])} covered in {latest}; the shortfall of facilities above their baselines "
         f"({mt(h['biggest_sector_shortfall_mt'], 2)}) and the headroom of those below "
@@ -551,6 +714,7 @@ def render(out: dict, h: dict) -> str:
         "",
         *site_section(out, h),
         *state_section(out, h),
+        *owner_section(out, h),
         "## What it means for the business",
         "",
         f"- **Compliance costs are set to rise for most Safeguard facilities, not a few.** Baselines keep falling "
@@ -576,6 +740,15 @@ def render(out: dict, h: dict) -> str:
         f"{h['top_short_state_share_pct']:.0f}% of the shortfall from {h['top_short_state_covered_share_pct']:.0f}% "
         "of covered emissions, so regional lenders, suppliers and the state budget are more exposed to Safeguard "
         "costs there than the state's share of emissions suggests.",
+        f"- **Engage at group level, and judge a group by its net position.** {TOP_CORPS} corporations hold "
+        f"{h['owner_top_corps_covered_pct']:.0f}% of covered emissions, so a lender or investor reaches about half of "
+        "the scheme through a handful of groups. A group's facilities below their baselines can offset its facilities "
+        "above them through SMCs, so its net position across all facilities measures its exposure better than any "
+        "one site.",
+        "- **The same tonne carries different compliance risk.** The biggest corporate emitters, the electricity "
+        "generators, have almost none of their scope 1 under a facility baseline; LNG, steel and mining groups have "
+        "most or all of theirs. Ranking a portfolio by scope 1 alone overstates the generators' Safeguard exposure "
+        "and understates the resource groups'.",
         "- **The Safeguard is not the whole story.** It covers under half of the corporate table's scope 1. A "
         "company's corporate total (Parts 1 and 2) and its Safeguard position answer different questions, and "
         "both are needed to judge its progress.",
@@ -588,8 +761,10 @@ def render(out: dict, h: dict) -> str:
         "found is listed, not linked.",
         "- The broad sectors are this project's grouping of ANZSIC codes. The CER's own sector chart uses its own, "
         "unpublished grouping, so sector totals are not compared with it.",
-        "- Responsible emitters are the companies with operational control, not the controlling corporations of "
-        "Parts 1 and 2; they are not linked yet.",
+        f"- Responsible emitters are linked to corporations by name and by checked ownership sources (section 7); "
+        f"{h['unlinked_latest']} emitters ({pct(100 - h['owner_linked_pct'][latest], 0)} of {latest}'s covered emissions) are "
+        "not linked. Where an ownership source is dated outside 2023-24 and 2024-25 (Glencore's entity list is as at "
+        "March 2026), it is used for both years only where no change of owner was found.",
         "- Carbon unit prices are not in the data, so the report does not put a dollar figure on the shortfall.",
         "- The CER may republish a year's table after NGER resubmissions; the pinned hashes show if it has.",
         "",
@@ -626,6 +801,7 @@ def write(out: dict, h: dict) -> None:
     chart_sector_change(out["safeguard_sector_change"], h, CHARTS / "07_safeguard_sector_change.png")
     chart_sector_gap(sec[sec["year"] == h["latest_year"]], h, CHARTS / "08_safeguard_sector_gap.png")
     chart_gap_bridge(h, CHARTS / "09_safeguard_gap_bridge.png")
+    chart_corp_exposure(out["safeguard_corp_exposure"], h, CHARTS / "10_safeguard_corp_exposure.png")
 
 
 def main() -> int:

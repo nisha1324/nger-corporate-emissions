@@ -87,7 +87,7 @@ def test_results_regenerate_exactly(real):
     out, h, _ = real
     assert report.render(out, h) == (RESULTS / "SAFEGUARD.md").read_text()
     for name in S.QUERIES:
-        committed = pd.read_csv(RESULTS / f"{name}.csv", dtype={"anzsic_code": str})
+        committed = pd.read_csv(RESULTS / f"{name}.csv", dtype={"anzsic_code": str, "entity_id": str})
         pd.testing.assert_frame_equal(out[name].reset_index(drop=True), committed, check_dtype=False)
 
 
