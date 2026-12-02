@@ -18,6 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 RAW_DIR = ROOT / "data" / "raw"
 REFERENCE_DIR = ROOT / "data" / "reference"
+SG_LINKS_CSV = REFERENCE_DIR / "safeguard_facility_links.csv"   # hand-checked Safeguard facility renames
 MANIFEST_PATH = ROOT / "data" / "SNAPSHOT.json"
 DB_PATH = ROOT / "data" / "nger.duckdb"
 

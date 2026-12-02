@@ -13,6 +13,10 @@ Tables:
     safeguard        the CER's Safeguard Mechanism baselines and emissions tables (nger.safeguard)
     safeguard_facilities  view: Safeguard rows with the shortfall against the baseline (sql/safeguard_facilities.sql)
     safeguard_headlines   the CER's stated Safeguard scheme totals, from data/reference/cer_safeguard_headlines.csv
+    safeguard_sites       each Safeguard facility-year's site (the same facility across years; nger.safeguard.assign_sites)
+    safeguard_links       the hand-checked facility links and decisions (data/reference/safeguard_facility_links.csv)
+    safeguard_site_years  view: one row per site per year (sql/safeguard_site_years.sql)
+    safeguard_site_change view: each site from the first to the latest year (sql/safeguard_site_change.sql)
 """
 from __future__ import annotations
 
@@ -26,11 +30,14 @@ from nger import entities, generation, load, safeguard, source
 def build(db_path: Path = source.DB_PATH, raw_dir: Path = source.RAW_DIR,
           files: dict | None = None, totals_csv: Path | None = None,
           gen_dir: Path | None = None, gen_files: dict | None = None,
-          sg_dir: Path | None = None, sg_files: dict | None = None, sg_headlines_csv: Path | None = None) -> Path:
+          sg_dir: Path | None = None, sg_files: dict | None = None, sg_headlines_csv: Path | None = None,
+          sg_links_csv: Path | None = None) -> Path:
     filings = load.load_all(raw_dir, files)
     gen = generation.load_all(gen_dir or source.GEN_DIR, gen_files)
     sg = safeguard.load_all(sg_dir or source.SAFEGUARD_DIR, sg_files)
     sg_headlines_csv = sg_headlines_csv or source.REFERENCE_DIR / "cer_safeguard_headlines.csv"
+    sg_links = safeguard.load_links(sg_links_csv or source.SG_LINKS_CSV)
+    sites = safeguard.assign_sites(sg, sg_links)
     footnotes = load.load_footnotes(raw_dir, files)
     ents, suspects = entities.resolve(filings)
     totals_csv = totals_csv or source.REFERENCE_DIR / "cer_national_totals.csv"
@@ -56,6 +63,12 @@ def build(db_path: Path = source.DB_PATH, raw_dir: Path = source.RAW_DIR,
         con.register("safeguard_df", sg)
         con.execute("CREATE TABLE safeguard AS SELECT * FROM safeguard_df")
         con.execute((source.ROOT / "sql" / "safeguard_facilities.sql").read_text())
+        con.register("sites_df", sites)
+        con.execute("CREATE TABLE safeguard_sites AS SELECT * FROM sites_df")
+        con.register("sg_links_df", sg_links)
+        con.execute("CREATE TABLE safeguard_links AS SELECT * FROM sg_links_df")
+        con.execute((source.ROOT / "sql" / "safeguard_site_years.sql").read_text())
+        con.execute((source.ROOT / "sql" / "safeguard_site_change.sql").read_text())
         con.execute("CREATE TABLE safeguard_headlines AS SELECT * FROM read_csv(?, header = true, "
                     "columns = {'year': 'VARCHAR', 'metric': 'VARCHAR', 'value': 'DOUBLE', 'unit': 'VARCHAR', "
                     "'stated_as': 'VARCHAR', 'source_url': 'VARCHAR', 'retrieved': 'DATE'})",

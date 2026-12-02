@@ -21,8 +21,13 @@ safeguard_2023-24  Windows-1252 (an en dash in a name): Alpha Mine (coal, 70,000
                    back), Beta Mine split between two responsible emitters (one 20,000 t short, one 10,000 t of
                    headroom), Gamma Gas Plant (100,000 t of headroom), a 58B eligible facility (left out of the
                    scheme totals) and Epsilon Plant on a multi-year monitoring period (still 50,000 t above).
-safeguard_2024-25  UTF-8: Alpha Mine (90,000 t short, ACCUs deemed surrendered, a note over two lines), Gamma,
-                   a facility with no baseline ("N/A") and a national transport facility.
+safeguard_2024-25  UTF-8: Alpha Mine (90,000 t short, ACCUs deemed surrendered, a note over two lines), Gamma
+                   renamed "Gamma Gas Plant - Train 1" (linked by hand), a facility with no baseline ("N/A"), a
+                   national transport facility, and Epsilon Plant fallen below the threshold (a 58B eligible
+                   facility, 40,000 t).
+sg_links.csv       the hand link Gamma Gas Plant -> Gamma Gas Plant - Train 1, and a "not linked" decision
+                   (ignored). Sites: Alpha and Gamma continue; Beta leaves the table; Epsilon falls below the
+                   threshold; Zeta and Eta are new; Delta Smelter is outside the scheme (58B in its only year).
 """
 from __future__ import annotations
 
@@ -151,15 +156,26 @@ def write_sg_fixture(sg: Path) -> None:
         'Alpha Mine,ALPHA COAL PTY LTD,QLD,Coal mining (060),0.902,"180,000","270,000",0,0,"20,000","50,000",'
         '"20,000","180,000",0,0,0,-,-,"70,000","200,000",0,0,"As the facility surrendered 30% or more of its '
         'baseline in ACCUs, see the letter.\n\nSecond paragraph."',
-        'Gamma Gas Plant,GAMMA ENERGY LTD,WA,Oil and gas extraction (070),0.902,"900,000","880,000",0,0,0,0,0,'
-        '"880,000","-20,000","20,000",0,-,-,"830,000","50,000",0,0,-',
+        'Gamma Gas Plant - Train 1,GAMMA ENERGY LTD,WA,Oil and gas extraction (070),0.902,"900,000","880,000",0,0,0,'
+        '0,0,"880,000","-20,000","20,000",0,-,-,"830,000","50,000",0,0,-',
         'Zeta Works,ZETA FOODS PTY LTD,QLD,Meat and meat product manufacturing (111),0.902,N/A,"110,000",0,0,0,0,'
         '0,"110,000",N/A,0,0,-,-,"110,000",0,0,0,The facility has no production variable applicable to its '
         'activities and therefore no baseline has been set by the CER.',
         'Eta Air National Transport Facility,ETA AIR LTD,National,Air and space transport (490),0.902,"500,000",'
         '"480,000",0,0,0,0,0,"480,000","-20,000",0,0,-,-,"475,000",0,"5,000",0,-',
+        'Epsilon Plant,EPSILON CHEMICALS PTY LTD,QLD,Other basic chemical product manufacturing (189),0.902,'
+        '"100,000","40,000",0,0,0,0,0,"40,000","-60,000",0,0,-,-,"40,000",0,0,0,'
+        'The facility is an eligible facility under 58B.',
     ]
     (sg / "safeguard_2024-25.csv").write_bytes((SG_HEADER + "\r\n".join(rows_2425) + "\r\n").encode("utf-8"))
+
+
+def write_sg_links(path: Path) -> None:
+    path.write_text(
+        "year_from,facility_from,year_to,facility_to,decision,reason,source\n"
+        "2023-24,Gamma Gas Plant,2024-25,Gamma Gas Plant - Train 1,linked,Same plant renamed.,fixture\n"
+        '2023-24,Beta Mine,2024-25,Eta Air National Transport Facility,not linked,"Different industry, so not '
+        'linked.",fixture\n')
 
 
 def write_sg_headlines(path: Path) -> None:
@@ -183,9 +199,12 @@ def fixture_dirs(tmp_path_factory) -> dict:
     write_sg_fixture(raw / "safeguard")
     sg_headlines = root / "sg_headlines.csv"
     write_sg_headlines(sg_headlines)
+    sg_links = root / "sg_links.csv"
+    write_sg_links(sg_links)
     db = build.build(root / "fixture.duckdb", raw, FILES, totals, raw / "generation", GEN_FILES,
-                     raw / "safeguard", SG_FILES, sg_headlines)
-    return {"raw": raw, "gen": raw / "generation", "sg": raw / "safeguard", "db": db, "totals": totals}
+                     raw / "safeguard", SG_FILES, sg_headlines, sg_links)
+    return {"raw": raw, "gen": raw / "generation", "sg": raw / "safeguard", "db": db, "totals": totals,
+            "sg_links": sg_links}
 
 
 @pytest.fixture(scope="session")

@@ -21,7 +21,7 @@ def sg(fixture_dirs) -> pd.DataFrame:
 
 
 def test_rows_encodings_and_names(sg):
-    assert sg.groupby("year").size().to_dict() == {"2023-24": 6, "2024-25": 4}
+    assert sg.groupby("year").size().to_dict() == {"2023-24": 6, "2024-25": 5}
     assert sg.groupby("year")["encoding"].first().to_dict() == {"2023-24": "cp1252", "2024-25": "utf-8"}
     assert "Delta Smelter – Small" in set(sg["facility"])
     assert sg.loc[sg["facility"] == "Beta Mine", "facility_key"].unique().tolist() == ["BETA MINE"]
@@ -50,7 +50,8 @@ def test_numbers_missing_and_flags(sg):
     assert eps["mymp"] and eps["mymp_net_t"] == 500_000 and eps["erc"] == 0.99
     zeta = sg[sg["facility"] == "Zeta Works"].iloc[0]
     assert zeta["no_baseline"] and math.isnan(zeta["baseline_t"]) and math.isnan(zeta["net_position_t"])
-    assert sg["eligible_58b"].sum() == 1 and sg.loc[sg["eligible_58b"], "facility"].iloc[0] == "Delta Smelter – Small"
+    assert sg.loc[sg["eligible_58b"], ["year", "facility"]].values.tolist() == [
+        ["2023-24", "Delta Smelter – Small"], ["2024-25", "Epsilon Plant"]]
     note = sg[(sg["year"] == "2024-25") & (sg["facility"] == "Alpha Mine")]["note"].iloc[0]
     assert note.endswith("see the letter. Second paragraph.")                 # a note over two lines, one line
     assert sg.loc[sg["facility"] == "Gamma Gas Plant", "note"].isna().all()
