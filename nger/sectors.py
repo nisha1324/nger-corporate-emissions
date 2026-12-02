@@ -24,6 +24,9 @@ QUERIES = {
     "safeguard_sector_change": "safeguard_sector_change.sql",
     "safeguard_industries": "safeguard_industries.sql",
     "safeguard_top_shortfall": "safeguard_top_shortfall.sql",
+    "safeguard_sites": "safeguard_sites.sql",
+    "safeguard_sector_bridge": "safeguard_sector_bridge.sql",
+    "safeguard_states": "safeguard_states.sql",
 }
 
 
@@ -37,6 +40,15 @@ def connect(db_path: Path = source.DB_PATH, latest_year: str | None = None) -> d
 
 def run_all(con: duckdb.DuckDBPyConnection) -> dict[str, pd.DataFrame]:
     return {name: con.execute((SQL_DIR / f).read_text()).df() for name, f in QUERIES.items()}
+
+
+def site_links(con: duckdb.DuckDBPyConnection) -> pd.DataFrame:
+    """Every facility that joined an earlier year's site under another name: punctuation or a hand-checked link."""
+    return con.execute("""
+        SELECT s.year, s.facility, s.site_name AS linked_to, s.link_rule
+        FROM safeguard_sites s
+        WHERE s.link_rule IS NOT NULL AND s.link_rule <> 'same name'
+        ORDER BY s.link_rule, s.site_name, s.facility""").df()
 
 
 def corporate_scope1_mt(con: duckdb.DuckDBPyConnection, year: str) -> float:
@@ -94,4 +106,55 @@ def headline(out: dict[str, pd.DataFrame], corp_scope1_latest_mt: float) -> dict
         "sectors_baseline_fell_faster": len(faster),
         "sectors_net_short_latest": int((sl["net_gap_mt"] > 0).sum()),
         "top10_shortfall_share_pct": 100 * top["shortfall_mt"].head(10).sum() / top["shortfall_mt"].sum(),
+        **site_headline(out),
+    }
+
+
+def site_headline(out: dict[str, pd.DataFrame]) -> dict:
+    """Figures from following the same facilities (sites) across the two years, and the state view."""
+    br = out["safeguard_sector_bridge"].set_index("sector")
+    a = br.loc["All sectors"]
+    secs = br.drop(index="All sectors")
+    sites = out["safeguard_sites"]
+    fell = sites[sites["status"] == "left: fell below threshold"]
+    rose = sites[sites["status"] == "entered: rose above threshold"]
+    st = out["safeguard_states"]
+    latest = st["year"].max()
+    stl = st[st["year"] == latest].set_index("state")
+    top_short_state = stl["shortfall_mt"].idxmax()
+    turnover = a["entered_mt"] + a["left_mt"]
+    gap_change = a["gap_latest_mt"] - a["gap_start_mt"]
+    return {
+        "sites": len(sites[sites["status"] != "outside the scheme"]),
+        "same_sites": int(a["same_sites"]),
+        "entered_new": int(a["entered_new"]), "entered_threshold": int(a["entered_threshold"]),
+        "left_gone": int(a["left_gone"]), "left_threshold": int(a["left_threshold"]),
+        "entered_sites": int(a["entered_new"] + a["entered_threshold"]),
+        "left_sites": int(a["left_gone"] + a["left_threshold"]),
+        "same_sites_cut": int(a["same_sites_cut"]), "same_sites_rose": int(a["same_sites_rose"]),
+        "crossed_above": int(a["crossed_above"]), "crossed_below": int(a["crossed_below"]),
+        "same_sites_change_mt": a["same_sites_change_mt"], "same_sites_change_pct": a["same_sites_change_pct"],
+        "entered_mt": a["entered_mt"], "left_mt": a["left_mt"], "turnover_mt": turnover,
+        "covered_change_mt": a["covered_latest_mt"] - a["covered_start_mt"],
+        "left_share_of_fall_pct": 100 * a["left_mt"] / (a["covered_latest_mt"] - a["covered_start_mt"]),
+        "baseline_effect_mt": a["baseline_effect_mt"], "emissions_effect_mt": a["emissions_effect_mt"],
+        "other_same_site_mt": a["other_same_site_mt"],
+        "gap_entered_mt": a["gap_entered_mt"], "gap_left_mt": a["gap_left_mt"],
+        "gap_change_mt": gap_change,
+        "baseline_effect_share_pct": 100 * a["baseline_effect_mt"] / gap_change,
+        "accus_issued_effect_mt": a["emissions_effect_mt"] - a["same_sites_change_mt"],
+        "fell_mt": -fell["covered_change_mt"].sum(), "fell_still_mt": fell["covered_latest_58b_mt"].sum(),
+        "rose_from_58b_mt": rose["covered_start_58b_mt"].sum(),
+        "coal_same_sites_pct": secs.loc["Coal mining", "same_sites_change_pct"],
+        "coal_same_sites_mt": secs.loc["Coal mining", "same_sites_change_mt"],
+        "oilgas_same_sites_pct": secs.loc["Oil and gas extraction", "same_sites_change_pct"],
+        "oilgas_same_sites_mt": secs.loc["Oil and gas extraction", "same_sites_change_mt"],
+        "sectors_same_sites_rose": int((secs["same_sites_change_mt"] > 0).sum()),
+        "top_short_state": top_short_state,
+        "top_short_state_share_pct": stl.loc[top_short_state, "shortfall_share_pct"],
+        "top_short_state_mt": stl.loc[top_short_state, "shortfall_mt"],
+        "top_short_state_covered_share_pct": stl.loc[top_short_state, "covered_share_pct"],
+        "top_short_state_sector": stl.loc[top_short_state, "top_sector"],
+        "top_covered_state": stl["covered_mt"].idxmax(),
+        "top_covered_state_share_pct": stl["covered_share_pct"].max(),
     }

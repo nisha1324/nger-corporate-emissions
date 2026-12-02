@@ -1,0 +1,244 @@
+site_name,sector,state,status,emitters,covered_start_mt,covered_latest_mt,covered_change_mt,covered_start_58b_mt,covered_latest_58b_mt,baseline_start_mt,baseline_latest_mt,gap_start_mt,gap_latest_mt,gap_change_mt,emissions_effect_mt,baseline_effect_mt,other_gap_mt
+Birkenhead Operations,"Cement, lime, glass and minerals",SA,continuing,ADBRI LIMITED,0.809,0.796,-0.013,,,0.877,0.875,-0.029,-0.078,-0.049,-0.052,0.003,
+CEM NSW Berrima Maldon,"Cement, lime, glass and minerals",NSW,continuing,Boral Limited,0.952,0.86,-0.092,,,1.016,0.945,-0.064,-0.084,-0.021,-0.092,0.071,
+Cockburn Operations,"Cement, lime, glass and minerals",WA,continuing,ADBRI LIMITED,0.657,0.524,-0.133,,,0.672,0.504,-0.015,0.021,0.035,-0.133,0.168,
+Fisherman's Landing,"Cement, lime, glass and minerals",QLD,continuing,CEMENT AUSTRALIA (QUEENSLAND) PTY LIMITED,1.582,1.53,-0.052,,,1.597,1.465,-0.015,0.065,0.08,-0.052,0.132,
+Orora Glass Plant Gawler,"Cement, lime, glass and minerals",SA,continuing,Orora Limited,0.19,0.134,-0.055,,,0.186,0.153,0.004,-0.019,-0.022,-0.055,0.033,
+Parkhurst Magnesia Manufacturing Plant,"Cement, lime, glass and minerals",QLD,continuing,QMAG PTY LIMITED,0.243,0.264,0.021,,,0.242,0.264,0.001,-0.0,-0.001,0.021,-0.022,
+Railton,"Cement, lime, glass and minerals",TAS,continuing,CEMENT AUSTRALIA (GOLIATH) PTY LIMITED,0.984,1.103,0.118,,,0.984,1.027,0.001,0.076,0.075,0.118,-0.043,
+APN01 Appin Colliery - ICH Facility,Coal mining,NSW,continuing,ENDEAVOUR COAL PTY LIMITED,1.834,2.36,0.526,,,2.154,2.305,-0.32,0.054,0.375,0.526,-0.151,
+Ashton Coal Mine (Underground),Coal mining,NSW,continuing,ASHTON COAL OPERATIONS PTY LIMITED,0.351,0.683,0.332,,,0.159,0.194,0.192,0.489,0.297,0.332,-0.035,
+Baralaba Coal Mine,Coal mining,QLD,continuing,BARALABA COAL COMPANY PTY LTD,0.138,0.133,-0.005,,,0.142,0.123,-0.004,0.01,0.014,-0.005,0.019,
+Batchfire Resources No.1,Coal mining,QLD,continuing,BATCHFIRE RESOURCES PTY LTD,0.219,0.23,0.011,,,0.162,0.201,0.057,0.029,-0.028,0.011,-0.039,
+Bengalla Operations,Coal mining,NSW,continuing,Bengalla Mining Company Pty Limited,0.627,0.693,0.066,,,0.519,0.526,0.107,0.167,0.06,0.066,-0.007,
+Blackwater Mine,Coal mining,QLD,continuing,WHITEHAVEN BLACKWATER PTY LTD,0.722,0.802,0.08,,,0.642,0.691,0.08,0.111,0.031,0.08,-0.049,
+Boggabri Coal Minesite,Coal mining,NSW,continuing,BOGGABRI COAL PTY LIMITED,0.21,0.219,0.008,,,0.206,0.2,0.004,0.019,0.015,0.008,0.006,
+Bulga Coal Complex,Coal mining,NSW,continuing,BULGA COAL MANAGEMENT PTY LIMITED,0.528,0.585,0.057,,,0.656,0.692,-0.128,-0.107,0.021,0.057,-0.036,
+Burton Complex,Coal mining,QLD,continuing,BOWEN COKING COAL LIMITED,0.168,0.174,0.006,,,0.165,0.183,0.003,-0.009,-0.012,0.006,-0.017,
+Byerwen Mine,Coal mining,QLD,continuing,BYERWEN COAL PTY LTD,0.432,0.341,-0.091,,,0.36,0.248,0.072,0.093,0.021,-0.091,0.112,
+Capcoal Mine,Coal mining,QLD,continuing,ANGLO COAL (CAPCOAL MANAGEMENT) PTY LIMITED,1.048,1.004,-0.044,,,2.071,2.148,-1.023,-1.144,-0.122,-0.044,-0.078,
+Carborough Downs Coal Mine,Coal mining,QLD,continuing,FITZROY (CQ) PTY LTD,0.589,0.794,0.204,,,0.419,0.531,0.17,0.263,0.092,0.204,-0.112,
+Carmichael Coal Mine,Coal mining,QLD,continuing,Adani Mining Pty Ltd,0.675,0.741,0.066,,,1.026,1.022,-0.351,-0.281,0.071,0.066,0.005,
+Caval Ridge Mine,Coal mining,QLD,continuing,BM Alliance Coal Operations Pty Limited,0.324,0.343,0.019,,,0.254,0.283,0.07,0.06,-0.01,0.019,-0.029,
+Centurion Coal Mine,Coal mining,QLD,continuing,Centurion Coal Mining Pty Ltd,0.175,0.591,0.416,,,0.1,0.161,0.075,0.43,0.356,0.416,-0.061,
+Clermont Coal Operations,Coal mining,QLD,continuing,Clermont Coal Operations Pty Limited,0.149,0.145,-0.004,,,0.17,0.188,-0.022,-0.042,-0.021,-0.004,-0.017,
+Coppabella Coal Mine,Coal mining,QLD,continuing,PEABODY ENERGY AUSTRALIA PCI (C&M MANAGEMENT) PTY LTD,0.235,0.209,-0.027,,,0.22,0.156,0.016,0.052,0.037,-0.027,0.063,
+Curragh Mine,Coal mining,QLD,continuing,CORONADO AUSTRALIA HOLDINGS PTY LTD,0.909,1.093,0.184,,,0.599,0.535,0.311,0.558,0.247,0.184,0.064,
+DEN01,Coal mining,NSW,continuing,Dendrobium Coal Pty Ltd,0.38,0.478,0.098,,,0.144,0.199,0.236,0.279,0.042,0.098,-0.055,
+Daunia Mine,Coal mining,QLD,continuing,WHITEHAVEN DAUNIA PTY LTD,0.216,0.21,-0.006,,,0.235,0.277,-0.019,-0.067,-0.048,-0.006,-0.043,
+Dawson Mine,Coal mining,QLD,continuing,ANGLO COAL (DAWSON MANAGEMENT) PTY LTD,0.539,0.574,0.036,,,0.486,0.493,0.053,0.082,0.029,0.036,-0.007,
+Drake Mine,Coal mining,QLD,continuing,Drake Mine Management Pty Ltd,0.244,0.236,-0.008,,,0.233,0.214,0.011,0.022,0.011,-0.008,0.02,
+Ensham Coal Mine,Coal mining,QLD,continuing,ENSHAM RESOURCES PTY. LIMITED,0.262,0.261,-0.001,,,0.273,0.293,-0.011,-0.032,-0.021,-0.001,-0.02,
+Foxleigh Mine,Coal mining,QLD,continuing,FOXLEIGH MANAGEMENT PTY LTD,0.266,0.266,0.001,,,0.216,0.206,0.05,0.06,0.01,0.001,0.009,
+Goonyella Broadmeadow Mine,Coal mining,QLD,continuing,BM Alliance Coal Operations Pty Limited,1.257,1.359,0.102,,,1.015,0.89,0.242,0.469,0.227,0.102,0.125,
+HVY01 Hunter Valley Energy Coal - CCL Facility,Coal mining,NSW,continuing,Hunter Valley Energy Coal Pty Ltd,0.595,0.548,-0.046,,,0.581,0.538,0.013,0.01,-0.003,-0.046,0.043,
+Hail Creek Mine,Coal mining,QLD,continuing,HAIL CREEK COAL PTY LTD,1.381,0.988,-0.393,,,1.189,1.237,0.192,-0.249,-0.442,-0.393,-0.048,
+Hunter Valley Operations mine,Coal mining,NSW,continuing,HV OPERATIONS PTY LTD,0.637,0.671,0.033,,,0.491,0.63,0.146,0.04,-0.105,0.033,-0.139,
+Integra Underground Mine,Coal mining,NSW,continuing,HV Coking Coal Pty Limited,0.396,0.153,-0.243,,,0.323,0.1,0.074,0.053,-0.02,-0.243,0.223,
+Isaac Plains Complex,Coal mining,QLD,continuing,STANMORE RESOURCES LIMITED,0.203,0.208,0.005,,,0.167,0.16,0.035,0.048,0.012,0.005,0.007,
+Jax Mine,Coal mining,QLD,continuing,Jax Coal Pty Ltd,0.134,0.114,-0.019,,,0.138,0.111,-0.004,0.004,0.008,-0.019,0.027,
+Jellinbah Mine,Coal mining,QLD,continuing,JELLINBAH MINING PTY LTD,0.364,0.406,0.042,,,0.322,0.338,0.043,0.068,0.026,0.042,-0.016,
+Kestrel Coal Pty Ltd,Coal mining,QLD,continuing,Kestrel Coal Group Pty Ltd,1.224,1.263,0.039,,,1.035,0.708,0.188,0.555,0.366,0.039,0.327,
+Lake Vermont Mine,Coal mining,QLD,continuing,THIESS PTY LTD,0.289,0.319,0.03,,,0.309,0.294,-0.02,0.025,0.044,0.03,0.014,
+Mandalong Mine,Coal mining,NSW,continuing,CENTENNIAL MANDALONG PTY LIMITED,0.742,0.633,-0.109,,,0.555,0.474,0.187,0.159,-0.028,-0.109,0.081,
+Mangoola,Coal mining,NSW,continuing,MANGOOLA COAL OPERATIONS PTY LIMITED,0.122,0.143,0.021,,,0.131,0.174,-0.009,-0.031,-0.022,0.021,-0.043,
+Maules Creek Open Cut Mine,Coal mining,NSW,continuing,MAULES CREEK COAL PTY LTD,0.286,0.283,-0.003,,,0.275,0.286,0.011,-0.003,-0.014,-0.003,-0.011,
+Metropolitan Colliery,Coal mining,NSW,continuing,METROPOLITAN COLLIERIES PTY. LTD.,0.697,0.781,0.084,,,0.588,0.57,0.109,0.211,0.102,0.084,0.018,
+Middlemount Coal Mine,Coal mining,QLD,continuing,Middlemount Coal Pty Ltd,0.268,0.272,0.004,,,0.232,0.232,0.035,0.04,0.004,0.004,0.0,
+Moolarben Coal Mine (Open Cut & Underground),Coal mining,NSW,continuing,MOOLARBEN COAL OPERATIONS PTY LTD,0.234,0.233,-0.001,,,0.238,0.273,-0.004,-0.04,-0.035,-0.001,-0.035,
+Moorvale Coal Mine,Coal mining,QLD,continuing,PEABODY ENERGY AUSTRALIA PCI (C&M MANAGEMENT) PTY LTD,0.195,0.134,-0.061,,,0.222,0.128,-0.027,0.006,0.032,-0.061,0.093,
+Moranbah North Mine,Coal mining,QLD,continuing,ANGLO COAL (MORANBAH NORTH MANAGEMENT) PTY LIMITED,1.484,1.407,-0.077,,,1.3,0.646,0.184,0.761,0.577,-0.077,0.654,
+Mount Pleasant Operations,Coal mining,NSW,continuing,MACH Energy Australia Pty Ltd,0.197,0.222,0.025,,,0.199,0.239,-0.002,-0.017,-0.015,0.025,-0.04,
+Mt Owen Glendell Complex,Coal mining,NSW,continuing,MT OWEN PTY LIMITED,0.266,0.224,-0.042,,,0.206,0.188,0.059,0.036,-0.023,-0.042,0.018,
+Myuna Colliery,Coal mining,NSW,continuing,CENTENNIAL MYUNA PTY LIMITED,0.192,0.176,-0.016,,,0.347,0.267,-0.155,-0.091,0.064,-0.016,0.08,
+Narrabri Underground Mine,Coal mining,NSW,continuing,Narrabri Coal Operations Pty Ltd,0.555,0.511,-0.044,,,0.384,0.323,0.171,0.189,0.017,-0.044,0.061,
+Oaky Creek Coal Complex,Coal mining,QLD,continuing,OAKY CREEK HOLDINGS PTY LIMITED,0.846,0.839,-0.007,,,0.76,0.618,0.086,0.221,0.134,-0.007,0.142,
+Olive Downs Complex,Coal mining,QLD,continuing,PEMBROKE RESOURCES NOMINEE PTY LTD,0.156,0.393,0.237,,,0.1,0.1,0.056,0.293,0.237,0.237,-0.0,
+Peak Downs Mine,Coal mining,QLD,continuing,BM Alliance Coal Operations Pty Limited,0.435,0.481,0.046,,,0.371,0.432,0.063,0.049,-0.014,0.046,-0.06,
+Poitrel Mine,Coal mining,QLD,continuing,STANMORE RESOURCES LIMITED,0.298,0.31,0.011,,,0.215,0.249,0.083,0.061,-0.022,0.011,-0.033,
+Premier Coal Mine (Open Cut),Coal mining,WA,continuing,Premier Coal Pty Ltd,0.11,0.106,-0.004,,,0.1,0.1,0.01,0.006,-0.004,-0.004,-0.0,
+Ravensworth Operations,Coal mining,NSW,continuing,RAVENSWORTH OPERATIONS PTY LIMITED,0.327,0.332,0.005,,,0.288,0.295,0.039,0.036,-0.002,0.005,-0.007,
+Rolleston Coal Mine,Coal mining,QLD,continuing,ROLLESTON COAL HOLDINGS PTY LIMITED,0.174,0.197,0.023,,,0.165,0.181,0.009,0.015,0.006,0.023,-0.017,
+Russell Vale Colliery,Coal mining,NSW,continuing,WOLLONGONG RESOURCES PTY. LTD.,0.336,0.16,-0.176,,,0.11,0.09,0.226,0.07,-0.156,-0.176,0.02,
+Saraji Mine,Coal mining,QLD,continuing,BM Alliance Coal Operations Pty Limited,0.354,0.384,0.03,,,0.311,0.349,0.042,0.034,-0.008,0.03,-0.038,
+South Walker Creek,Coal mining,QLD,continuing,STANMORE RESOURCES LIMITED,0.474,0.509,0.034,,,0.383,0.362,0.092,0.147,0.055,0.034,0.021,
+TAHMOOR COAL MINE,Coal mining,NSW,continuing,TAHMOOR COAL PTY LTD,1.085,0.758,-0.327,,,1.355,0.731,-0.27,0.027,0.297,-0.327,0.624,
+United Coal Mine,Coal mining,NSW,continuing,UNITED COLLIERIES PTY LTD,0.433,0.488,0.055,,,0.19,0.271,0.243,0.217,-0.025,0.055,-0.08,
+Wambo Coal Mine,Coal mining,NSW,continuing,WAMBO COAL PTY LIMITED,0.162,0.139,-0.023,,,0.245,0.193,-0.082,-0.054,0.029,-0.023,0.051,
+Warkworth Mine,Coal mining,NSW,continuing,Warkworth Mining Ltd,0.967,1.065,0.098,,,0.796,0.763,0.171,0.302,0.13,0.098,0.033,
+Wilpinjong Coal Mine,Coal mining,NSW,continuing,WILPINJONG COAL PTY LTD,0.163,0.165,0.002,,,0.148,0.173,0.015,-0.008,-0.023,0.002,-0.025,
+Yarrabee Coal Mine (Open Cut),Coal mining,QLD,continuing,YARRABEE COAL COMPANY PTY. LTD.,0.184,0.241,0.057,,,0.137,0.201,0.047,0.04,-0.007,0.057,-0.064,
+1. Solid Waste Services - MRL,"Electricity, gas, water and waste",VIC,continuing,Cleanaway Waste Management Limited,0.162,0.197,0.035,,,0.351,0.378,-0.009,-0.0,0.008,0.035,-0.027,
+AusNet Gas Services Pty Ltd,"Electricity, gas, water and waste",VIC,continuing,AusNet Services Holdings Pty Ltd,0.188,0.187,-0.001,,,0.187,0.181,0.001,0.007,0.006,-0.001,0.007,
+Australian Gas Networks (Vic) Pty Ltd,"Electricity, gas, water and waste",VIC,continuing,Australian Gas Networks Holding Pty Ltd,0.112,0.111,-0.0,,,0.119,0.11,-0.007,0.001,0.009,-0.0,0.009,
+JGN,"Electricity, gas, water and waste",NSW,continuing,Jemena Gas Networks (NSW) Ltd,0.341,0.272,-0.069,,,0.34,0.315,0.001,-0.042,-0.043,-0.069,0.026,
+McArthur River Power Station,"Electricity, gas, water and waste",NT,continuing,EDL NGD (NT) Pty Ltd,0.153,0.155,0.002,,,0.139,0.132,0.015,0.022,0.008,0.002,0.006,
+Multinet Principal Distribution Network and South Gippsland Pipeline,"Electricity, gas, water and waste",VIC,continuing,MULTINET GAS (DB NO. 2) PTY LTD,0.17,0.163,-0.007,,,0.165,0.143,0.005,0.02,0.015,-0.007,0.022,
+Newman Power Station,"Electricity, gas, water and waste",WA,continuing,APA TRANSMISSION (ROY HILL) PTY LTD,0.376,0.381,0.005,,,0.544,0.496,-0.115,-0.052,0.062,0.014,0.048,
+Sewerage West,"Electricity, gas, water and waste",VIC,continuing,Melbourne Water Corporation,0.144,0.147,0.003,,,0.135,0.129,0.009,0.018,0.009,0.003,0.006,
+Solomon Power Station,"Electricity, gas, water and waste",WA,continuing,FMG SOLOMON PTY LTD,0.317,0.437,0.12,,,0.367,0.475,-0.05,-0.038,0.011,0.12,-0.108,
+Yarnima Power Station,"Electricity, gas, water and waste",WA,continuing,BHP IRON ORE PTY LTD,0.348,0.365,0.017,,,0.329,0.325,0.019,0.04,0.021,0.017,0.004,
+Norske Skog Boyer Mill,"Food, paper and other manufacturing",TAS,continuing,Boyer Paper Mill Limited,0.171,0.175,0.004,,,0.167,0.156,0.025,0.042,0.018,0.006,0.011,
+Nowra Plant,"Food, paper and other manufacturing",NSW,continuing,Shoalhaven Starches Pty Ltd,0.396,0.4,0.004,,,0.448,0.446,-0.053,-0.046,0.006,0.004,0.002,
+Opal Australian Paper Maryvale Mill,"Food, paper and other manufacturing",VIC,continuing,PAPER AUSTRALIA PTY LTD,0.236,0.174,-0.062,,,0.243,0.219,-0.007,-0.045,-0.038,-0.062,0.024,
+CSBP Kwinana Facility,"Fuels, chemicals and fertiliser",WA,continuing,CSBP Limited,0.672,0.641,-0.03,,,0.735,0.692,-0.063,-0.051,0.012,-0.03,0.042,
+Chandala Processing Plant,"Fuels, chemicals and fertiliser",WA,continuing,Tronox Management Pty Ltd,0.228,0.214,-0.013,,,0.205,0.194,0.023,0.021,-0.002,-0.013,0.011,
+Geelong Refinery,"Fuels, chemicals and fertiliser",VIC,continuing,Viva Energy Refining Pty Ltd,1.051,1.061,0.01,,,0.906,0.955,0.145,0.107,-0.039,0.01,-0.049,
+Kooragang Island,"Fuels, chemicals and fertiliser",NSW,continuing,ORICA AUSTRALIA PTY LTD,0.483,0.583,0.1,,,0.914,0.921,-0.431,0.258,0.688,0.696,-0.008,
+Kwinana Pigment Plant,"Fuels, chemicals and fertiliser",WA,continuing,Tronox Management Pty Ltd,0.286,0.312,0.026,,,0.245,0.279,0.041,0.033,-0.008,0.026,-0.034,
+Moranbah,"Fuels, chemicals and fertiliser",QLD,continuing,DYNO NOBEL LIMITED,0.46,0.309,-0.151,,,0.524,0.388,-0.064,-0.078,-0.015,-0.151,0.136,
+Phosphate Hill,"Fuels, chemicals and fertiliser",QLD,continuing,DYNO NOBEL LIMITED,0.423,0.472,0.049,,,0.398,0.446,0.025,0.026,0.001,0.049,-0.048,
+Queensland Nitrates Ammonium Nitrate Plant,"Fuels, chemicals and fertiliser",QLD,continuing,Queensland Nitrates Pty Ltd,0.156,0.163,0.007,,,0.159,0.162,-0.002,0.001,0.003,0.007,-0.004,
+Refinery Qld Lytton,"Fuels, chemicals and fertiliser",QLD,continuing,Ampol Limited,0.717,0.645,-0.072,,,0.659,0.597,0.058,0.048,-0.01,-0.072,0.062,
+YPF AMMONIA PLANT,"Fuels, chemicals and fertiliser",WA,continuing,Yara Pilbara Fertilisers Pty Ltd,1.366,1.638,0.272,,,1.356,1.68,0.01,-0.043,-0.052,0.272,-0.324,
+Yarwun Nitrates,"Fuels, chemicals and fertiliser",QLD,continuing,ORICA AUSTRALIA PTY LTD,0.377,0.081,-0.296,,,0.3,0.283,0.077,-0.202,-0.279,-0.296,0.017,
+ARC01 Mining Area C - MNG Facility,Metal ore mining,WA,continuing,BHP IRON ORE PTY LTD,0.512,0.587,0.075,,,0.695,0.758,-0.183,-0.17,0.012,0.075,-0.063,
+Brockman 2 / Nammuldi Mines,Metal ore mining,WA,continuing,Hamersley Iron Pty. Limited,0.312,0.305,-0.008,,,0.185,0.152,0.127,0.153,0.025,-0.008,0.033,
+Brockman 4 Mine,Metal ore mining,WA,continuing,Hamersley Iron Pty. Limited,0.236,0.233,-0.003,,,0.142,0.165,0.094,0.068,-0.026,-0.003,-0.023,
+CAN01,Metal ore mining,QLD,continuing,South32 Cannington Proprietary Limited,0.124,0.123,-0.001,,,0.117,0.106,0.007,0.016,0.009,-0.001,0.01,
+Carosue Dam Operations,Metal ore mining,WA,continuing,NORTHERN STAR (CAROSUE DAM) PTY LTD,0.103,0.105,0.002,,,0.103,0.1,-0.001,0.005,0.005,0.002,0.003,
+Christmas Creek Mine,Metal ore mining,WA,continuing,CHICHESTER METALS PTY LTD,0.372,0.373,0.001,,,0.352,0.352,0.02,0.021,0.0,0.001,-0.0,
+Cloudbreak Mine,Metal ore mining,WA,continuing,CHICHESTER METALS PTY LTD,0.295,0.332,0.037,,,0.267,0.247,0.028,0.085,0.057,0.037,0.02,
+Duketon South Operations,Metal ore mining,WA,continuing,Regis Resources Limited,0.156,0.165,0.009,,,0.176,0.168,-0.02,-0.003,0.017,0.009,0.008,
+Eliwana Mine,Metal ore mining,WA,continuing,FMG SOLOMON PTY LTD,0.165,0.179,0.014,,,0.136,0.157,0.029,0.021,-0.008,0.014,-0.022,
+Fimiston Operations,Metal ore mining,WA,continuing,KALGOORLIE CONSOLIDATED GOLD MINES PTY LTD,0.23,0.271,0.041,,,0.137,0.125,0.093,0.146,0.053,0.041,0.012,
+GEM01,Metal ore mining,NT,continuing,Groote Eylandt Mining Company Proprietary Limited,0.175,0.135,-0.039,,,0.142,0.1,0.032,0.035,0.003,-0.039,0.042,
+Granny Smith Mine Site,Metal ore mining,WA,continuing,GSM MINING COMPANY PTY LTD,0.114,0.123,0.009,,,0.112,0.107,0.008,0.017,0.009,0.004,0.005,
+Greenbushes Lithium Operation,Metal ore mining,WA,continuing,Talison Lithium Australia Pty Ltd,0.104,0.128,0.023,,,0.1,0.1,0.004,0.028,0.023,0.023,-0.0,
+Gruyere Mine Site,Metal ore mining,WA,continuing,Gruyere Mining Company Pty Ltd,0.205,0.268,0.063,,,0.186,0.191,0.018,0.077,0.059,0.063,-0.004,
+Gudai-Darri Mine,Metal ore mining,WA,continuing,Mount Bruce Mining Pty Ltd,0.13,0.151,0.021,,,0.604,0.594,-0.474,-0.443,0.031,0.021,0.01,
+Hope Downs 1 Mine,Metal ore mining,WA,continuing,Hamersley HMS Pty Ltd,0.167,0.162,-0.005,,,0.126,0.1,0.041,0.062,0.021,-0.005,0.026,
+Hope Downs 4 Mine,Metal ore mining,WA,continuing,Hamersley HMS Pty Ltd,0.12,0.143,0.024,,,0.1,0.1,0.02,0.043,0.024,0.024,-0.0,
+Iron Bridge Mine,Metal ore mining,WA,continuing,IB Operations Pty Ltd,0.105,0.156,0.052,,,0.1,0.1,0.005,0.056,0.052,0.052,-0.0,
+Jimblebar Mine,Metal ore mining,WA,continuing,BHP IRON ORE PTY LTD,0.311,0.342,0.031,,,0.302,0.278,0.008,0.064,0.055,0.031,0.024,
+Jundee Gold Mine,Metal ore mining,WA,continuing,NORTHERN STAR RESOURCES LIMITED,0.145,0.116,-0.029,,,0.133,0.141,0.011,-0.025,-0.036,-0.029,-0.007,
+King of the Hills,Metal ore mining,WA,continuing,GREENSTONE RESOURCES (WA) PTY LTD,0.132,0.136,0.004,,,0.177,0.158,-0.044,-0.022,0.022,0.004,0.019,
+Marandoo Mine,Metal ore mining,WA,continuing,Hamersley Iron Pty. Limited,0.156,0.154,-0.002,,,0.11,0.1,0.046,0.054,0.008,-0.002,0.01,
+McArthur River Mine Operations,Metal ore mining,NT,continuing,MCARTHUR RIVER MINING PTY. LTD.,0.102,0.118,0.016,,,0.1,0.1,0.002,0.018,0.016,0.016,-0.0,
+Mount Isa Mines Copper and Zinc Operations,Metal ore mining,QLD,continuing,MOUNT ISA MINES LIMITED,0.41,0.331,-0.079,,,0.328,0.271,0.082,0.06,-0.022,-0.079,0.057,
+Murrin Murrin Operations,Metal ore mining,WA,continuing,MURRIN MURRIN OPERATIONS PTY LTD,0.524,0.509,-0.015,,,0.478,0.466,0.046,0.043,-0.003,-0.015,0.013,
+Newman Operations,Metal ore mining,WA,continuing,BHP IRON ORE PTY LTD,0.316,0.347,0.031,,,0.304,0.282,0.012,0.065,0.053,0.031,0.022,
+Newmont Boddington Gold Operation,Metal ore mining,WA,continuing,Newmont Boddington Pty Ltd,0.238,0.218,-0.02,,,0.183,0.194,0.055,0.024,-0.031,-0.02,-0.011,
+Newmont Tanami Operation,Metal ore mining,NT,continuing,Newmont Tanami Pty Ltd,0.2,0.207,0.006,,,0.191,0.187,0.009,0.02,0.01,0.006,0.004,
+ODS01 Olympic Dam – UOD Facility,Metal ore mining,SA,continuing,BHP OLYMPIC DAM CORPORATION PTY LTD,0.244,0.23,-0.014,,,0.247,0.228,-0.003,0.002,0.004,-0.014,0.019,
+Paraburdoo Mine,Metal ore mining,WA,continuing,Hamersley Iron Pty. Limited,0.164,0.139,-0.025,,,0.1,0.1,0.064,0.039,-0.025,-0.025,-0.0,
+Pilgangoora Operations,Metal ore mining,WA,continuing,PLS GROUP LIMITED,0.18,0.167,-0.013,,,0.169,0.145,0.012,0.022,0.011,-0.013,0.023,
+Ravenswood Mine,Metal ore mining,QLD,continuing,RAVENSWOOD GOLD PTY LTD,0.137,0.144,0.007,,,0.27,0.215,-0.133,-0.071,0.062,0.007,0.055,
+Rio Tinto Weipa,Metal ore mining,QLD,continuing,RTA WEIPA PTY LTD,0.27,0.277,0.007,,,0.256,0.244,0.014,0.033,0.019,0.007,0.013,
+Roy Hill Mine,Metal ore mining,WA,continuing,Roy Hill Holdings Pty Ltd,0.517,0.481,-0.036,,,0.471,0.393,0.046,0.087,0.042,-0.036,0.078,
+Savage River Mine,Metal ore mining,TAS,continuing,GRANGE RESOURCES (TASMANIA) PTY LTD,0.119,0.11,-0.009,,,0.1,0.1,0.019,0.01,-0.009,-0.009,-0.0,
+Sino Iron Project – Cape Preston,Metal ore mining,WA,continuing,CITIC Pacific Mining Management Pty Ltd,1.112,0.837,-0.275,,,1.092,0.792,0.02,0.044,0.025,-0.275,0.299,
+Solomon Mine,Metal ore mining,WA,continuing,FMG SOLOMON PTY LTD,0.452,0.471,0.018,,,0.39,0.357,0.062,0.113,0.051,0.018,0.033,
+South West Synthetic Rutile Operations,Metal ore mining,WA,continuing,Iluka Resources Limited,0.216,0.285,0.069,,,0.198,0.239,0.018,0.046,0.028,0.069,-0.041,
+Sunrise Dam,Metal ore mining,WA,continuing,AngloGold Ashanti Australia Limited,0.166,0.164,-0.002,,,0.147,0.137,0.019,0.027,0.008,-0.002,0.01,
+Telfer Gold Mine,Metal ore mining,WA,continuing,GREATLAND HOLDINGS GROUP PTY LTD; Newcrest Mining Limited,0.354,0.381,0.027,,,0.291,0.336,0.063,0.045,-0.018,0.027,-0.045,
+Thunderbox Operations,Metal ore mining,WA,continuing,NORTHERN STAR (THUNDERBOX) PTY LTD,0.174,0.19,0.016,,,0.171,0.18,0.003,0.01,0.007,0.016,-0.009,
+Tom Price Mine / WTS,Metal ore mining,WA,continuing,Hamersley Iron Pty. Limited,0.183,0.173,-0.01,,,0.161,0.138,0.022,0.035,0.013,-0.01,0.023,
+Tropicana Gold Mine,Metal ore mining,WA,continuing,AngloGold Ashanti Australia Limited,0.306,0.281,-0.026,,,0.29,0.285,0.016,-0.005,-0.021,-0.026,0.005,
+West Angelas Mine,Metal ore mining,WA,continuing,Robe River Mining Co. Pty. Ltd.,0.265,0.264,-0.001,,,0.208,0.205,0.057,0.06,0.003,-0.001,0.004,
+Wodgina Operations,Metal ore mining,WA,continuing,MARBL Lithium Operations Pty Ltd,0.167,0.17,0.003,,,0.15,0.138,0.017,0.032,0.015,0.003,0.012,
+YAN01 Yandi/Marillana Creek Mine - MNG Facility,Metal ore mining,WA,continuing,BHP IRON ORE PTY LTD,0.107,0.107,-0.001,,,0.1,0.1,0.007,0.007,-0.001,-0.001,-0.0,
+Yandicoogina Mine,Metal ore mining,WA,continuing,Hamersley Iron - Yandi Pty Limited,0.151,0.152,0.001,,,0.142,0.123,0.01,0.029,0.019,0.001,0.019,
+Bell Bay Smelter,Metals manufacturing,TAS,continuing,RIO TINTO ALUMINIUM (BELL BAY) LIMITED,0.352,0.341,-0.011,,,0.353,0.35,-0.002,-0.008,-0.007,-0.011,0.004,
+Boyne Smelters Limited,Metals manufacturing,QLD,continuing,RIO TINTO ALUMINIUM LIMITED,0.922,0.944,0.022,,,0.931,0.921,-0.01,0.023,0.033,0.022,0.01,
+Gove Operations,Metals manufacturing,NT,continuing,RTA GOVE PTY LIMITED,0.134,0.136,0.002,,,0.115,0.109,0.019,0.027,0.008,0.002,0.006,
+InfraBuild Steel Laverton Steel Mill,Metals manufacturing,VIC,continuing,THE AUSTRALIAN STEEL COMPANY (OPERATIONS) PTY LTD,0.114,0.111,-0.002,,,0.112,0.105,0.001,0.006,0.005,-0.002,0.007,
+Kwinana Alumina Refinery,Metals manufacturing,WA,continuing,Alcoa of Australia Limited,0.915,0.14,-0.775,,,0.825,0.1,0.091,0.04,-0.051,-0.775,0.725,
+Liberty Bell Bay,Metals manufacturing,TAS,continuing,Liberty Bell Bay Pty Ltd,0.196,0.19,-0.006,,,0.205,0.15,-0.009,0.039,0.048,-0.006,0.054,
+Liberty Primary Steel Whyalla Steelworks,Metals manufacturing,SA,continuing,ONESTEEL MANUFACTURING PTY LIMITED,1.192,1.288,0.096,,,1.026,0.839,0.165,0.449,0.284,0.096,0.188,
+Nyrstar Port Pirie Facility,Metals manufacturing,SA,continuing,Nyrstar Port Pirie Pty Ltd,0.442,0.426,-0.016,,,0.442,0.426,0.0,0.0,0.0,-0.016,0.016,
+Pinjarra Alumina Refinery,Metals manufacturing,WA,continuing,Alcoa of Australia Limited,1.347,1.268,-0.079,,,1.417,1.434,-0.07,-0.166,-0.096,-0.079,-0.017,
+Port Kembla Steelworks,Metals manufacturing,NSW,continuing,BLUESCOPE STEEL (AIS) PTY. LTD.,5.946,6.062,0.115,,,6.177,6.351,-0.231,-0.289,-0.059,0.115,-0.174,
+Port Latta Pelletising Plant,Metals manufacturing,TAS,continuing,GRANGE RESOURCES (TASMANIA) PTY LTD,0.113,0.106,-0.007,,,0.12,0.111,-0.008,-0.006,0.002,-0.007,0.009,
+Portland Aluminium Smelter,Metals manufacturing,VIC,continuing,Alcoa Portland Aluminium Proprietary Limited,0.621,0.6,-0.021,,,0.549,0.564,0.071,0.036,-0.035,-0.021,-0.015,
+Queensland Alumina Limited Refinery,Metals manufacturing,QLD,continuing,QUEENSLAND ALUMINA LIMITED,3.094,3.17,0.076,,,2.77,2.814,0.324,0.356,0.032,0.076,-0.044,
+Rio Tinto Yarwun,Metals manufacturing,QLD,continuing,RTA Yarwun Pty Ltd,2.114,2.045,-0.069,,,1.943,1.911,0.171,0.135,-0.036,-0.069,0.033,
+Tomago Aluminium Smelter,Metals manufacturing,NSW,continuing,TOMAGO ALUMINIUM COMPANY PTY LTD,1.16,1.087,-0.073,,,1.103,1.031,0.057,0.056,-0.001,-0.073,0.072,
+WOR01,Metals manufacturing,WA,continuing,South32 Worsley Alumina Pty Ltd,3.178,3.219,0.041,,,3.295,3.087,-0.117,0.132,0.249,0.041,0.208,
+Wagerup Alumina Refinery,Metals manufacturing,WA,continuing,Alcoa of Australia Limited,1.344,1.307,-0.037,,,1.28,1.217,0.064,0.09,0.026,-0.037,0.063,
+APLNG Facility,Oil and gas extraction,QLD,continuing,CONOCOPHILLIPS AUSTRALIA OPERATIONS PTY LTD,2.121,2.206,0.086,,,2.035,2.06,0.086,0.147,0.061,0.086,-0.025,
+APU01 Pyrenees - AOA Facility,Oil and gas extraction,WA,continuing,WOODSIDE ENERGY GLOBAL PTY LTD,0.117,0.144,0.028,,,0.108,0.133,0.008,0.011,0.003,0.028,-0.025,
+Arcadia,Oil and gas extraction,QLD,continuing,Santos Limited,0.108,0.135,0.026,,,0.166,0.144,-0.058,-0.01,0.048,0.026,0.022,
+Arrow Surat Operations,Oil and gas extraction,QLD,continuing,Arrow Energy Holdings Pty Ltd,0.156,0.187,0.031,,,0.194,0.186,-0.038,0.001,0.039,0.031,0.008,
+Ballera,Oil and gas extraction,QLD,continuing,Santos Limited,0.154,0.15,-0.004,,,0.12,0.104,0.034,0.046,0.012,-0.004,0.016,
+Beharra Springs,Oil and gas extraction,WA,continuing,BEACH ENERGY LIMITED,0.145,0.128,-0.017,,,0.1,0.1,0.045,0.028,-0.017,-0.017,-0.0,
+Condabri Talinga Orana,Oil and gas extraction,QLD,continuing,ORIGIN ENERGY UPSTREAM OPERATOR PTY LTD,0.263,0.247,-0.016,,,0.367,0.381,-0.104,-0.134,-0.03,-0.016,-0.014,
+Curtis Island GLNG Plant,Oil and gas extraction,QLD,continuing,GLNG OPERATIONS PTY LTD,1.635,1.677,0.042,,,1.696,1.611,-0.06,0.066,0.127,0.042,0.085,
+FLNG,Oil and gas extraction,WA,continuing,SHELL AUSTRALIA PTY LTD,1.852,2.254,0.402,,,2.929,3.675,-1.077,-1.422,-0.344,0.402,-0.746,
+Fairview,Oil and gas extraction,QLD,continuing,Santos Limited,0.214,0.162,-0.052,,,0.289,0.264,-0.075,-0.102,-0.027,-0.052,0.025,
+Gippsland Basin facility,Oil and gas extraction,VIC,continuing,ESSO AUSTRALIA RESOURCES PTY LTD,1.505,1.634,0.129,,,1.35,1.329,0.156,0.305,0.149,0.129,0.02,
+Gorgon Operations,Oil and gas extraction,WA,continuing,CHEVRON AUSTRALIA PTY LTD,8.803,9.022,0.219,,,9.191,8.543,-0.389,0.478,0.867,0.219,0.648,
+Montara Operations,Oil and gas extraction,NT,continuing,JADESTONE ENERGY (EAGLE) PTY LTD,0.163,0.284,0.121,,,0.132,0.121,0.031,0.163,0.131,0.121,0.011,
+Moomba Plant,Oil and gas extraction,SA,continuing,Santos Limited,2.197,1.078,-1.119,,,2.048,1.783,0.151,-0.704,-0.855,-1.121,0.266,
+Ningaloo Vision FPSO,Oil and gas extraction,WA,continuing,Santos Limited,0.227,0.159,-0.067,,,0.278,0.181,-0.051,-0.021,0.03,-0.067,0.097,
+North West Shelf Project,Oil and gas extraction,WA,continuing,Woodside Energy Ltd.,6.098,5.75,-0.347,,,5.49,4.829,0.608,0.921,0.313,-0.347,0.66,
+Otway,Oil and gas extraction,VIC,continuing,BEACH ENERGY LIMITED,0.157,0.226,0.069,,,0.128,0.228,0.03,-0.002,-0.032,0.069,-0.101,
+Pluto LNG,Oil and gas extraction,WA,continuing,Woodside Burrup Pty. Ltd.,1.845,1.888,0.043,,,1.918,1.743,-0.073,0.145,0.218,0.043,0.175,
+QGC Upstream,Oil and gas extraction,QLD,continuing,QGC PTY LIMITED,0.868,0.845,-0.023,,,0.916,0.907,-0.047,-0.062,-0.015,-0.023,0.008,
+Queensland Curtis LNG Plant,Oil and gas extraction,QLD,continuing,QCLNG Operating Company Pty Ltd,1.939,1.862,-0.077,,,1.866,1.704,0.073,0.158,0.085,-0.077,0.162,
+Roma Hub,Oil and gas extraction,QLD,continuing,Santos Limited,0.129,0.105,-0.024,,,0.151,0.152,-0.022,-0.047,-0.026,-0.024,-0.002,
+Spring Gully Reedy Creek Combabula,Oil and gas extraction,QLD,continuing,ORIGIN ENERGY UPSTREAM OPERATOR PTY LTD,0.311,0.317,0.006,,,0.386,0.423,-0.075,-0.106,-0.03,0.006,-0.037,
+Start up and Operations of the Ichthys LNG Project,Oil and gas extraction,NT,continuing,INPEX Operations Australia Pty Ltd,6.699,6.255,-0.444,,,7.468,6.323,-0.769,-0.068,0.701,-0.444,1.145,
+Varanus Hub,Oil and gas extraction,WA,continuing,Santos Limited,0.281,0.313,0.032,,,0.237,0.228,0.044,0.085,0.041,0.032,0.01,
+Vincent Project Venture,Oil and gas extraction,WA,continuing,Woodside Energy Ltd.,0.281,0.282,0.002,,,0.263,0.261,0.017,0.021,0.004,0.002,0.002,
+Wheatstone Operations,Oil and gas extraction,WA,continuing,CHEVRON AUSTRALIA PTY LTD,4.066,4.021,-0.045,,,4.3,4.025,-0.234,-0.004,0.229,-0.045,0.275,
+Aurizon National Transport Facility,Transport,National,continuing,AURIZON OPERATIONS LIMITED,0.626,0.659,0.032,,,0.604,0.574,0.023,0.084,0.062,0.032,0.03,
+CTC WA Facility,Transport,WA,continuing,CENTURION TRANSPORT CO. PTY LTD,0.112,0.119,0.007,,,0.116,0.119,-0.004,-0.0,0.003,0.007,-0.004,
+DBNGP,Transport,WA,continuing,DBNGP (WA) Transmission Pty Limited,0.25,0.212,-0.038,,,0.242,0.233,0.008,-0.021,-0.029,-0.038,0.009,
+PRL03 Rail - IOR Facility,Transport,WA,continuing,BHP IRON ORE PTY LTD,0.56,0.552,-0.007,,,0.526,0.504,0.033,0.048,0.015,-0.007,0.022,
+Pacific National National Transport Facility,Transport,National,continuing,PACIFIC NATIONAL PTY LTD,0.771,0.728,-0.042,,,0.712,0.643,0.066,0.104,0.038,-0.031,0.069,
+Pilbara Rail Operations,Transport,WA,continuing,PILBARA IRON PTY LTD,0.656,0.651,-0.005,,,0.612,0.57,0.044,0.081,0.037,-0.005,0.042,
+Qantas Airways Limited National Transport Facility,Transport,National,continuing,Qantas Airways Limited,4.528,4.622,0.094,,,4.473,4.404,0.055,0.218,0.163,0.094,0.069,
+Rail,Transport,WA,continuing,THE PILBARA INFRASTRUCTURE PTY LTD,0.255,0.265,0.01,,,0.242,0.241,0.013,0.024,0.011,0.01,0.001,
+South West Queensland Pipeline,Transport,QLD; SA,continuing,APA (SWQP) PTY LIMITED,0.128,0.141,0.013,,,0.13,0.125,-0.003,0.016,0.019,0.013,0.006,
+TT-Line - Victorian Operation,Transport,VIC,continuing,TT-Line Company Pty. Ltd.,0.165,0.155,-0.011,,,0.125,0.112,0.06,0.042,-0.017,-0.03,0.013,
+V/Line,Transport,VIC,continuing,V/Line Corporation,0.139,0.151,0.013,,,0.16,0.168,-0.021,-0.017,0.004,0.013,-0.008,
+Virgin Australia Holdings National Transport Facility,Transport,National,continuing,VIRGIN AUSTRALIA HOLDINGS LIMITED,2.103,2.215,0.112,,,2.171,2.268,-0.067,-0.052,0.015,0.112,-0.097,
+Blair Athol Operations,Coal mining,QLD,entered: new to the table,ORION MINING PTY LTD,,0.102,0.102,,,,0.1,,0.002,0.002,,,0.002
+Newlands Coal Complex including Newlands Northern UG,Coal mining,QLD,entered: new to the table,NC COAL COMPANY PTY LIMITED,,0.101,0.101,,,,0.1,,0.001,0.001,,,0.001
+Vales Point Power Station,Coal mining,NSW,entered: new to the table,Delta Power & Energy Pty Ltd,,0.563,0.563,,,,0.485,,0.078,0.078,,,0.078
+Woodlawn Bioreactor,"Electricity, gas, water and waste",NSW,entered: new to the table,Veolia Environmental Services (Australia) Pty Ltd,,0.134,0.134,,,,0.188,,-0.03,-0.03,,,-0.03
+Beaudesert Plant - A J Bush & Sons (Mfrs) P/L,"Food, paper and other manufacturing",QLD,entered: new to the table,A.J. Bush & Sons (Manufactures) Pty Ltd,,0.103,0.103,,,,,,,0.0,,,0.0
+Karlawinda Gold Project,Metal ore mining,WA,entered: new to the table,Capricorn Metals Limited,,0.11,0.11,,,,0.1,,0.01,0.01,,,0.01
+West Pilbara Iron Ore Project,Metal ore mining,WA,entered: new to the table,ONSLOW IRON PTY LTD,,0.136,0.136,,,,0.1,,0.036,0.036,,,0.036
+Macedon,Oil and gas extraction,WA,entered: new to the table,WOODSIDE ENERGY GLOBAL PTY LTD,,0.113,0.113,,,,0.1,,0.013,0.013,,,0.013
+Onslow Haul Road,Transport,WA,entered: new to the table,ONSLOW INFRACO PTY LTD,,0.126,0.126,,,,0.1,,0.026,0.026,,,0.026
+WA Transport facility,Transport,WA,entered: new to the table,MGM BULK PTY LTD,,0.11,0.11,,,,0.1,,0.01,0.01,,,0.01
+Cook Colliery,Coal mining,QLD,entered: rose above threshold,Constellation Mining Pty Ltd,,0.142,0.142,0.099,,,0.106,,0.036,0.036,,,0.036
+Kemerton Silicon Smelter,Metals manufacturing,WA,entered: rose above threshold,SIMCOA OPERATIONS PTY. LTD.,,0.112,0.112,0.095,,,0.1,,0.012,0.012,,,0.012
+Angaston Operations,"Cement, lime, glass and minerals",SA,left: fell below threshold,ADBRI LIMITED,0.113,,-0.113,,0.091,0.104,,0.009,,-0.009,,,-0.009
+Grosvenor Mine,Coal mining,QLD,left: fell below threshold,ANGLO COAL (MORANBAH NORTH MANAGEMENT) PTY LIMITED,1.094,,-1.094,,0.025,1.717,,-0.623,,0.623,,,0.623
+Leinster Power Station,"Electricity, gas, water and waste",WA,left: fell below threshold,TEC DESERT PTY LTD,0.133,,-0.133,,0.083,0.129,,0.004,,-0.004,,,-0.004
+Mt Keith Power Station,"Electricity, gas, water and waste",WA,left: fell below threshold,TEC DESERT PTY LTD,0.16,,-0.16,,0.053,0.161,,-0.001,,0.001,,,0.001
+Qenos Altona Manufacturing,"Fuels, chemicals and fertiliser",VIC,left: fell below threshold,QENOS PTY LTD,0.225,,-0.225,,0.068,0.212,,0.014,,-0.014,,,-0.014
+NMK01 Nickel West Mt Keith Facility,Metal ore mining,WA,left: fell below threshold,BHP NICKEL WEST PTY LTD,0.201,,-0.201,,0.032,0.1,,0.101,,-0.101,,,-0.101
+Ravensthorpe Nickel Operation,Metal ore mining,WA,left: fell below threshold,FQM Australia Nickel Pty Ltd,0.172,,-0.172,,0.006,0.148,,0.024,,-0.024,,,-0.024
+SIMEC Mining - Middleback Range Iron Ore Mine (Whyalla),Metal ore mining,SA,left: fell below threshold,ONESTEEL MANUFACTURING PTY LIMITED,0.127,,-0.127,,0.061,0.1,,0.027,,-0.027,,,-0.027
+NKS01 Nickel West Kalgoorlie Facility,Metals manufacturing,WA,left: fell below threshold,BHP NICKEL WEST PTY LTD,0.106,,-0.106,,0.032,0.123,,-0.018,,0.018,,,0.018
+NKW01 Nickel West Kwinana Facility,Metals manufacturing,WA,left: fell below threshold,BHP NICKEL WEST PTY LTD,0.169,,-0.169,,0.06,0.122,,0.047,,-0.047,,,-0.047
+Western Port Works,Metals manufacturing,VIC,left: fell below threshold,BlueScope Steel Limited,0.108,,-0.108,,0.082,0.1,,0.008,,-0.008,,,-0.008
+Darwin LNG Plant,Oil and gas extraction,NT,left: fell below threshold,Santos Limited,0.242,,-0.242,,0.01,0.1,,0.142,,-0.142,,,-0.142
+Goldfields Gas Transmission Pipeline,Transport,WA,left: fell below threshold,Goldfields Gas Transmission Pty Ltd,0.114,,-0.114,,0.095,0.108,,0.006,,-0.006,,,-0.006
+Dandenong,"Cement, lime, glass and minerals",VIC,left: not in the table,OCEANIA GLASS PTY LTD,0.107,,-0.107,,,0.1,,0.007,,-0.007,,,-0.007
+Chain Valley Colliery,Coal mining,NSW,left: not in the table,Delta Electricity Pty Ltd,0.589,,-0.589,,,0.589,,0.0,,0.0,,,0.0
+Ironbark No. 1,Coal mining,QLD,left: not in the table,FITZROY (CQ) PTY LTD,0.146,,-0.146,,,0.1,,0.046,,-0.046,,,-0.046
+Kogan Creek Mine,Coal mining,QLD,left: not in the table,GOLDING CONTRACTORS PTY LTD,0.1,,-0.1,,,0.1,,0.0,,-0.0,,,-0.0
+Sojitz Gregory Crinum Mine,Coal mining,QLD,left: not in the table,SOJITZ DEVELOPMENT PTY LTD,0.066,,-0.066,,,0.103,,-0.037,,0.037,,,0.037
+1. Solid Waste Services - Lucas Heights,"Electricity, gas, water and waste",NSW,left: not in the table,Cleanaway Waste Management Limited,0.113,,-0.113,,,0.328,,-0.215,,0.215,,,0.215
+Millicent Mill,"Food, paper and other manufacturing",SA,left: not in the table,Kimberly-Clark Australia Pty. Limited,0.101,,-0.101,,,0.1,,0.001,,-0.001,,,-0.001
+Mobil Altona Refinery,"Fuels, chemicals and fertiliser",VIC,left: not in the table,MOBIL OIL AUSTRALIA PTY LTD,0.0,,-0.0,,,0.1,,-0.1,,0.1,,,0.1
+Cowal Operations,Metal ore mining,NSW,left: not in the table,EVOLUTION MINING (COWAL) PTY LIMITED,0.082,,-0.082,,,0.149,,-0.066,,0.066,,,0.066
+Mt Marion Lithium Project,Metal ore mining,WA,left: not in the table,MT MARION LITHIUM PTY LTD,0.114,,-0.114,,,0.1,,0.014,,-0.014,,,-0.014
+Western Australia,Transport,WA,left: not in the table,Alliance Aviation Services Limited,0.11,,-0.11,,,0.1,,0.01,,-0.01,,,-0.01
+Dongara Operations,"Cement, lime, glass and minerals",WA,outside the scheme,ADBRI LIMITED,,,0.0,0.093,0.092,,,,,0.0,,,0.0
+Collinsville Mine,Coal mining,QLD,outside the scheme,NC COAL COMPANY PTY LIMITED,,,0.0,0.07,0.067,,,,,0.0,,,0.0
+Norwich Park Mine,Coal mining,QLD,outside the scheme,BM Alliance Coal Operations Pty Limited,,,0.0,0.017,,,,,,0.0,,,0.0
+EGP,"Electricity, gas, water and waste",NSW; VIC,outside the scheme,Jemena Eastern Gas Pipeline (1) Pty Ltd,,,0.0,0.08,,,,,,0.0,,,0.0
+Gibson Island,"Fuels, chemicals and fertiliser",QLD,outside the scheme,DYNO NOBEL LIMITED,,,0.0,0.0,0.0,,,,,0.0,,,0.0
+Qenos Botany Manufacturing,"Fuels, chemicals and fertiliser",NSW,outside the scheme,QENOS PTY LTD,,,0.0,,0.031,,,,,0.0,,,0.0
+Koolyanobbing Iron Ore Operations,Metal ore mining,WA,outside the scheme,Yilgarn Iron Pty Ltd,,,0.0,0.082,,,,,,0.0,,,0.0
+Mesa A Mine,Metal ore mining,WA,outside the scheme,Robe River Mining Co. Pty. Ltd.,,,0.0,0.06,,,,,,0.0,,,0.0
+Mesa J / K Mine,Metal ore mining,WA,outside the scheme,Robe River Mining Co. Pty. Ltd.,,,0.0,0.066,,,,,,0.0,,,0.0
+Ranger Mine,Metal ore mining,NT,outside the scheme,ENERGY RESOURCES OF AUSTRALIA LTD.,,,0.0,0.063,,,,,,0.0,,,0.0
+Port Bonython Plant,Oil and gas extraction,SA,outside the scheme,Santos Limited,,,0.0,0.083,0.078,,,,,0.0,,,0.0
+Rio Tinto Marine - Qld,Transport,QLD,outside the scheme,Rio Tinto Shipping (Asia) Pte Limited,,,0.0,,0.08,,,,,0.0,,,0.0

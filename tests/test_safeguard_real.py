@@ -89,3 +89,110 @@ def test_results_regenerate_exactly(real):
     for name in S.QUERIES:
         committed = pd.read_csv(RESULTS / f"{name}.csv", dtype={"anzsic_code": str})
         pd.testing.assert_frame_equal(out[name].reset_index(drop=True), committed, check_dtype=False)
+
+
+# ---------------------------------------------------------------- the same facilities across years
+
+
+@pytest.fixture(scope="module")
+def sites_db(real, tmp_path_factory):
+    db = build.build(tmp_path_factory.mktemp("real3s") / "nger.duckdb")
+    con = S.connect(db)
+    try:
+        yield {name: con.execute(f"SELECT * FROM {name}").df()
+               for name in ("safeguard_sites", "safeguard_site_years", "safeguard_site_change", "safeguard_links")}
+    finally:
+        con.close()
+
+
+def test_every_hand_link_is_used_and_listed(real, sites_db):
+    out, _, _ = real
+    links, sites = sites_db["safeguard_links"], sites_db["safeguard_sites"]
+    linked = links[links["decision"] == "linked"]
+    hand = sites[sites["link_rule"] == "hand-checked link"]
+    assert sorted(hand["facility"]) == sorted(linked["facility_to"])
+    assert len(hand) == 10 and hand["site_id"].nunique() == 9                # Fisherman's Landing is split in two
+    punct = sites[sites["link_rule"] == "same name apart from punctuation"]
+    assert sorted(punct["facility"]) == ["InfraBuild Steel - Laverton Steel Mill", "ODS01 Olympic Dam - UOD Facility",
+                                         "Sino Iron Project - Cape Preston"]
+    assert links.loc[links["decision"] == "not linked", "facility_from"].tolist() == ["Chain Valley Colliery"]
+    assert len(out["safeguard_site_links"]) == 13
+    assert (links["reason"].str.len() > 20).all() and (links["source"] != "").all()
+
+
+def test_site_years_are_consistent(sites_db):
+    sy = sites_db["safeguard_site_years"]
+    assert (sy["sector"] == sy["sector_max"]).all() and (sy["state"] == sy["state_max"]).all()
+    assert sy.groupby("year")["site_id"].nunique().to_dict() == {"2023-24": 231, "2024-25": 226}
+    fl = sy[sy["site_name"] == "Fisherman's Landing"].set_index("year")["rows"].to_dict()
+    assert fl == {"2023-24": 1, "2024-25": 2}
+
+
+def test_known_statuses(real):
+    out, _, _ = real
+    s = out["safeguard_sites"].set_index("site_name")["status"]
+    assert s["Gudai-Darri Mine"] == s["Blackwater Mine"] == s["Fisherman's Landing"] == "continuing"
+    assert s["Grosvenor Mine"] == s["NKW01 Nickel West Kwinana Facility"] == "left: fell below threshold"
+    assert s["Chain Valley Colliery"] == "left: not in the table"
+    assert s["Vales Point Power Station"] == "entered: new to the table"
+    assert s["Cook Colliery"] == "entered: rose above threshold"
+    assert out["safeguard_sites"]["status"].value_counts().to_dict() == {
+        "continuing": 195, "left: fell below threshold": 13, "outside the scheme": 12,
+        "left: not in the table": 11, "entered: new to the table": 10, "entered: rose above threshold": 2}
+
+
+def test_bridge_adds_up_exactly_in_tonnes(sites_db, real):
+    out, _, _ = real
+    c = sites_db["safeguard_site_change"]
+    c = c[c["status"] != "outside the scheme"]
+    for _sector, g in list(c.groupby("sector")) + [("All", c)]:
+        start, latest = g["covered_start_t"].sum(), g["covered_latest_t"].sum()
+        assert abs(start + g["covered_change_t"].sum() - latest) < 1e-6
+        gap = g["gap_start_t"].sum() + g["baseline_effect_t"].sum() + g["emissions_effect_t"].sum() \
+            + g["other_gap_t"].sum()
+        assert abs(gap - g["gap_latest_t"].sum()) < 1e-6
+    cont = c[c["status"] == "continuing"]
+    assert cont["emissions_effect_t"].notna().all() and cont["other_gap_t"].isna().all()   # all have baselines
+    sch = out["safeguard_scheme"].set_index("year")
+    a = out["safeguard_sector_bridge"].set_index("sector").loc["All sectors"]
+    assert (a["covered_start_mt"], a["covered_latest_mt"]) == tuple(sch["covered_mt"])
+    assert (a["gap_start_mt"], a["gap_latest_mt"]) == tuple(sch["net_gap_mt"])
+    sec = out["safeguard_sector_bridge"].iloc[:-1]
+    assert sec["same_sites"].sum() == a["same_sites"] == 195
+
+
+def test_crossings_recomputed(real, sites_db):
+    _, h, _ = real
+    s = sites_db["safeguard_site_change"]                                     # tonnes, not the rounded CSV
+    c = s[s["status"] == "continuing"]
+    assert h["crossed_above"] == ((c["gap_start_t"] <= 0) & (c["gap_latest_t"] > 0)).sum() == 21
+    assert h["crossed_below"] == ((c["gap_start_t"] > 0) & (c["gap_latest_t"] <= 0)).sum() == 14
+    assert (h["same_sites_cut"], h["same_sites_rose"]) == ((c["covered_change_t"] < 0).sum(),
+                                                           (c["covered_change_t"] > 0).sum()) == (89, 106)
+
+
+def test_states_add_up_to_the_scheme(real):
+    out, _, _ = real
+    st = out["safeguard_states"].groupby("year")[["facilities", "covered_mt", "shortfall_mt", "headroom_mt"]].sum()
+    sch = out["safeguard_scheme"].set_index("year")
+    assert st["facilities"].to_dict() == sch["facilities"].to_dict() == {"2023-24": 219, "2024-25": 208}
+    for col in ("covered_mt", "shortfall_mt", "headroom_mt"):
+        assert (st[col] - sch[col]).abs().max() < 0.06                        # each row rounded to 0.01
+    assert out["safeguard_states"].groupby("year")["shortfall_share_pct"].sum().round(0).eq(100).all()
+
+
+def test_site_headline_values(real):
+    _, h, _ = real
+    assert (h["same_sites_change_mt"], h["same_sites_change_pct"]) == (-0.51, -0.4)
+    assert (h["entered_mt"], h["left_mt"], h["left_threshold"]) == (1.85, -4.49, 13)
+    assert (h["baseline_effect_mt"], h["emissions_effect_mt"], h["gap_left_mt"], h["gap_entered_mt"]) == (
+        6.39, 0.04, 0.6, 0.19)
+    assert round(h["fell_mt"], 2) == 2.96 and round(h["fell_still_mt"], 2) == 0.70
+    assert (h["coal_same_sites_mt"], h["coal_same_sites_pct"]) == (1.32, 4.5)
+    assert (h["top_short_state"], h["top_short_state_share_pct"], h["top_covered_state"]) == ("QLD", 40.4, "WA")
+
+
+def test_site_links_csv_regenerates(real):
+    out, _, _ = real
+    committed = pd.read_csv(RESULTS / "safeguard_site_links.csv")
+    pd.testing.assert_frame_equal(out["safeguard_site_links"].reset_index(drop=True), committed, check_dtype=False)

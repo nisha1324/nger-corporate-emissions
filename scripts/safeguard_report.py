@@ -1,4 +1,4 @@
-"""Part 3: sectors and the Safeguard Mechanism. Writes results/SAFEGUARD.md, its CSVs and charts 07-08.
+"""Part 3: sectors and the Safeguard Mechanism. Writes results/SAFEGUARD.md, its CSVs and charts 07-09.
 
     python scripts/safeguard_report.py
 
@@ -19,7 +19,7 @@ import pandas as pd  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from nger import build, sectors as S, source  # noqa: E402
+from nger import build, safeguard as SG, sectors as S, source  # noqa: E402
 from scripts.profile_report import (BLUE, INK, INK_2, MUTED, ORANGE, SAVE, _clean_axes, _titles,  # noqa: E402
                                     md_table)
 
@@ -118,7 +118,214 @@ def chart_sector_gap(sl: pd.DataFrame, h: dict, path: Path) -> None:
     plt.close(fig)
 
 
+def chart_gap_bridge(h: dict, path: Path) -> None:
+    """Waterfall: the scheme's gap against baselines (before units), first year to latest, by cause."""
+    steps = [("Baselines fell\n(same facilities)", h["baseline_effect_mt"]),
+             ("Emissions change\n(same facilities)", h["emissions_effect_mt"]),
+             (f"{h['left_sites']} facilities\nleft the scheme", h["gap_left_mt"]),
+             (f"{h['entered_sites']} facilities\nentered", h["gap_entered_mt"])]
+    if h["other_same_site_mt"]:
+        steps.insert(2, ("Same facilities,\nno baseline in a year", h["other_same_site_mt"]))
+    fig, ax = plt.subplots(figsize=(10, 5.0))
+    pad = 0.12
+    ax.bar(0, h["gap_first_mt"], color=MUTED, width=0.62)
+    ax.text(0, max(h["gap_first_mt"], 0) + pad, mt(h["gap_first_mt"], 2, True), ha="center", fontsize=9.5, color=INK)
+    level = h["gap_first_mt"]
+    for i, (_label, v) in enumerate(steps, start=1):
+        ax.bar(i, abs(v), bottom=level + min(v, 0), color=ORANGE if v > 0 else BLUE, width=0.62)
+        ax.text(i, level + max(v, 0) + pad, mt(v, 2, True), ha="center", fontsize=9.5, color=INK)
+        ax.plot([i - 1 + 0.31, i - 0.31], [level, level], color=INK_2, linewidth=0.8)
+        level += v
+    last = len(steps) + 1
+    ax.plot([last - 1 + 0.31, last - 0.31], [level, level], color=INK_2, linewidth=0.8)
+    ax.bar(last, h["gap_latest_mt"], color=MUTED, width=0.62)
+    ax.text(last, h["gap_latest_mt"] + pad, mt(h["gap_latest_mt"], 2, True), ha="center", fontsize=9.5, color=INK)
+    ax.axhline(0, color=INK_2, linewidth=0.8)
+    ax.set_xticks(range(last + 1))
+    ax.set_xticklabels([h["first_year"]] + [s[0] for s in steps] + [h["latest_year"]], fontsize=8.8)
+    ax.set_ylim(min(0, h["gap_first_mt"]) - 0.4, h["gap_latest_mt"] * 1.12)
+    ax.set_ylabel("Emissions minus baselines, Mt CO2-e")
+    _clean_axes(ax, "y")
+    _titles(fig, f"{h['baseline_effect_share_pct']:.0f}% of the widening gap is baselines falling at the same "
+                 f"facilities, {h['first_year']} to {h['latest_year']}",
+            f"Safeguard facilities' covered emissions plus ACCUs issued, minus baselines, before carbon units "
+            f"(orange widens the gap, blue narrows it).\n{h['same_sites']} facilities are in the scheme both "
+            f"years; their emissions on this measure changed by {mt(h['emissions_effect_mt'], 2, True)}.", 0.935)
+    fig.tight_layout(rect=(0, 0, 1, 0.89))
+    fig.savefig(path, **SAVE)
+    plt.close(fig)
+
+
 # ---------------------------------------------------------------- report
+
+STATE_NAMES = {"QLD": "Queensland", "WA": "Western Australia", "NSW": "New South Wales", "VIC": "Victoria",
+               "SA": "South Australia", "TAS": "Tasmania", "NT": "the Northern Territory"}
+STATUS_LABELS = {
+    "entered: new to the table": "Entered: new to the table",
+    "entered: rose above threshold": "Entered: rose above the 100,000 t threshold",
+    "left: not in the table": "Left: not in the latest table",
+    "left: fell below threshold": "Left: fell below the threshold (58B eligible facility)",
+}
+
+
+def site_section(out: dict, h: dict) -> list[str]:
+    """Section 5: the same facilities in both years."""
+    first, latest = h["first_year"], h["latest_year"]
+    sites, br, links = out["safeguard_sites"], out["safeguard_sector_bridge"], out["safeguard_site_links"]
+    n_punct = int((links["link_rule"] == SG.RULE_PUNCT).sum())
+    by_status = sites.groupby("status")["covered_change_mt"].agg(["size", "sum"])
+    rows = [(f"Covered emissions, {first}", "", br.iloc[-1]["covered_start_mt"]),
+            ("Change at facilities in the scheme both years", h["same_sites"], h["same_sites_change_mt"])]
+    rows += [(STATUS_LABELS[s], int(by_status.loc[s, "size"]), by_status.loc[s, "sum"])
+             for s in STATUS_LABELS if s in by_status.index]
+    rows.append((f"Covered emissions, {latest}", "", br.iloc[-1]["covered_latest_mt"]))
+    cov_tbl = pd.DataFrame({"": [r[0] for r in rows], "Facilities": [r[1] for r in rows],
+                            "Mt": [f"{v:,.2f}" if i in (0, len(rows) - 1) else f"{v:+,.2f}"
+                                   for i, (_a, _b, v) in enumerate(rows)]})
+    gap_rows = [(f"Emissions minus baselines, {first}", h["gap_first_mt"]),
+                ("Baselines fell at the same facilities", h["baseline_effect_mt"]),
+                ("Emissions change at the same facilities (covered + ACCUs issued)", h["emissions_effect_mt"])]
+    if h["other_same_site_mt"]:
+        gap_rows.append(("Same facilities without a baseline in one year", h["other_same_site_mt"]))
+    gap_rows += [("Facilities that left the scheme", h["gap_left_mt"]),
+                 ("Facilities that entered the scheme", h["gap_entered_mt"]),
+                 (f"Emissions minus baselines, {latest}", h["gap_latest_mt"])]
+    gap_tbl = pd.DataFrame({"": [r[0] for r in gap_rows], "Mt": [f"{r[1]:+,.2f}" for r in gap_rows]})
+    sec = br[br["sector"] != "All sectors"]
+    secs_i = sec.set_index("sector")
+    other_rises = secs_i.loc[(secs_i["same_sites_change_mt"] > 0) & (secs_i.index != "Coal mining"),
+                             "same_sites_change_mt"]
+    base_rose = list(secs_i.index[secs_i["baseline_effect_mt"] < 0])
+    sec_tbl = pd.DataFrame({
+        "Sector": sec["sector"],
+        "Same facilities": sec["same_sites"],
+        "Their covered change": [f"{m:+,.2f} Mt ({p:+.1f}%)" for m, p in zip(sec["same_sites_change_mt"],
+                                                                         sec["same_sites_change_pct"])],
+        "Cut / rose": [f"{a} / {b}" for a, b in zip(sec["same_sites_cut"], sec["same_sites_rose"])],
+        "Entered (Mt)": sec["entered_mt"].map(lambda v: f"{v:+,.2f}"),
+        "Left (Mt)": sec["left_mt"].map(lambda v: f"{v:+,.2f}"),
+        "Gap from baselines (Mt)": sec["baseline_effect_mt"].map(lambda v: f"{v:+,.2f}"),
+        "Gap from emissions (Mt)": sec["emissions_effect_mt"].map(lambda v: f"{v:+,.2f}"),
+        "Crossed above / below": [f"{a} / {b}" for a, b in zip(sec["crossed_above"], sec["crossed_below"])],
+    })
+    fell = sites[sites["status"] == "left: fell below threshold"].sort_values("covered_start_mt", ascending=False)
+    gone = sites[sites["status"] == "left: not in the table"].sort_values("covered_start_mt", ascending=False)
+    acc = out["_same_site_accus"]
+    hand = links[links["link_rule"] == SG.RULE_HAND]
+    nl = out["_not_linked"]
+    left_gap = sites[sites["status"].str.startswith("left")]
+    biggest_headroom_left = left_gap.nsmallest(1, "gap_start_mt").iloc[0]
+    lines = [
+        "## 5. The same facilities in both years",
+        "",
+        f"Section 3 compares each year's facilities. Here each facility is followed from {first} to {latest}, so a "
+        "sector's change splits into what happened at the same facilities and what came from facilities entering or "
+        "leaving the scheme.",
+        "",
+        f"**Following facilities.** Most keep their name. {n_punct} names differ only in punctuation (an en dash for "
+        f"a hyphen) and are matched on letters and digits. {len(hand)} more facility names are linked by hand in "
+        "[`data/reference/safeguard_facility_links.csv`](../data/reference/safeguard_facility_links.csv), each with "
+        "its reason: names changed after a sale (Blackwater and Daunia, which moved from BMA to Whitehaven), a "
+        "misspelling (\"Collinsvile\"), a company name used as the facility name (Kestrel), Rio Tinto's Gudai-Darri "
+        "mine listed under its former name Koodaideri (source in the file), and Fisherman's Landing, reported as two "
+        f"facilities in {latest} and followed as one. Every linked name is in `safeguard_site_links.csv`; every "
+        "facility and its change is in `safeguard_sites.csv`.",
+    ]
+    for r in nl.itertuples():
+        lines += ["", f"Not linked: {r.facility_from} ({r.year_from}) and {r.facility_to} ({r.year_to}). {r.reason}"]
+    lines += [
+        "",
+        "### Covered emissions",
+        "",
+        md_table(cov_tbl, "lrr"),
+        "",
+        f"The facilities in the scheme both years cut covered emissions by only {pct(-h['same_sites_change_pct'])} "
+        f"({h['same_sites_cut']} cut, {h['same_sites_rose']} rose). Most of the fall in the scheme total comes from "
+        f"facilities leaving ({mt(h['left_mt'], 2, True)}, against {mt(h['entered_mt'], 2, True)} from facilities "
+        f"entering). {h['left_threshold']} of those leaving fell below the 100,000 t threshold and stayed in the table as "
+        f"58B eligible facilities. They had {mt(h['fell_mt'], 2)} of covered emissions in {first} and "
+        f"{mt(h['fell_still_mt'], 2)} in {latest}, so their emissions did fall, by {mt(h['fell_mt'] - h['fell_still_mt'], 2)}. "
+        f"The biggest were {', '.join(fell['site_name'].head(2))} and {fell['site_name'].iloc[2]}; the table does "
+        "not say why. "
+        f"The other {len(gone)} are not in the {latest} table at all (the biggest, {gone['site_name'].iloc[0]}, "
+        f"{mt(gone['covered_start_mt'].iloc[0], 2)}).",
+        "",
+        "### Position against baselines",
+        "",
+        md_table(gap_tbl, "lr"),
+        "",
+        "![What widened the gap against baselines](charts/09_safeguard_gap_bridge.png)",
+        "",
+        f"Almost all of the widening is baselines falling at facilities that were there both years. Their covered "
+        f"emissions fell {mt(-h['same_sites_change_mt'], 2)}, but ACCUs issued to them for abatement at the facility "
+        f"rose from {acc[first]:.2f} million to {acc[latest]:.2f} million, and the scheme adds those back (abatement "
+        "credited as ACCUs is not also a cut against the baseline). On that measure their emissions changed by "
+        f"{mt(h['emissions_effect_mt'], 2, True)}. Facilities that left had been net below their baselines, so their "
+        f"exit removed {mt(h['gap_left_mt'], 2)} of net headroom from the total (the most: "
+        f"{biggest_headroom_left['site_name']}, {mt(-biggest_headroom_left['gap_start_mt'], 2)}).",
+        "",
+        "### By sector",
+        "",
+        md_table(sec_tbl, "lrrrrrrrr"),
+        "",
+        f"Coal mining had the biggest rise at the same facilities: {mt(h['coal_same_sites_mt'], 2, True)} "
+        f"({pct(h['coal_same_sites_pct'], sign=True)}), masked in section 3 by the mines that left "
+        f"({mt(secs_i.loc['Coal mining', 'left_mt'], 2, True)}). The only other sectors whose same facilities rose "
+        f"were {' and '.join(f'{s.lower()} ({mt(v, 2, True)})' for s, v in other_rises.items())}. Oil and gas "
+        f"extraction cut {mt(-h['oilgas_same_sites_mt'], 2)} ({pct(h['oilgas_same_sites_pct'], sign=True)}) at the "
+        f"same facilities, less than its baselines fell ({mt(secs_i.loc['Oil and gas extraction', 'baseline_effect_mt'], 2)}). "
+        "Gap columns: the change in emissions minus baselines at the same facilities, split into the part from "
+        "baselines changing and the part from emissions (covered + ACCUs issued) changing; positive widens the gap. "
+        + (f"Baselines at the same facilities rose slightly in {len(base_rose)} "
+           f"sector{'s' if len(base_rose) > 1 else ''} ({'; '.join(s.lower() for s in base_rose)}). "
+           if base_rose else "")
+        + "Crossed above / below: facilities that moved from below their baseline to above it, and back.",
+        "",
+    ]
+    return lines
+
+
+def state_section(out: dict, h: dict) -> list[str]:
+    """Section 6: states and territories, latest year."""
+    st = out["safeguard_states"]
+    first, latest = h["first_year"], h["latest_year"]
+    sl, s0 = st[st["year"] == latest], st[st["year"] == first].set_index("state")
+    tbl = pd.DataFrame({
+        "State": sl["state"], "Facilities": sl["facilities"],
+        "Covered (Mt)": sl["covered_mt"].map(lambda v: f"{v:,.2f}"),
+        "Share": sl["covered_share_pct"].map(lambda v: f"{v:.0f}%"),
+        "Methane": sl["methane_pct"].map(lambda v: f"{v:.0f}%"),
+        "Net (Mt)": sl["net_gap_mt"].map(lambda v: f"{v:+,.2f}"),
+        "Above baseline": [f"{a} ({p:.0f}%)" for a, p in zip(sl["above"], sl["above_pct"])],
+        "Shortfall (Mt)": sl["shortfall_mt"].map(lambda v: f"{v:,.2f}"),
+        "Share of shortfall": sl["shortfall_share_pct"].map(lambda v: f"{v:.0f}%"),
+        f"Shortfall {first} (Mt)": [f"{s0.loc[s, 'shortfall_mt']:,.2f}" if s in s0.index else "-"
+                                    for s in sl["state"]],
+        "Headroom (Mt)": sl["headroom_mt"].map(lambda v: f"{v:,.2f}"),
+        "Biggest sector": [f"{s} ({p:.0f}%)" for s, p in zip(sl["top_sector"], sl["top_sector_pct"])],
+    })
+    sli = sl.set_index("state")
+    both = [s for s in sli.index if s in s0.index]
+    head_drop = max(both, key=lambda s: s0.loc[s, "headroom_mt"] - sli.loc[s, "headroom_mt"])
+    top = h["top_short_state"]
+    return [
+        f"## 6. States and territories, {latest}",
+        "",
+        md_table(tbl, "lrrrrrrrrrrl"),
+        "",
+        f"{STATE_NAMES.get(top, top)} has {sli.loc[top, 'shortfall_share_pct']:.0f}% of the shortfall with "
+        f"{sli.loc[top, 'covered_share_pct']:.0f}% of covered emissions: its shortfall went from "
+        f"{mt(s0.loc[top, 'shortfall_mt'], 2)} to {mt(sli.loc[top, 'shortfall_mt'], 2)}, and "
+        f"{sli.loc[top, 'top_sector'].lower()} is {sli.loc[top, 'top_sector_pct']:.0f}% of its covered emissions. "
+        f"{STATE_NAMES.get(h['top_covered_state'], h['top_covered_state'])} has the most covered emissions "
+        f"({sli.loc[h['top_covered_state'], 'covered_share_pct']:.0f}%), mostly "
+        f"{sli.loc[h['top_covered_state'], 'top_sector'].lower()}. The biggest fall in headroom was in "
+        f"{STATE_NAMES.get(head_drop, head_drop)}, from {mt(s0.loc[head_drop, 'headroom_mt'], 2)} to "
+        f"{mt(sli.loc[head_drop, 'headroom_mt'], 2)}. \"National\" is how the table lists transport facilities "
+        "that run across states (airlines, rail freight); a facility listed in two states is its own row.",
+        "",
+    ]
+
 
 def render(out: dict, h: dict) -> str:
     rec, sch = out["safeguard_reconcile"], out["safeguard_scheme"]
@@ -191,8 +398,9 @@ def render(out: dict, h: dict) -> str:
     lines = [
         "# Part 3: sectors and the Safeguard Mechanism",
         "",
-        "*Part 3 is under way: this report covers the scheme and its sectors. Following facilities from year to year "
-        "and linking them to Part 2's corporations come next.*",
+        "*Part 3 is under way: this report covers the scheme, its sectors and states, and the same facilities "
+        "followed across both years. Linking each facility's responsible emitter to Part 2's corporations comes "
+        "next.*",
         "",
         "The Safeguard Mechanism covers every Australian facility that emits more than 100,000 t CO2-e of covered "
         "scope 1 a year: mines, gas plants, smelters, refineries, airlines and rail freight. Each has a **baseline**, "
@@ -230,7 +438,27 @@ def render(out: dict, h: dict) -> str:
         f"fell {pct(-ch.set_index('sector').loc['Coal mining', 'baseline_change_pct'])}; "
         f"{h['biggest_short_sector_methane_pct']:.0f}% of its covered emissions are methane. Of the "
         f"{len(over_double)} facilities whose shortfall was at least as large as their whole baseline, "
-        f"{od_sectors.get('Coal mining', 0)} are coal mines.",
+        f"{od_sectors.get('Coal mining', 0)} are coal mines. At the mines in the scheme both years, covered "
+        f"emissions rose {pct(h['coal_same_sites_pct'])} ({mt(h['coal_same_sites_mt'], 2)}).",
+        f"- **Most of the fall in covered emissions is facilities leaving the scheme, not cuts.** The "
+        f"{h['same_sites']} facilities in the scheme both years changed their covered emissions by "
+        f"{mt(h['same_sites_change_mt'], 2, True)} ({pct(h['same_sites_change_pct'], sign=True)}). The "
+        f"{h['left_sites']} that left took {mt(-h['left_mt'], 2)} out of the total ({h['left_threshold']} of them "
+        f"by falling below the 100,000 t threshold) and the {h['entered_sites']} that entered added "
+        f"{mt(h['entered_mt'], 2)}: a net {mt(-h['turnover_mt'], 2)} of the {mt(-h['covered_change_mt'], 2)} fall "
+        "(section 5).",
+        f"- **The gap is widening because baselines fall, not because emissions rise.** Of the "
+        f"{mt(h['gap_change_mt'], 2, True)} change in the scheme's position against its baselines, "
+        f"{mt(h['baseline_effect_mt'], 2, True)} ({h['baseline_effect_share_pct']:.0f}%) is baselines falling at the "
+        f"same facilities; their emissions on the baseline measure changed by {mt(h['emissions_effect_mt'], 2, True)}. "
+        f"{h['crossed_above']} facilities went from below their baseline to above it, {h['crossed_below']} the "
+        "other way.",
+        f"- **{STATE_NAMES.get(h['top_short_state'], h['top_short_state'])} carries "
+        f"{h['top_short_state_share_pct']:.0f}% of the shortfall** ({mt(h['top_short_state_mt'], 2)}) with "
+        f"{h['top_short_state_covered_share_pct']:.0f}% of covered emissions; "
+        f"{h['top_short_state_sector'].lower()} is its biggest sector. "
+        f"{STATE_NAMES.get(h['top_covered_state'], h['top_covered_state'])} has the most covered emissions "
+        f"({h['top_covered_state_share_pct']:.0f}%) (section 6).",
         f"- **{h['biggest_sector']} is the biggest emitter but roughly in balance.** "
         f"{mt(h['biggest_sector_mt'])} covered in {latest}; the shortfall of facilities above their baselines "
         f"({mt(h['biggest_sector_shortfall_mt'], 2)}) and the headroom of those below "
@@ -310,7 +538,7 @@ def render(out: dict, h: dict) -> str:
         "![Change in emissions and baselines by sector](charts/07_safeguard_sector_change.png)",
         "",
         "These are each year's facilities, so a facility joining or leaving the scheme counts as a change. "
-        "Following the same facilities in both years is the next step.",
+        "Section 5 separates the two.",
         "",
         f"## 4. The {TOP_FACILITIES} biggest shortfalls, {latest}",
         "",
@@ -321,12 +549,21 @@ def render(out: dict, h: dict) -> str:
         "shortfall at least as large as their baseline, " + ", ".join(f"{n} in {k.lower()}" for k, n in
                                                                        od_sectors.items()) + ".",
         "",
+        *site_section(out, h),
+        *state_section(out, h),
         "## What it means for the business",
         "",
         f"- **Compliance costs are set to rise for most Safeguard facilities, not a few.** Baselines keep falling "
         f"each year, {h['above_latest_pct']:.0f}% of facilities are already above their baseline, and the "
         f"shortfall grew {h['shortfall_change_pct']:.0f}% in one year. A lender or investor should treat Safeguard units as a "
         "growing operating cost and ask each borrower how much of its baseline it will cover with its own cuts.",
+        f"- **A facility with flat emissions falls further behind every year.** At the {h['same_sites']} facilities "
+        f"in the scheme both years, emissions on the baseline measure were flat ({mt(h['emissions_effect_mt'], 2, True)}) "
+        f"while their baselines fell {mt(h['baseline_effect_mt'], 2)}. Judging a borrower or holding by whether its "
+        "emissions are falling is not enough; the question is whether they fall faster than its baseline.",
+        "- **Read a falling total with care.** Most of the fall in covered emissions came from facilities leaving "
+        "the scheme, not from facilities that stayed. For a portfolio or a sector, the same-facility change is the "
+        "measure of progress.",
         "- **Coal mining has the widest gap between its emissions and its limits.** For a coal-exposed portfolio, "
         "the questions are each mine's shortfall as a share of its baseline and whether its methane "
         f"({h['biggest_short_sector_methane_pct']:.0f}% of the sector's covered emissions) can be captured; for "
@@ -335,6 +572,10 @@ def render(out: dict, h: dict) -> str:
         f"surrendered. Facilities below their baselines ({h['biggest_smc_sector'].lower()} was issued the most) "
         "earn SMCs that, on the CER's reading, are mostly banked rather than sold, so facilities with a shortfall "
         "depend on the ACCU market and its prices.",
+        f"- **{STATE_NAMES.get(h['top_short_state'], h['top_short_state'])} is where the cost concentrates.** It has "
+        f"{h['top_short_state_share_pct']:.0f}% of the shortfall from {h['top_short_state_covered_share_pct']:.0f}% "
+        "of covered emissions, so regional lenders, suppliers and the state budget are more exposed to Safeguard "
+        "costs there than the state's share of emissions suggests.",
         "- **The Safeguard is not the whole story.** It covers under half of the corporate table's scope 1. A "
         "company's corporate total (Parts 1 and 2) and its Safeguard position answer different questions, and "
         "both are needed to judge its progress.",
@@ -342,7 +583,9 @@ def render(out: dict, h: dict) -> str:
         "## Limits",
         "",
         "- Two years of data: the reformed scheme started in 2023-24.",
-        "- Sector changes compare each year's facilities, not the same facilities (next step).",
+        "- Facilities are followed across years by name, plus hand-checked links for renames (section 5). A "
+        "facility renamed with no other clue would count as one leaving and one entering; the one possible case "
+        "found is listed, not linked.",
         "- The broad sectors are this project's grouping of ANZSIC codes. The CER's own sector chart uses its own, "
         "unpublished grouping, so sector totals are not compared with it.",
         "- Responsible emitters are the companies with operational control, not the controlling corporations of "
@@ -360,6 +603,13 @@ def compute(db_path: Path = source.DB_PATH) -> tuple[dict, dict]:
         out = S.run_all(con)
         latest = out["safeguard_scheme"]["year"].iloc[-1]
         h = S.headline(out, S.corporate_scope1_mt(con, latest))
+        out["safeguard_site_links"] = S.site_links(con)
+        out["_not_linked"] = con.execute("""SELECT * FROM safeguard_links WHERE decision = 'not linked'
+                                            ORDER BY year_from, facility_from""").df()
+        out["_same_site_accus"] = dict(con.execute("""
+            SELECT f.year, sum(f.accus_issued_t) / 1e6 FROM safeguard_facilities f
+            JOIN safeguard_sites s USING (year, facility_key) JOIN safeguard_site_change c USING (site_id)
+            WHERE c.status = 'continuing' GROUP BY f.year ORDER BY f.year""").fetchall())
         out["_eligible"] = dict(con.execute("""SELECT year, count(DISTINCT facility_key) FROM safeguard
                                                WHERE eligible_58b GROUP BY year ORDER BY year""").fetchall())
     finally:
@@ -370,11 +620,12 @@ def compute(db_path: Path = source.DB_PATH) -> tuple[dict, dict]:
 def write(out: dict, h: dict) -> None:
     CHARTS.mkdir(parents=True, exist_ok=True)
     (RESULTS / "SAFEGUARD.md").write_text(render(out, h))
-    for name in S.QUERIES:
+    for name in list(S.QUERIES) + ["safeguard_site_links"]:
         out[name].to_csv(RESULTS / f"{name}.csv", index=False)
     sec = out["safeguard_sectors"]
     chart_sector_change(out["safeguard_sector_change"], h, CHARTS / "07_safeguard_sector_change.png")
     chart_sector_gap(sec[sec["year"] == h["latest_year"]], h, CHARTS / "08_safeguard_sector_gap.png")
+    chart_gap_bridge(h, CHARTS / "09_safeguard_gap_bridge.png")
 
 
 def main() -> int:

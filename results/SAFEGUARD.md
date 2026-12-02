@@ -1,6 +1,6 @@
 # Part 3: sectors and the Safeguard Mechanism
 
-*Part 3 is under way: this report covers the scheme and its sectors. Following facilities from year to year and linking them to Part 2's corporations come next.*
+*Part 3 is under way: this report covers the scheme, its sectors and states, and the same facilities followed across both years. Linking each facility's responsible emitter to Part 2's corporations comes next.*
 
 The Safeguard Mechanism covers every Australian facility that emits more than 100,000 t CO2-e of covered scope 1 a year: mines, gas plants, smelters, refineries, airlines and rail freight. Each has a **baseline**, a limit that generally falls by 4.9% a year since the 2023 reform. A facility above its baseline must surrender carbon units for the difference: Australian carbon credit units (**ACCUs**) or Safeguard Mechanism credit units (**SMCs**). A facility below it can be issued SMCs for the headroom and sell or bank them. Grid-connected power stations share one sector-wide baseline (198 Mt) instead; the CER says their total stayed under it in 2024-25, so their emissions were not covered emissions.
 
@@ -11,7 +11,10 @@ Data: the CER's *Baselines and emissions table* for 2023-24 and 2024-25 (CC BY 4
 - **The parse matches the CER.** 14 of the 17 scheme totals the CER states (facilities, covered and net emissions, baselines, units surrendered and issued) match the table within rounding. The CER's "total excess" cannot be rebuilt exactly from the table (section 1).
 - **Baselines are falling 3 times as fast as emissions.** From 2023-24 to 2024-25, covered emissions fell 2.3% (136.0 Mt to 132.8 Mt) and baselines 7.3% (136.1 Mt to 126.2 Mt). Before carbon units, the scheme went from +0.21 Mt against its baselines to +7.43 Mt.
 - **Most facilities are above their baseline, and the shortfall is growing.** 149 of 208 facilities (72%) were above their baseline in 2024-25, with a shortfall of 14.42 Mt, up 58% from 9.11 Mt. Headroom below baselines fell from 8.90 Mt to 6.99 Mt.
-- **Coal mining is the pressure point.** It is 49% of the 2024-25 shortfall (7.09 Mt) and 66% of the scheme's net gap. Its covered emissions rose 0.7% while its baselines fell 11.2%; 62% of its covered emissions are methane. Of the 9 facilities whose shortfall was at least as large as their whole baseline, 6 are coal mines.
+- **Coal mining is the pressure point.** It is 49% of the 2024-25 shortfall (7.09 Mt) and 66% of the scheme's net gap. Its covered emissions rose 0.7% while its baselines fell 11.2%; 62% of its covered emissions are methane. Of the 9 facilities whose shortfall was at least as large as their whole baseline, 6 are coal mines. At the mines in the scheme both years, covered emissions rose 4.5% (1.32 Mt).
+- **Most of the fall in covered emissions is facilities leaving the scheme, not cuts.** The 195 facilities in the scheme both years changed their covered emissions by -0.51 Mt (-0.4%). The 24 that left took 4.49 Mt out of the total (13 of them by falling below the 100,000 t threshold) and the 12 that entered added 1.85 Mt: a net 2.64 Mt of the 3.15 Mt fall (section 5).
+- **The gap is widening because baselines fall, not because emissions rise.** Of the +7.22 Mt change in the scheme's position against its baselines, +6.39 Mt (89%) is baselines falling at the same facilities; their emissions on the baseline measure changed by +0.04 Mt. 21 facilities went from below their baseline to above it, 14 the other way.
+- **Queensland carries 40% of the shortfall** (5.82 Mt) with 28% of covered emissions; coal mining is its biggest sector. Western Australia has the most covered emissions (35%) (section 6).
 - **Oil and gas extraction is the biggest emitter but roughly in balance.** 41.5 Mt covered in 2024-25; the shortfall of facilities above their baselines (2.59 Mt) and the headroom of those below (2.68 Mt) almost cancel out.
 - **Offsets do most of the work.** ACCUs were 81% of the 13.4 million units surrendered in 2024-25 (85% in 2023-24). SMCs issued (6.7 million) were well above SMCs surrendered (2.6 million), which the CER reads as emitters banking them for later years.
 - **The Safeguard covers 45% of the corporate table's scope 1.** 132.8 Mt of covered emissions against 294.6 Mt of scope 1 from controlling corporations (Part 1). The rest includes grid-connected power stations and facilities under the 100,000 t threshold.
@@ -102,7 +105,7 @@ Methane = share of covered emissions. Before units = covered emissions plus ACCU
 
 ![Change in emissions and baselines by sector](charts/07_safeguard_sector_change.png)
 
-These are each year's facilities, so a facility joining or leaving the scheme counts as a change. Following the same facilities in both years is the next step.
+These are each year's facilities, so a facility joining or leaving the scheme counts as a change. Section 5 separates the two.
 
 ## 4. The 15 biggest shortfalls, 2024-25
 
@@ -126,17 +129,89 @@ These are each year's facilities, so a facility joining or leaving the scheme co
 
 The shortfall is spread out: the 10 biggest are 38% of the total, across 149 facilities above their baselines. 9 facilities had a shortfall at least as large as their baseline, 6 in coal mining, 2 in metal ore mining, 1 in oil and gas extraction.
 
+## 5. The same facilities in both years
+
+Section 3 compares each year's facilities. Here each facility is followed from 2023-24 to 2024-25, so a sector's change splits into what happened at the same facilities and what came from facilities entering or leaving the scheme.
+
+**Following facilities.** Most keep their name. 3 names differ only in punctuation (an en dash for a hyphen) and are matched on letters and digits. 10 more facility names are linked by hand in [`data/reference/safeguard_facility_links.csv`](../data/reference/safeguard_facility_links.csv), each with its reason: names changed after a sale (Blackwater and Daunia, which moved from BMA to Whitehaven), a misspelling ("Collinsvile"), a company name used as the facility name (Kestrel), Rio Tinto's Gudai-Darri mine listed under its former name Koodaideri (source in the file), and Fisherman's Landing, reported as two facilities in 2024-25 and followed as one. Every linked name is in `safeguard_site_links.csv`; every facility and its change is in `safeguard_sites.csv`.
+
+Not linked: Chain Valley Colliery (2023-24) and Vales Point Power Station (2024-25). Possibly the same coal-mining facility under a new name (both industry 060, NSW, 589 kt and 563 kt, Delta companies), but the responsible emitters differ (Delta Electricity Pty Ltd; Delta Power & Energy Pty Ltd) and no source was found that says they are the same facility, so they are counted as one leaving and one entering.
+
+### Covered emissions
+
+|  | Facilities | Mt |
+| --- | ---: | ---: |
+| Covered emissions, 2023-24 |  | 135.96 |
+| Change at facilities in the scheme both years | 195 | -0.51 |
+| Entered: new to the table | 10 | +1.60 |
+| Entered: rose above the 100,000 t threshold | 2 | +0.25 |
+| Left: not in the latest table | 11 | -1.53 |
+| Left: fell below the threshold (58B eligible facility) | 13 | -2.96 |
+| Covered emissions, 2024-25 |  | 132.81 |
+
+The facilities in the scheme both years cut covered emissions by only 0.4% (89 cut, 106 rose). Most of the fall in the scheme total comes from facilities leaving (-4.49 Mt, against +1.85 Mt from facilities entering). 13 of those leaving fell below the 100,000 t threshold and stayed in the table as 58B eligible facilities. They had 2.96 Mt of covered emissions in 2023-24 and 0.70 Mt in 2024-25, so their emissions did fall, by 2.27 Mt. The biggest were Grosvenor Mine, Darwin LNG Plant and Qenos Altona Manufacturing; the table does not say why. The other 11 are not in the 2024-25 table at all (the biggest, Chain Valley Colliery, 0.59 Mt).
+
+### Position against baselines
+
+|  | Mt |
+| --- | ---: |
+| Emissions minus baselines, 2023-24 | +0.21 |
+| Baselines fell at the same facilities | +6.39 |
+| Emissions change at the same facilities (covered + ACCUs issued) | +0.04 |
+| Facilities that left the scheme | +0.60 |
+| Facilities that entered the scheme | +0.19 |
+| Emissions minus baselines, 2024-25 | +7.43 |
+
+![What widened the gap against baselines](charts/09_safeguard_gap_bridge.png)
+
+Almost all of the widening is baselines falling at facilities that were there both years. Their covered emissions fell 0.51 Mt, but ACCUs issued to them for abatement at the facility rose from 0.33 million to 0.88 million, and the scheme adds those back (abatement credited as ACCUs is not also a cut against the baseline). On that measure their emissions changed by +0.04 Mt. Facilities that left had been net below their baselines, so their exit removed 0.60 Mt of net headroom from the total (the most: Grosvenor Mine, 0.62 Mt).
+
+### By sector
+
+| Sector | Same facilities | Their covered change | Cut / rose | Entered (Mt) | Left (Mt) | Gap from baselines (Mt) | Gap from emissions (Mt) | Crossed above / below |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Oil and gas extraction | 26 | -1.00 Mt (-2.4%) | 12 / 14 | +0.11 | -0.24 | +2.69 | -1.00 | 4 / 2 |
+| Coal mining | 62 | +1.32 Mt (+4.5%) | 25 / 37 | +0.91 | -2.00 | +1.55 | +1.32 | 6 / 4 |
+| Metals manufacturing | 17 | -0.74 Mt (-3.2%) | 11 / 6 | +0.11 | -0.38 | +1.14 | -0.74 | 3 / 0 |
+| Metal ore mining | 47 | -0.01 Mt (-0.0%) | 21 / 26 | +0.25 | -0.70 | +0.68 | -0.01 | 2 / 2 |
+| Transport | 12 | +0.18 Mt (+1.7%) | 5 / 7 | +0.24 | -0.22 | +0.15 | +0.17 | 1 / 1 |
+| Fuels, chemicals and fertiliser | 11 | -0.10 Mt (-1.6%) | 5 / 6 | +0.00 | -0.23 | -0.20 | +0.50 | 2 / 2 |
+| Cement, lime, glass and minerals | 7 | -0.21 Mt (-3.8%) | 5 / 2 | +0.00 | -0.22 | +0.34 | -0.24 | 2 / 2 |
+| Electricity, gas, water and waste | 10 | +0.10 Mt (+4.5%) | 4 / 6 | +0.13 | -0.41 | -0.01 | +0.11 | 1 / 1 |
+| Food, paper and other manufacturing | 3 | -0.05 Mt (-6.8%) | 1 / 2 | +0.10 | -0.10 | +0.04 | -0.05 | 0 / 0 |
+
+Coal mining had the biggest rise at the same facilities: +1.32 Mt (+4.5%), masked in section 3 by the mines that left (-2.00 Mt). The only other sectors whose same facilities rose were transport (+0.18 Mt) and electricity, gas, water and waste (+0.10 Mt). Oil and gas extraction cut 1.00 Mt (-2.4%) at the same facilities, less than its baselines fell (2.69 Mt). Gap columns: the change in emissions minus baselines at the same facilities, split into the part from baselines changing and the part from emissions (covered + ACCUs issued) changing; positive widens the gap. Baselines at the same facilities rose slightly in 2 sectors (fuels, chemicals and fertiliser; electricity, gas, water and waste). Crossed above / below: facilities that moved from below their baseline to above it, and back.
+
+## 6. States and territories, 2024-25
+
+| State | Facilities | Covered (Mt) | Share | Methane | Net (Mt) | Above baseline | Shortfall (Mt) | Share of shortfall | Shortfall 2023-24 (Mt) | Headroom (Mt) | Biggest sector |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| WA | 72 | 46.78 | 35% | 2% | +1.47 | 56 (78%) | 3.98 | 28% | 2.39 | 2.51 | Oil and gas extraction (51%) |
+| QLD | 66 | 36.81 | 28% | 31% | +3.19 | 48 (74%) | 5.82 | 40% | 3.36 | 2.64 | Coal mining (50%) |
+| NSW | 33 | 22.66 | 17% | 41% | +1.91 | 20 (61%) | 2.75 | 19% | 2.06 | 0.84 | Coal mining (59%) |
+| National | 4 | 8.22 | 6% | 0% | +0.35 | 3 (75%) | 0.41 | 3% | 0.14 | 0.05 | Transport (100%) |
+| NT | 7 | 7.29 | 6% | 2% | +0.22 | 6 (86%) | 0.28 | 2% | 0.25 | 0.07 | Oil and gas extraction (90%) |
+| VIC | 13 | 4.92 | 4% | 18% | +0.48 | 9 (69%) | 0.54 | 4% | 0.51 | 0.06 | Oil and gas extraction (38%) |
+| SA | 6 | 3.95 | 3% | 2% | -0.35 | 2 (33%) | 0.45 | 3% | 0.36 | 0.80 | Metals manufacturing (43%) |
+| TAS | 6 | 2.02 | 2% | 0% | +0.15 | 4 (67%) | 0.17 | 1% | 0.04 | 0.01 | Cement, lime, glass and minerals (54%) |
+| QLD; SA | 1 | 0.14 | 0% | 16% | +0.02 | 1 (100%) | 0.02 | 0% | 0.00 | 0.00 | Transport (100%) |
+
+Queensland has 40% of the shortfall with 28% of covered emissions: its shortfall went from 3.36 Mt to 5.82 Mt, and coal mining is 50% of its covered emissions. Western Australia has the most covered emissions (35%), mostly oil and gas extraction. The biggest fall in headroom was in New South Wales, from 2.03 Mt to 0.84 Mt. "National" is how the table lists transport facilities that run across states (airlines, rail freight); a facility listed in two states is its own row.
+
 ## What it means for the business
 
 - **Compliance costs are set to rise for most Safeguard facilities, not a few.** Baselines keep falling each year, 72% of facilities are already above their baseline, and the shortfall grew 58% in one year. A lender or investor should treat Safeguard units as a growing operating cost and ask each borrower how much of its baseline it will cover with its own cuts.
+- **A facility with flat emissions falls further behind every year.** At the 195 facilities in the scheme both years, emissions on the baseline measure were flat (+0.04 Mt) while their baselines fell 6.39 Mt. Judging a borrower or holding by whether its emissions are falling is not enough; the question is whether they fall faster than its baseline.
+- **Read a falling total with care.** Most of the fall in covered emissions came from facilities leaving the scheme, not from facilities that stayed. For a portfolio or a sector, the same-facility change is the measure of progress.
 - **Coal mining has the widest gap between its emissions and its limits.** For a coal-exposed portfolio, the questions are each mine's shortfall as a share of its baseline and whether its methane (62% of the sector's covered emissions) can be captured; for 6 mines the shortfall is at least as large as the baseline itself.
 - **The credit market is lopsided.** Most units surrendered are ACCUs, while SMCs issued outrun SMCs surrendered. Facilities below their baselines (oil and gas extraction was issued the most) earn SMCs that, on the CER's reading, are mostly banked rather than sold, so facilities with a shortfall depend on the ACCU market and its prices.
+- **Queensland is where the cost concentrates.** It has 40% of the shortfall from 28% of covered emissions, so regional lenders, suppliers and the state budget are more exposed to Safeguard costs there than the state's share of emissions suggests.
 - **The Safeguard is not the whole story.** It covers under half of the corporate table's scope 1. A company's corporate total (Parts 1 and 2) and its Safeguard position answer different questions, and both are needed to judge its progress.
 
 ## Limits
 
 - Two years of data: the reformed scheme started in 2023-24.
-- Sector changes compare each year's facilities, not the same facilities (next step).
+- Facilities are followed across years by name, plus hand-checked links for renames (section 5). A facility renamed with no other clue would count as one leaving and one entering; the one possible case found is listed, not linked.
 - The broad sectors are this project's grouping of ANZSIC codes. The CER's own sector chart uses its own, unpublished grouping, so sector totals are not compared with it.
 - Responsible emitters are the companies with operational control, not the controlling corporations of Parts 1 and 2; they are not linked yet.
 - Carbon unit prices are not in the data, so the report does not put a dollar figure on the shortfall.

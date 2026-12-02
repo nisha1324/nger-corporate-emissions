@@ -1,0 +1,11 @@
+sector,same_sites,entered_new,entered_threshold,left_gone,left_threshold,same_sites_cut,same_sites_rose,crossed_above,crossed_below,covered_start_mt,same_sites_change_mt,entered_mt,left_mt,covered_latest_mt,same_sites_change_pct,gap_start_mt,baseline_effect_mt,emissions_effect_mt,other_same_site_mt,gap_entered_mt,gap_left_mt,gap_latest_mt
+Oil and gas extraction,26,1,0,0,1,12,14,4,2,42.58,-1.0,0.11,-0.24,41.45,-2.4,-1.65,2.69,-1.0,0.0,0.01,-0.14,-0.09
+Coal mining,62,3,1,4,1,25,37,6,4,31.46,1.32,0.91,-2.0,31.69,4.5,1.31,1.55,1.32,0.0,0.12,0.61,4.91
+Metals manufacturing,17,0,1,0,3,11,6,3,0,23.56,-0.74,0.11,-0.38,22.55,-3.2,0.55,1.14,-0.74,0.0,0.01,-0.04,0.93
+Metal ore mining,47,2,0,2,3,21,26,2,2,12.14,-0.01,0.25,-0.7,11.68,-0.0,0.51,0.68,-0.01,0.0,0.05,-0.1,1.13
+Transport,12,2,0,1,1,5,7,1,1,10.52,0.18,0.24,-0.22,10.71,1.7,0.22,0.15,0.17,0.0,0.04,-0.02,0.56
+"Fuels, chemicals and fertiliser",11,0,0,1,1,5,6,2,2,6.44,-0.1,0.0,-0.23,6.12,-1.6,-0.27,-0.2,0.5,0.0,0.0,0.09,0.12
+"Cement, lime, glass and minerals",7,0,0,1,1,5,2,2,2,5.64,-0.21,0.0,-0.22,5.21,-3.8,-0.1,0.34,-0.24,0.0,0.0,-0.02,-0.02
+"Electricity, gas, water and waste",10,1,0,1,2,4,6,1,1,2.72,0.1,0.13,-0.41,2.55,4.5,-0.34,-0.01,0.11,0.0,-0.03,0.21,-0.05
+"Food, paper and other manufacturing",3,1,0,1,0,1,2,0,0,0.9,-0.05,0.1,-0.1,0.85,-6.8,-0.03,0.04,-0.05,0.0,0.0,-0.0,-0.05
+All sectors,195,10,2,11,13,89,106,21,14,135.96,-0.51,1.85,-4.49,132.81,-0.4,0.21,6.39,0.04,0.0,0.19,0.6,7.43
