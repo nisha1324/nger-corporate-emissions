@@ -42,6 +42,9 @@ on real public data, with no machine learning, and will end with a star-schema m
   covered emissions, carbon units issued and surrendered, and net position against the baseline. The CER's stated
   scheme totals from its *2024-25 Safeguard Mechanism data insights* (as at 1 April 2026) are recorded in
   [`data/reference/cer_safeguard_headlines.csv`](data/reference/cer_safeguard_headlines.csv) to check the parse.
+  Facilities renamed between the two years are linked by hand in
+  [`data/reference/safeguard_facility_links.csv`](data/reference/safeguard_facility_links.csv), each with its
+  reason (and one possible link that was not made).
 - **What it does not include:** corporations below the publication threshold (50 kt CO2-e of scope 1 + scope 2),
   and any industry or state breakdown in the corporate tables (the Safeguard tables add both, for the largest
   facilities). NGER does not collect emissions from agriculture, forestry, private vehicles or households;
@@ -130,9 +133,9 @@ once: adding the published figures counts Callide C twice.
 
 ## Part 3 findings so far
 
-Full report: [`results/SAFEGUARD.md`](results/SAFEGUARD.md). This first half covers the Safeguard Mechanism and its
-sectors; following the same facilities across years and linking each facility's responsible emitter to Part 2's
-corporations come next.
+Full report: [`results/SAFEGUARD.md`](results/SAFEGUARD.md). This covers the Safeguard Mechanism, its sectors and
+states, and the same facilities followed across both years; linking each facility's responsible emitter to Part 2's
+corporations comes next.
 
 - **The parsed tables match the regulator.** 14 of the 17 scheme totals the CER states for 2023-24 and 2024-25
   match the table (219 and 208 facilities; 132.8 Mt of covered emissions in 2024-25). The 3 that do not are its
@@ -145,19 +148,34 @@ corporations come next.
 - **Coal mining is the pressure point.** It has 49% of the shortfall (7.09 Mt). Its covered emissions rose 0.7%
   while its baselines fell 11.2%, and 62% of its covered emissions are methane. Oil and gas extraction, the
   biggest emitter (41.5 Mt), is roughly at its baselines overall.
+- **Most of the fall in covered emissions is facilities leaving, not cuts.** Following each facility across both
+  years (13 facility names that changed between the years are linked, 10 of them by hand with a reason), the 195
+  in the scheme both years cut covered emissions by only 0.4% (0.51 Mt). Facilities leaving took out 4.49 Mt, 13 of them by
+  falling below the 100,000 t threshold, and facilities entering added 1.85 Mt.
+- **The gap is widening because baselines fall, not because emissions rise.** 89% of the +7.22 Mt change in the
+  scheme's position against its baselines is baselines falling at the same facilities; on the scheme's measure
+  (covered emissions plus ACCUs issued) their emissions changed by +0.04 Mt. At the coal mines in the scheme both
+  years, covered emissions rose 4.5%.
+- **Queensland has 40% of the shortfall** (5.82 Mt) with 28% of covered emissions; coal mining is half of its
+  covered emissions.
 - **Offsets do most of the work.** ACCUs were 81% of the 13.4 million units surrendered in 2024-25, and SMCs issued
   (6.7 million) were well above SMCs surrendered (2.6 million).
 - **The Safeguard covers 45% of the corporate table's scope 1** in 2024-25. Grid-connected power stations are
   outside its facility baselines, and smaller facilities are under its threshold.
 
 **What it means for the business.** Safeguard compliance is becoming a cost for most large industrial sites, not a
-few, and it grows each year that baselines fall faster than emissions. Coal mining carries most of the shortfall,
+few, and it grows each year that baselines fall faster than emissions. A facility whose emissions stay flat falls
+further behind every year, so the question for each borrower or holding is whether its emissions fall faster than
+its baseline, and progress should be judged on the same facilities, not on a scheme total that falls as facilities
+leave. Coal mining carries most of the shortfall,
 and methane is most of its emissions, so coal exposure is where a lender or investor should look first. Oil and gas
 is roughly in balance overall but split between facilities that must surrender units and facilities that earn
-credits. And because the Safeguard covers under half of reported scope 1, a company's Safeguard position and its
+credits. Queensland, with its coal mines, is where the cost concentrates. And because the Safeguard covers under half of reported scope 1, a company's Safeguard position and its
 corporate total (Parts 1 and 2) need to be read together.
 
 ![Shortfall and headroom by sector](results/charts/08_safeguard_sector_gap.png)
+
+![What widened the gap against baselines](results/charts/09_safeguard_gap_bridge.png)
 
 ![Change in emissions and baselines by sector](results/charts/07_safeguard_sector_change.png)
 
@@ -171,7 +189,7 @@ pip install -r requirements-lock.txt          # exact versions the committed out
 python scripts/download_data.py --check       # the 49 committed files match the pinned hashes (no network)
 python scripts/profile_report.py              # builds data/nger.duckdb, writes results/ (Part 1)
 python scripts/changes_report.py              # Part 2: results/CHANGES.md, its CSVs, charts 04-06
-python scripts/safeguard_report.py            # Part 3: results/SAFEGUARD.md, its CSVs, charts 07-08
+python scripts/safeguard_report.py            # Part 3: results/SAFEGUARD.md, its CSVs, charts 07-09
 pytest -q
 ```
 
@@ -187,11 +205,14 @@ a borrowed number, two rows of one year). The power-station parser and the doubl
 fixture (two layouts, a station reported in full by two corporations, one by a corporation outside the table, one
 split between two corporations with different figures, a short total row, an xlsx). The Safeguard parser and
 Part 3 queries have a two-year fixture (Windows-1252 and UTF-8, a facility split between two responsible emitters,
-a 58B eligible facility, a multi-year monitoring period, a facility with no baseline, a note over two lines) with
-every result worked out by hand. On the real data, the tests check the pinned hashes, known values, known
+a 58B eligible facility, a multi-year monitoring period, a facility with no baseline, a note over two lines, a
+renamed facility linked by hand, a facility that falls below the threshold) with every result worked out by hand.
+The facility-linking rules (punctuation, hand links, a split, and each way a link file can be wrong) are tested on
+small tables. On the real data, the tests check the pinned hashes, known values, known
 links (Caltex -> Ampol) and non-links, that each year's change splits exactly into its three parts and matches
 Part 1's totals, that the bridge with each power station counted once adds up exactly, that the Safeguard
-table's net emissions and net position identities hold on every row, that
+table's net emissions and net position identities hold on every row, that every hand link is used, that the
+same-facility bridges add up exactly in tonnes and the states add up to the scheme, that
 `results/PROFILE.md`, `results/CHANGES.md`, `results/SAFEGUARD.md` and every CSV regenerate exactly, and that every
 figure in this README matches the committed results. CI also rebuilds all three reports and fails if anything under
 `results/` changes.
@@ -206,7 +227,8 @@ nger/build.py         loads everything into DuckDB
 nger/profile.py       runs the Part 1 queries; headline figures
 nger/entities.py      follows each corporation across years (identifier, ACN-in-ABN and name links)
 nger/changes.py       runs the Part 2 queries; headline figures
-nger/safeguard.py     parser for the Safeguard baselines and emissions tables; ANZSIC sectors
+nger/safeguard.py     parser for the Safeguard baselines and emissions tables; ANZSIC sectors; follows facilities
+                      across years (same name, punctuation, hand-checked links)
 nger/sectors.py       runs the Part 3 queries; headline figures
 sql/                  one query per table in the report, plus the quality checks
 scripts/              download, national totals, reports

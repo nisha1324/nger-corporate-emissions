@@ -1,4 +1,4 @@
-"""Every figure in the README's Part 1 and Part 2 findings, rebuilt from the committed results."""
+"""Every figure in the README's findings (Parts 1 to 3), rebuilt from the committed results."""
 from __future__ import annotations
 
 import re
@@ -216,6 +216,40 @@ def part3_statements() -> list[str]:
         f"({b['smcs_surrendered_m']:.1f} million)",
         f"**The Safeguard covers {100 * b['covered_mt'] / corp:.0f}% of the corporate table's scope 1** in {latest}",
     ]
+
+
+def part3_site_statements() -> list[str]:
+    """The README's figures from following the same facilities and from the state view (whitespace folded)."""
+    br = csv("safeguard_sector_bridge").set_index("sector")
+    a, coal = br.loc["All sectors"], br.loc["Coal mining"]
+    sites, links = csv("safeguard_sites"), csv("safeguard_site_links")
+    st = csv("safeguard_states")
+    stl = st[st["year"] == st["year"].max()].set_index("state")
+    q = stl.loc["QLD"]
+    assert stl["shortfall_mt"].idxmax() == "QLD" and q["top_sector"] == "Coal mining"
+    assert 45 <= q["top_sector_pct"] <= 55                                   # "half of its covered emissions"
+    assert a["entered_mt"] + a["left_mt"] < 0 and -a["left_mt"] > -(a["covered_latest_mt"] - a["covered_start_mt"]) / 2
+    gap_change = a["gap_latest_mt"] - a["gap_start_mt"]
+    fell = (sites["status"] == "left: fell below threshold").sum()
+    return [
+        f"({len(links)} facility names that changed between the years are linked, "
+        f"{(links['link_rule'] == 'hand-checked link').sum()} of them by hand with a reason)",
+        f"the {int(a['same_sites'])} in the scheme both years cut covered emissions by only "
+        f"{-a['same_sites_change_pct']:.1f}% ({-a['same_sites_change_mt']:.2f} Mt)",
+        f"Facilities leaving took out {-a['left_mt']:.2f} Mt, {fell} of them by falling below the 100,000 t "
+        f"threshold, and facilities entering added {a['entered_mt']:.2f} Mt",
+        f"{100 * a['baseline_effect_mt'] / gap_change:.0f}% of the {gap_change:+.2f} Mt change in the scheme's "
+        "position against its baselines is baselines falling at the same facilities",
+        f"their emissions changed by {a['emissions_effect_mt']:+.2f} Mt",
+        f"At the coal mines in the scheme both years, covered emissions rose {coal['same_sites_change_pct']:.1f}%",
+        f"**Queensland has {q['shortfall_share_pct']:.0f}% of the shortfall** ({q['shortfall_mt']:.2f} Mt) with "
+        f"{q['covered_share_pct']:.0f}% of covered emissions",
+    ]
+
+
+@pytest.mark.parametrize("statement", part3_site_statements())
+def test_part3_site_statement_in_readme(statement):
+    assert statement in findings3(), statement
 
 
 @pytest.mark.parametrize("statement", part3_statements())
