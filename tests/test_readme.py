@@ -26,7 +26,7 @@ def findings2() -> str:
 
 def findings3() -> str:
     """Part 3's findings with line breaks folded, so a statement can wrap anywhere."""
-    return " ".join(README.split("## Part 3 findings so far")[1].split("## How to run")[0].split())
+    return " ".join(README.split("## Part 3 findings")[1].split("## How to run")[0].split())
 
 
 def expected_statements() -> list[str]:
@@ -83,11 +83,11 @@ def test_only_note_is_the_abn_typo():
 
 
 def test_status_and_roadmap():
-    assert "**Status: work in progress (Parts 1 and 2 of 5 done; Part 3 under way).**" in README
+    assert "**Status: work in progress (Parts 1 to 3 of 5 done).**" in README
     rows = [line for line in README.splitlines() if re.match(r"\| [1-5] \|", line)]
     assert len(rows) == 5 and rows[0].endswith("done: [`results/PROFILE.md`](results/PROFILE.md) |")
     assert rows[1].endswith("| done: [`results/CHANGES.md`](results/CHANGES.md) |")
-    assert rows[2].endswith("| under way: [`results/SAFEGUARD.md`](results/SAFEGUARD.md) |")
+    assert rows[2].endswith("| done: [`results/SAFEGUARD.md`](results/SAFEGUARD.md) |")
     assert all(r.endswith("| planned |") for r in rows[3:])
 
 
@@ -254,4 +254,38 @@ def test_part3_site_statement_in_readme(statement):
 
 @pytest.mark.parametrize("statement", part3_statements())
 def test_part3_statement_in_readme(statement):
+    assert statement in findings3(), statement
+
+
+def part3_owner_statements() -> list[str]:
+    """The README's figures from linking responsible emitters to corporations (whitespace folded)."""
+    m, cp, ex = csv("safeguard_owner_match"), csv("safeguard_corporations"), csv("safeguard_corp_exposure")
+    links = pd.read_csv(source.SG_EMITTER_LINKS_CSV)
+    linked = m[m["how"] != "not linked"].groupby("year")["covered_mt"].sum() / m.groupby("year")["covered_mt"].sum()
+    assert (linked.round(2) == 0.92).all()                                   # "92% ... in both years"
+    latest = cp["year"].max()
+    cl = cp[cp["year"] == latest]
+    top_short = cl.sort_values("shortfall_mt", ascending=False)
+    low = ex[ex["share_in_safeguard_pct"] < 5]
+    high = ex[ex["share_in_safeguard_pct"] >= 80]
+    assert (low["share_at_power_stations_pct"] >= 95).all()                  # "all report 95% or more"
+    assert {"CHEVRON AUSTRALIA HOLDINGS PTY LTD", "WOODSIDE ENERGY GROUP LTD", "INPEX HOLDINGS AUSTRALIA PTY LTD",
+            "BLUESCOPE STEEL LIMITED", "QANTAS AIRWAYS LIMITED"} <= set(high["corporation"])
+    assert top_short.iloc[0]["corporation"] == "WOODSIDE ENERGY GROUP LTD"
+    sites = pd.read_csv(R / "safeguard_top_shortfall.csv")
+    return [
+        f"by one of {len(links)} hand-checked links, covering {100 * linked.iloc[0]:.0f}% of covered emissions in both "
+        "years",
+        f"The 10 biggest corporations have {cl['covered_share_pct'].head(10).sum():.0f}% of {latest}'s covered "
+        f"emissions, and the 10 with the biggest shortfalls have {top_short['shortfall_share_pct'].head(10).sum():.0f}% "
+        f"of the shortfall, against {100 * sites['shortfall_mt'].head(10).sum() / sites['shortfall_mt'].sum():.0f}% for "
+        "the 10 biggest facilities",
+        f"Woodside has the biggest shortfall ({top_short.iloc[0]['shortfall_mt']:.2f} Mt)",
+        f"Of the {len(ex)} corporations with the most scope 1, the {len(low)} with under 5% of it at Safeguard "
+        f"facilities all report 95% or more at power stations; {len(high)},",
+    ]
+
+
+@pytest.mark.parametrize("statement", part3_owner_statements())
+def test_part3_owner_statement_in_readme(statement):
     assert statement in findings3(), statement

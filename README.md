@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/nisha1324/nger-corporate-emissions/actions/workflows/ci.yml/badge.svg)](https://github.com/nisha1324/nger-corporate-emissions/actions/workflows/ci.yml)
 
-**Status: work in progress (Parts 1 and 2 of 5 done; Part 3 under way).**
+**Status: work in progress (Parts 1 to 3 of 5 done).**
 
 Every large Australian company group reports its greenhouse gas emissions and energy use to the Clean Energy
 Regulator under the National Greenhouse and Energy Reporting (NGER) scheme, and the regulator publishes a table of
@@ -44,7 +44,10 @@ on real public data, with no machine learning, and will end with a star-schema m
   [`data/reference/cer_safeguard_headlines.csv`](data/reference/cer_safeguard_headlines.csv) to check the parse.
   Facilities renamed between the two years are linked by hand in
   [`data/reference/safeguard_facility_links.csv`](data/reference/safeguard_facility_links.csv), each with its
-  reason (and one possible link that was not made).
+  reason (and one possible link that was not made). Each year's responsible emitters are linked to the corporate
+  table's controlling corporations by name, or by hand in
+  [`data/reference/safeguard_emitter_links.csv`](data/reference/safeguard_emitter_links.csv), each link with its
+  evidence (the group's name, or a public ownership source such as an annual report's list of subsidiaries).
 - **What it does not include:** corporations below the publication threshold (50 kt CO2-e of scope 1 + scope 2),
   and any industry or state breakdown in the corporate tables (the Safeguard tables add both, for the largest
   facilities). NGER does not collect emissions from agriculture, forestry, private vehicles or households;
@@ -56,7 +59,7 @@ on real public data, with no machine learning, and will end with a star-schema m
 | --- | --- | --- |
 | 1 | **Source, snapshot and data profile**: parsing 17 years of changing layouts, 20 data-quality checks, totals against the CER's stated national totals, concentration, scope 1 vs scope 2 | done: [`results/PROFILE.md`](results/PROFILE.md) |
 | 2 | **Who is cutting**: each corporation followed across years by its ABN/ACN (through renames), change split into same-company cuts versus companies entering and leaving the table, the biggest cutters and risers, emissions per unit of energy, and the size of the double-counted power stations | done: [`results/CHANGES.md`](results/CHANGES.md) |
-| 3 | **Sectors and the Safeguard Mechanism**: the CER's facility-level Safeguard data (industry, covered emissions against baselines, 2023-24 and 2024-25): which sectors and facilities are above their baselines | under way: [`results/SAFEGUARD.md`](results/SAFEGUARD.md) |
+| 3 | **Sectors and the Safeguard Mechanism**: the CER's facility-level Safeguard data (industry, covered emissions against baselines, 2023-24 and 2024-25): which sectors, facilities and corporations are above their baselines | done: [`results/SAFEGUARD.md`](results/SAFEGUARD.md) |
 | 4 | **Star-schema model for Power BI**: fact and dimension tables as Parquet, DAX measures, check queries and a build guide | planned |
 | 5 | **Summary**: findings, ranked recommendations and limits | planned |
 
@@ -131,11 +134,10 @@ once: adding the published figures counts Callide C twice.
 
 ![Coverage as published and counted once](results/charts/06_coverage_counted_once.png)
 
-## Part 3 findings so far
+## Part 3 findings
 
-Full report: [`results/SAFEGUARD.md`](results/SAFEGUARD.md). This covers the Safeguard Mechanism, its sectors and
-states, and the same facilities followed across both years; linking each facility's responsible emitter to Part 2's
-corporations comes next.
+Full report: [`results/SAFEGUARD.md`](results/SAFEGUARD.md): the Safeguard Mechanism, its sectors and states, the
+same facilities followed across both years, and the corporations behind them.
 
 - **The parsed tables match the regulator.** 14 of the 17 scheme totals the CER states for 2023-24 and 2024-25
   match the table (219 and 208 facilities; 132.8 Mt of covered emissions in 2024-25). The 3 that do not are its
@@ -160,6 +162,14 @@ corporations comes next.
   covered emissions.
 - **Offsets do most of the work.** ACCUs were 81% of the 13.4 million units surrendered in 2024-25, and SMCs issued
   (6.7 million) were well above SMCs surrendered (2.6 million).
+- **About half of the scheme sits with ten corporations.** Each facility's responsible emitter (often an operating
+  subsidiary) is linked to a controlling corporation of Parts 1 and 2 by name or by one of 167 hand-checked links,
+  covering 92% of covered emissions in both years. The 10 biggest corporations have 48% of 2024-25's covered
+  emissions, and the 10 with the biggest shortfalls have 54% of the shortfall, against 38% for the 10 biggest
+  facilities. Woodside has the biggest shortfall (1.11 Mt).
+- **A big scope 1 is not the same as Safeguard exposure.** Of the 20 corporations with the most scope 1, the 11
+  with under 5% of it at Safeguard facilities all report 95% or more at power stations; 8, from Chevron, Woodside
+  and INPEX to BlueScope and Qantas, have 80% or more.
 - **The Safeguard covers 45% of the corporate table's scope 1** in 2024-25. Grid-connected power stations are
   outside its facility baselines, and smaller facilities are under its threshold.
 
@@ -170,7 +180,11 @@ its baseline, and progress should be judged on the same facilities, not on a sch
 leave. Coal mining carries most of the shortfall,
 and methane is most of its emissions, so coal exposure is where a lender or investor should look first. Oil and gas
 is roughly in balance overall but split between facilities that must surrender units and facilities that earn
-credits. Queensland, with its coal mines, is where the cost concentrates. And because the Safeguard covers under half of reported scope 1, a company's Safeguard position and its
+credits. Queensland, with its coal mines, is where the cost concentrates. About half of the scheme sits with ten
+corporations, so engagement works best at group level, judged on each group's net position across its facilities.
+The biggest corporate emitters, the electricity generators, have almost none of their scope 1 under a facility
+baseline, while LNG, steel and mining groups have most or all of theirs, so ranking a portfolio by scope 1 alone
+misreads its Safeguard exposure. And because the Safeguard covers under half of reported scope 1, a company's Safeguard position and its
 corporate total (Parts 1 and 2) need to be read together.
 
 ![Shortfall and headroom by sector](results/charts/08_safeguard_sector_gap.png)
@@ -178,6 +192,8 @@ corporate total (Parts 1 and 2) need to be read together.
 ![What widened the gap against baselines](results/charts/09_safeguard_gap_bridge.png)
 
 ![Change in emissions and baselines by sector](results/charts/07_safeguard_sector_change.png)
+
+![Share of the biggest corporations' scope 1 at Safeguard facilities](results/charts/10_safeguard_corp_exposure.png)
 
 ## How to run
 
@@ -189,7 +205,7 @@ pip install -r requirements-lock.txt          # exact versions the committed out
 python scripts/download_data.py --check       # the 49 committed files match the pinned hashes (no network)
 python scripts/profile_report.py              # builds data/nger.duckdb, writes results/ (Part 1)
 python scripts/changes_report.py              # Part 2: results/CHANGES.md, its CSVs, charts 04-06
-python scripts/safeguard_report.py            # Part 3: results/SAFEGUARD.md, its CSVs, charts 07-09
+python scripts/safeguard_report.py            # Part 3: results/SAFEGUARD.md, its CSVs, charts 07-10
 pytest -q
 ```
 
@@ -208,10 +224,14 @@ Part 3 queries have a two-year fixture (Windows-1252 and UTF-8, a facility split
 a 58B eligible facility, a multi-year monitoring period, a facility with no baseline, a note over two lines, a
 renamed facility linked by hand, a facility that falls below the threshold) with every result worked out by hand.
 The facility-linking rules (punctuation, hand links, a split, and each way a link file can be wrong) are tested on
-small tables. On the real data, the tests check the pinned hashes, known values, known
+small tables, and so are the emitter-to-corporation rules (same name, a link that changes between years, a link
+beyond the corporation's scope 1, each way the link file can be wrong); the fixture's corporation results (a
+facility split between two corporations) are worked out by hand. On the real data, the tests check the pinned hashes, known values, known
 links (Caltex -> Ampol) and non-links, that each year's change splits exactly into its three parts and matches
 Part 1's totals, that the bridge with each power station counted once adds up exactly, that the Safeguard
-table's net emissions and net position identities hold on every row, that every hand link is used, that the
+table's net emissions and net position identities hold on every row, that every hand link is used, that
+known emitters are linked to the right corporation in each year (Appin to South32, then Golden M NSW) and the two
+deliberate non-links stay unlinked, that the
 same-facility bridges add up exactly in tonnes and the states add up to the scheme, that
 `results/PROFILE.md`, `results/CHANGES.md`, `results/SAFEGUARD.md` and every CSV regenerate exactly, and that every
 figure in this README matches the committed results. CI also rebuilds all three reports and fails if anything under
@@ -229,6 +249,8 @@ nger/entities.py      follows each corporation across years (identifier, ACN-in-
 nger/changes.py       runs the Part 2 queries; headline figures
 nger/safeguard.py     parser for the Safeguard baselines and emissions tables; ANZSIC sectors; follows facilities
                       across years (same name, punctuation, hand-checked links)
+nger/owners.py        links each Safeguard responsible emitter to a controlling corporation (same name, or
+                      hand-checked links with their evidence), checked against the corporation's scope 1
 nger/sectors.py       runs the Part 3 queries; headline figures
 sql/                  one query per table in the report, plus the quality checks
 scripts/              download, national totals, reports
