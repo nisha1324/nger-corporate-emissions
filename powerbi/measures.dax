@@ -1,0 +1,444 @@
+// DAX measures for the NGER corporate emissions Power BI model (Part 4).
+//
+// How to use: in Power BI Desktop open DAX query view, paste this whole file
+// and click Run. The EVALUATE queries at the end print the values to compare
+// with powerbi/CHECKS.md. Then click "Update model with changes" to add every
+// measure to the model (DEFINE MEASURE only lives in the query until then).
+//
+// Rules, the same as in the Python and SQL analysis:
+//   * every fact column is in tonnes CO2-e (energy in GJ), as published, so
+//     every measure is a sum or a ratio of sums. Never average a share;
+//   * "Corporate" measures count controlling corporations only, as Parts 1 to
+//     3 do. The plain "Scope 1 (t)" also counts RTC holders, as the CER's
+//     national totals do, and is the one used for coverage;
+//   * two power stations are reported in full by two corporations in some
+//     years (Part 2). fct_double_count holds the tonnes counted twice, by year
+//     only, so the "Counted Once" measures are blank once a corporation (or
+//     any column of fct_corporate_year) is filtered: the double count cannot
+//     be split between corporations;
+//   * Safeguard measures count facilities in the scheme only. The 58B
+//     eligible facilities (below the threshold, listed in the table) are left
+//     out, as the CER does;
+//   * a facility that changed hands during a year has one row per
+//     responsible emitter, so facilities are a DISTINCTCOUNT of the published
+//     facility_key, and only within one year (blank for several years);
+//   * national totals are the CER's stated figures, stored in Mt, one per
+//     year: coverage is shown for one year at a time.
+//
+// Shares are fractions (0.461): format them as percentages. The check
+// queries show tonnes as Mt (divided by 1000000) to compare with CHECKS.md.
+
+DEFINE
+
+    // ---- Corporate table: totals -------------------------------------------
+
+    MEASURE fct_corporate_year[Scope 1 (t)] =
+        SUM ( fct_corporate_year[scope1_t] )
+    MEASURE fct_corporate_year[Scope 2 (t)] =
+        SUM ( fct_corporate_year[scope2_t] )
+    MEASURE fct_corporate_year[Energy (GJ)] =
+        SUM ( fct_corporate_year[energy_gj] )
+    MEASURE fct_corporate_year[Corporate Scope 1 (t)] =
+        CALCULATE (
+            [Scope 1 (t)],
+            KEEPFILTERS ( fct_corporate_year[reporter_type] = "Controlling corporation" )
+        )
+    MEASURE fct_corporate_year[Corporate Scope 2 (t)] =
+        CALCULATE (
+            [Scope 2 (t)],
+            KEEPFILTERS ( fct_corporate_year[reporter_type] = "Controlling corporation" )
+        )
+    MEASURE fct_corporate_year[Corporations Reporting] =
+        CALCULATE (
+            DISTINCTCOUNT ( fct_corporate_year[corporation_key] ),
+            KEEPFILTERS ( fct_corporate_year[reporter_type] = "Controlling corporation" )
+        )
+    MEASURE fct_corporate_year[Share Of Corporate Scope 1 %] =
+        DIVIDE (
+            [Corporate Scope 1 (t)],
+            CALCULATE ( [Corporate Scope 1 (t)], REMOVEFILTERS ( dim_corporation ) )
+        )
+
+    // The 10 corporations with the most scope 1 in the year, as a share of all
+    // corporations' scope 1. One year at a time.
+    MEASURE fct_corporate_year[Top 10 Share Of Corporate Scope 1 %] =
+        IF (
+            HASONEVALUE ( dim_year[year_key] ),
+            VAR Top10 =
+                TOPN ( 10, VALUES ( dim_corporation[corporation_key] ), [Corporate Scope 1 (t)] )
+            RETURN
+                DIVIDE ( SUMX ( Top10, [Corporate Scope 1 (t)] ), [Corporate Scope 1 (t)] )
+        )
+
+    // ---- Power stations counted twice (Part 2) ------------------------------
+
+    MEASURE fct_double_count[Double Counted Scope 1 (t)] =
+        IF (
+            NOT ISCROSSFILTERED ( dim_corporation ) && NOT ISFILTERED ( fct_corporate_year ),
+            SUM ( fct_double_count[double_counted_t] )
+        )
+    MEASURE fct_double_count[Corporate Scope 1 Counted Once (t)] =
+        IF (
+            NOT ISCROSSFILTERED ( dim_corporation ) && NOT ISFILTERED ( fct_corporate_year ),
+            [Corporate Scope 1 (t)] - [Double Counted Scope 1 (t)]
+        )
+    MEASURE fct_double_count[Scope 1 Counted Once (t)] =
+        IF (
+            NOT ISCROSSFILTERED ( dim_corporation ) && NOT ISFILTERED ( fct_corporate_year ),
+            [Scope 1 (t)] - [Double Counted Scope 1 (t)]
+        )
+
+    // ---- Coverage of the CER's national totals (2014-15 on) ----------------
+
+    MEASURE dim_year[CER National Scope 1 (t)] =
+        IF ( HASONEVALUE ( dim_year[year_key] ), MAX ( dim_year[cer_national_scope1_mt] ) * 1000000 )
+    MEASURE dim_year[CER National Scope 2 (t)] =
+        IF ( HASONEVALUE ( dim_year[year_key] ), MAX ( dim_year[cer_national_scope2_mt] ) * 1000000 )
+    MEASURE fct_corporate_year[Scope 1 Coverage Of National Total %] =
+        DIVIDE ( [Scope 1 (t)], [CER National Scope 1 (t)] )
+    MEASURE fct_corporate_year[Scope 2 Coverage Of National Total %] =
+        DIVIDE ( [Scope 2 (t)], [CER National Scope 2 (t)] )
+    MEASURE fct_double_count[Scope 1 Coverage Counted Once %] =
+        DIVIDE ( [Scope 1 Counted Once (t)], [CER National Scope 1 (t)] )
+
+    // ---- Change over time ---------------------------------------------------
+    // Previous year: blank unless exactly one year is in context.
+
+    MEASURE fct_corporate_year[Corporate Scope 1 Previous Year (t)] =
+        IF (
+            HASONEVALUE ( dim_year[year_key] ),
+            VAR ThisYear = MAX ( dim_year[year_index] )
+            RETURN
+                CALCULATE (
+                    [Corporate Scope 1 (t)],
+                    REMOVEFILTERS ( dim_year ),
+                    dim_year[year_index] = ThisYear - 1
+                )
+        )
+    MEASURE fct_corporate_year[Corporate Scope 1 Change On Year %] =
+        VAR Earlier = [Corporate Scope 1 Previous Year (t)]
+        RETURN
+            DIVIDE ( [Corporate Scope 1 (t)] - Earlier, Earlier )
+
+    // Part 2's two years, marked in dim_year[part2_role]: the 2018-19 peak and
+    // the latest year. A corporation that entered the table has no start
+    // value, so its change is its whole latest value, as in Part 2's bridge.
+    MEASURE fct_corporate_year[Corporate Scope 1 Start (t)] =
+        CALCULATE (
+            [Corporate Scope 1 (t)],
+            REMOVEFILTERS ( dim_year ),
+            dim_year[part2_role] = "start"
+        )
+    MEASURE fct_corporate_year[Corporate Scope 1 Latest (t)] =
+        CALCULATE (
+            [Corporate Scope 1 (t)],
+            REMOVEFILTERS ( dim_year ),
+            dim_year[part2_role] = "latest"
+        )
+    MEASURE fct_corporate_year[Corporate Scope 1 Change Start To Latest (t)] =
+        [Corporate Scope 1 Latest (t)] - [Corporate Scope 1 Start (t)]
+    MEASURE fct_corporate_year[Corporate Scope 1 Change Start To Latest %] =
+        DIVIDE ( [Corporate Scope 1 Change Start To Latest (t)], [Corporate Scope 1 Start (t)] )
+
+    // ---- Safeguard Mechanism (Part 3): emissions against baselines ----------
+
+    MEASURE fct_safeguard_facility[Covered Emissions (t)] =
+        CALCULATE (
+            SUM ( fct_safeguard_facility[covered_t] ),
+            KEEPFILTERS ( fct_safeguard_facility[in_scheme] = TRUE () )
+        )
+    MEASURE fct_safeguard_facility[Baseline (t)] =
+        CALCULATE (
+            SUM ( fct_safeguard_facility[baseline_t] ),
+            KEEPFILTERS ( fct_safeguard_facility[in_scheme] = TRUE () )
+        )
+    // Covered emissions plus ACCUs issued to the facility (added back): the
+    // scheme's measure before any carbon units are surrendered. Facilities
+    // with a baseline only (one has none in 2024-25), so that
+    // Before Units - Baseline = Gap To Baseline, as in Part 3.
+    MEASURE fct_safeguard_facility[Before Units (t)] =
+        CALCULATE (
+            SUM ( fct_safeguard_facility[before_units_t] ),
+            KEEPFILTERS ( fct_safeguard_facility[in_scheme] = TRUE () ),
+            KEEPFILTERS ( fct_safeguard_facility[no_baseline] = FALSE () )
+        )
+    // Before units minus baseline, net across facilities: positive = above.
+    MEASURE fct_safeguard_facility[Gap To Baseline (t)] =
+        CALCULATE (
+            SUM ( fct_safeguard_facility[gap_t] ),
+            KEEPFILTERS ( fct_safeguard_facility[in_scheme] = TRUE () )
+        )
+    // Shortfall adds up only the facilities above their baseline; headroom
+    // only those below. Shortfall - Headroom = Gap To Baseline.
+    MEASURE fct_safeguard_facility[Shortfall (t)] =
+        CALCULATE (
+            SUM ( fct_safeguard_facility[shortfall_t] ),
+            KEEPFILTERS ( fct_safeguard_facility[in_scheme] = TRUE () )
+        )
+    MEASURE fct_safeguard_facility[Headroom (t)] =
+        CALCULATE (
+            SUM ( fct_safeguard_facility[headroom_t] ),
+            KEEPFILTERS ( fct_safeguard_facility[in_scheme] = TRUE () )
+        )
+    MEASURE fct_safeguard_facility[Methane Share Of Covered %] =
+        DIVIDE (
+            CALCULATE (
+                SUM ( fct_safeguard_facility[ch4_t] ),
+                KEEPFILTERS ( fct_safeguard_facility[in_scheme] = TRUE () )
+            ),
+            [Covered Emissions (t)]
+        )
+    MEASURE fct_safeguard_facility[Covered Share Of Scheme %] =
+        DIVIDE (
+            [Covered Emissions (t)],
+            CALCULATE (
+                [Covered Emissions (t)],
+                REMOVEFILTERS ( dim_safeguard_site ),
+                REMOVEFILTERS ( dim_corporation )
+            )
+        )
+    MEASURE fct_safeguard_facility[Shortfall Share Of Scheme %] =
+        DIVIDE (
+            [Shortfall (t)],
+            CALCULATE (
+                [Shortfall (t)],
+                REMOVEFILTERS ( dim_safeguard_site ),
+                REMOVEFILTERS ( dim_corporation )
+            )
+        )
+
+    // ---- Safeguard: facility counts (one year at a time) --------------------
+
+    MEASURE fct_safeguard_facility[Safeguard Facilities] =
+        IF (
+            HASONEVALUE ( dim_year[year_key] ),
+            CALCULATE (
+                DISTINCTCOUNT ( fct_safeguard_facility[facility_key] ),
+                KEEPFILTERS ( fct_safeguard_facility[in_scheme] = TRUE () )
+            )
+        )
+    MEASURE fct_safeguard_facility[Facilities Above Baseline] =
+        IF (
+            HASONEVALUE ( dim_year[year_key] ),
+            CALCULATE (
+                DISTINCTCOUNT ( fct_safeguard_facility[facility_key] ),
+                KEEPFILTERS ( fct_safeguard_facility[in_scheme] = TRUE () ),
+                KEEPFILTERS ( fct_safeguard_facility[gap_t] > 0 )
+            )
+        )
+    MEASURE fct_safeguard_facility[Facilities Above Baseline %] =
+        DIVIDE ( [Facilities Above Baseline], [Safeguard Facilities] )
+
+    // ---- Safeguard: carbon units (1 unit = 1 t CO2-e) -----------------------
+
+    MEASURE fct_safeguard_facility[ACCUs Surrendered] =
+        CALCULATE (
+            SUM ( fct_safeguard_facility[accus_surrendered_t] ),
+            KEEPFILTERS ( fct_safeguard_facility[in_scheme] = TRUE () )
+        )
+    MEASURE fct_safeguard_facility[SMCs Surrendered] =
+        CALCULATE (
+            SUM ( fct_safeguard_facility[smcs_surrendered_t] ),
+            KEEPFILTERS ( fct_safeguard_facility[in_scheme] = TRUE () )
+        )
+    MEASURE fct_safeguard_facility[Units Surrendered] =
+        CALCULATE (
+            SUM ( fct_safeguard_facility[units_surrendered_t] ),
+            KEEPFILTERS ( fct_safeguard_facility[in_scheme] = TRUE () )
+        )
+    MEASURE fct_safeguard_facility[ACCU Share Of Units Surrendered %] =
+        DIVIDE ( [ACCUs Surrendered], [Units Surrendered] )
+    MEASURE fct_safeguard_facility[SMCs Issued] =
+        CALCULATE (
+            SUM ( fct_safeguard_facility[smcs_issued_t] ),
+            KEEPFILTERS ( fct_safeguard_facility[in_scheme] = TRUE () )
+        )
+
+    // ---- Safeguard: change on the previous year -----------------------------
+    // The tables start in 2023-24, so only 2024-25 has a previous year.
+
+    MEASURE fct_safeguard_facility[Covered Emissions Previous Year (t)] =
+        IF (
+            HASONEVALUE ( dim_year[year_key] ),
+            VAR ThisYear = MAX ( dim_year[year_index] )
+            RETURN
+                CALCULATE (
+                    [Covered Emissions (t)],
+                    REMOVEFILTERS ( dim_year ),
+                    dim_year[year_index] = ThisYear - 1
+                )
+        )
+    MEASURE fct_safeguard_facility[Covered Emissions Change On Year %] =
+        VAR Earlier = [Covered Emissions Previous Year (t)]
+        RETURN
+            DIVIDE ( [Covered Emissions (t)] - Earlier, Earlier )
+    MEASURE fct_safeguard_facility[Baseline Previous Year (t)] =
+        IF (
+            HASONEVALUE ( dim_year[year_key] ),
+            VAR ThisYear = MAX ( dim_year[year_index] )
+            RETURN
+                CALCULATE (
+                    [Baseline (t)],
+                    REMOVEFILTERS ( dim_year ),
+                    dim_year[year_index] = ThisYear - 1
+                )
+        )
+    MEASURE fct_safeguard_facility[Baseline Change On Year %] =
+        VAR Earlier = [Baseline Previous Year (t)]
+        RETURN
+            DIVIDE ( [Baseline (t)] - Earlier, Earlier )
+
+    // ---- Safeguard against the corporate table ------------------------------
+    // For one corporation: the share of its published scope 1 that is at its
+    // Safeguard facilities. With no corporation filter: the scheme's covered
+    // emissions (linked or not) against all corporations' scope 1.
+
+    MEASURE fct_safeguard_facility[Share Of Scope 1 At Safeguard Facilities %] =
+        DIVIDE ( [Covered Emissions (t)], [Corporate Scope 1 (t)] )
+
+// ---------------------------------------------------------------------------
+// Check queries. Each one matches a section of powerbi/CHECKS.md.
+// ---------------------------------------------------------------------------
+
+// 1. Corporate totals by year
+EVALUATE
+SUMMARIZECOLUMNS (
+    dim_year[year_key],
+    dim_year[year_label],
+    "corporations", [Corporations Reporting],
+    "scope 1 (Mt)", [Corporate Scope 1 (t)] / 1000000,
+    "scope 2 (Mt)", [Corporate Scope 2 (t)] / 1000000,
+    "double counted (Mt)", [Double Counted Scope 1 (t)] / 1000000,
+    "scope 1 counted once (Mt)", [Corporate Scope 1 Counted Once (t)] / 1000000,
+    "scope 1 change on year", [Corporate Scope 1 Change On Year %],
+    "top 10 share", [Top 10 Share Of Corporate Scope 1 %],
+    "coverage", [Scope 1 Coverage Of National Total %],
+    "coverage counted once", [Scope 1 Coverage Counted Once %],
+    "scope 2 coverage", [Scope 2 Coverage Of National Total %]
+)
+ORDER BY dim_year[year_key]
+
+// 2. Part 2 groups, start to latest year
+EVALUATE
+SUMMARIZECOLUMNS (
+    dim_corporation[part2_group],
+    "corporations", [Corporations Reporting],
+    "start (Mt)", [Corporate Scope 1 Start (t)] / 1000000,
+    "latest (Mt)", [Corporate Scope 1 Latest (t)] / 1000000,
+    "change (Mt)", [Corporate Scope 1 Change Start To Latest (t)] / 1000000
+)
+ORDER BY dim_corporation[part2_group]
+
+// 3. Size bands, latest year
+EVALUATE
+SUMMARIZECOLUMNS (
+    dim_corporation[latest_size_band_sort],
+    dim_corporation[latest_size_band],
+    TREATAS ( { "latest" }, dim_year[part2_role] ),
+    "corporations", [Corporations Reporting],
+    "scope 1 (Mt)", [Corporate Scope 1 (t)] / 1000000,
+    "share of scope 1", [Share Of Corporate Scope 1 %]
+)
+ORDER BY dim_corporation[latest_size_band_sort]
+
+// 4. Biggest cutters, start to latest year
+EVALUATE
+TOPN (
+    5,
+    SUMMARIZECOLUMNS (
+        dim_corporation[corporation_label],
+        TREATAS ( { "in both years" }, dim_corporation[part2_group] ),
+        "start (Mt)", [Corporate Scope 1 Start (t)] / 1000000,
+        "latest (Mt)", [Corporate Scope 1 Latest (t)] / 1000000,
+        "change (Mt)", [Corporate Scope 1 Change Start To Latest (t)] / 1000000,
+        "change", [Corporate Scope 1 Change Start To Latest %]
+    ),
+    [change (Mt)], ASC
+)
+ORDER BY [change (Mt)]
+
+// 5. Safeguard scheme by year
+EVALUATE
+SUMMARIZECOLUMNS (
+    dim_year[year_key],
+    dim_year[year_label],
+    TREATAS ( { TRUE () }, dim_year[has_safeguard_table] ),
+    "facilities", [Safeguard Facilities],
+    "covered (Mt)", [Covered Emissions (t)] / 1000000,
+    "before units (Mt)", [Before Units (t)] / 1000000,
+    "baseline (Mt)", [Baseline (t)] / 1000000,
+    "gap to baseline (Mt)", [Gap To Baseline (t)] / 1000000,
+    "above baseline", [Facilities Above Baseline],
+    "above baseline share", [Facilities Above Baseline %],
+    "shortfall (Mt)", [Shortfall (t)] / 1000000,
+    "headroom (Mt)", [Headroom (t)] / 1000000,
+    "ACCU share of units", [ACCU Share Of Units Surrendered %],
+    "SMCs surrendered (m)", [SMCs Surrendered] / 1000000,
+    "SMCs issued (m)", [SMCs Issued] / 1000000,
+    "share of corporate scope 1", [Share Of Scope 1 At Safeguard Facilities %]
+)
+ORDER BY dim_year[year_key]
+
+// 6. Safeguard sectors, latest year
+EVALUATE
+SUMMARIZECOLUMNS (
+    dim_safeguard_site[sector],
+    TREATAS ( { "latest" }, dim_year[part2_role] ),
+    "facilities", [Safeguard Facilities],
+    "covered (Mt)", [Covered Emissions (t)] / 1000000,
+    "methane share", [Methane Share Of Covered %],
+    "gap to baseline (Mt)", [Gap To Baseline (t)] / 1000000,
+    "above baseline", [Facilities Above Baseline],
+    "shortfall (Mt)", [Shortfall (t)] / 1000000,
+    "shortfall share", [Shortfall Share Of Scheme %],
+    "covered change on year", [Covered Emissions Change On Year %],
+    "baseline change on year", [Baseline Change On Year %]
+)
+ORDER BY [covered (Mt)] DESC
+
+// 7. Safeguard states, latest year
+EVALUATE
+SUMMARIZECOLUMNS (
+    dim_safeguard_site[state],
+    TREATAS ( { "latest" }, dim_year[part2_role] ),
+    "facilities", [Safeguard Facilities],
+    "covered (Mt)", [Covered Emissions (t)] / 1000000,
+    "covered share", [Covered Share Of Scheme %],
+    "shortfall (Mt)", [Shortfall (t)] / 1000000,
+    "shortfall share", [Shortfall Share Of Scheme %]
+)
+ORDER BY [covered (Mt)] DESC
+
+// 8. Corporations with the biggest Safeguard shortfall, latest year
+EVALUATE
+TOPN (
+    10,
+    SUMMARIZECOLUMNS (
+        dim_corporation[corporation_label],
+        TREATAS ( { "Controlling corporation" }, dim_corporation[reporter_type] ),
+        TREATAS ( { "latest" }, dim_year[part2_role] ),
+        "facilities", [Safeguard Facilities],
+        "covered (Mt)", [Covered Emissions (t)] / 1000000,
+        "shortfall (Mt)", [Shortfall (t)] / 1000000,
+        "headroom (Mt)", [Headroom (t)] / 1000000,
+        "shortfall share", [Shortfall Share Of Scheme %],
+        "share of scope 1 at Safeguard", [Share Of Scope 1 At Safeguard Facilities %]
+    ),
+    [shortfall (Mt)], DESC
+)
+ORDER BY [shortfall (Mt)] DESC
+
+// 9. Totals
+EVALUATE
+ROW (
+    "corporate fact rows", COUNTROWS ( fct_corporate_year ),
+    "Safeguard fact rows", COUNTROWS ( fct_safeguard_facility ),
+    "double count rows", COUNTROWS ( fct_double_count ),
+    "scope 1 incl. RTC holders, all years (Mt)", [Scope 1 (t)] / 1000000,
+    "energy incl. RTC holders, all years (PJ)", [Energy (GJ)] / 1000000,
+    "corporations, all years", [Corporations Reporting],
+    "covered emissions, both years (Mt)", [Covered Emissions (t)] / 1000000,
+    "units surrendered, both years (m)", [Units Surrendered] / 1000000,
+    "Safeguard sites", COUNTROWS ( dim_safeguard_site ),
+    "corporations and RTC holders in dim_corporation", COUNTROWS ( dim_corporation ) - 1
+)
