@@ -88,7 +88,7 @@ def test_status_and_roadmap():
     assert len(rows) == 5 and rows[0].endswith("done: [`results/PROFILE.md`](results/PROFILE.md) |")
     assert rows[1].endswith("| done: [`results/CHANGES.md`](results/CHANGES.md) |")
     assert rows[2].endswith("| done: [`results/SAFEGUARD.md`](results/SAFEGUARD.md) |")
-    assert "| under way: tables exported to [`powerbi/data/`](powerbi/data/);" in rows[3]
+    assert "| under way: tables exported to [`powerbi/data/`](powerbi/data/), DAX measures in" in rows[3]
     assert rows[4].endswith("| planned |")
 
 
@@ -321,3 +321,13 @@ def test_part4_planted_error_count():
     from tests.test_star import MUTATIONS
     part4 = " ".join(README.split("figure in this README matches")[1].split())
     assert f"{len(MUTATIONS)} errors planted in a built star" in part4
+
+
+def test_part4_measure_and_check_query_counts():
+    dax = (source.ROOT / "powerbi" / "measures.dax").read_text(encoding="utf-8")
+    part4 = " ".join(README.split("## Part 4")[1].split("## How to run")[0].split())
+    measures = len(re.findall(r"^    MEASURE ", dax, re.M))
+    queries = len(re.findall(r"^EVALUATE", dax, re.M))
+    assert f"defines {measures} DAX measures" in part4
+    assert f"each of its {queries} check queries" in part4
+    assert f"the DAX measures and {queries} check queries" in README

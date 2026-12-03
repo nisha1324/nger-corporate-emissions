@@ -60,7 +60,7 @@ on real public data, with no machine learning, and will end with a star-schema m
 | 1 | **Source, snapshot and data profile**: parsing 17 years of changing layouts, 20 data-quality checks, totals against the CER's stated national totals, concentration, scope 1 vs scope 2 | done: [`results/PROFILE.md`](results/PROFILE.md) |
 | 2 | **Who is cutting**: each corporation followed across years by its ABN/ACN (through renames), change split into same-company cuts versus companies entering and leaving the table, the biggest cutters and risers, emissions per unit of energy, and the size of the double-counted power stations | done: [`results/CHANGES.md`](results/CHANGES.md) |
 | 3 | **Sectors and the Safeguard Mechanism**: the CER's facility-level Safeguard data (industry, covered emissions against baselines, 2023-24 and 2024-25): which sectors, facilities and corporations are above their baselines | done: [`results/SAFEGUARD.md`](results/SAFEGUARD.md) |
-| 4 | **Star-schema model for Power BI**: fact and dimension tables as Parquet, DAX measures, check queries and a build guide | under way: tables exported to [`powerbi/data/`](powerbi/data/); DAX measures, check values and build guide next |
+| 4 | **Star-schema model for Power BI**: fact and dimension tables as Parquet, DAX measures, check queries and a build guide | under way: tables exported to [`powerbi/data/`](powerbi/data/), DAX measures in [`powerbi/measures.dax`](powerbi/measures.dax) with check values in [`powerbi/CHECKS.md`](powerbi/CHECKS.md); build guide next |
 | 5 | **Summary**: findings, ranked recommendations and limits | planned |
 
 ## Part 1 findings
@@ -230,7 +230,28 @@ its dimension, yearly totals by table equal to the source, every Safeguard emitt
 corporation (and that corporation in that year's table), and the gap identities on every row. The tests also
 rebuild Part 1's yearly totals and size bands, Part 2's corporation groups and double counts, and Part 3's scheme
 and per-corporation figures from the star, and check that the committed Parquet files regenerate byte for byte.
-**Next:** DAX measures, check values for a first build, and a step-by-step build guide.
+
+**Measures.** [`powerbi/measures.dax`](powerbi/measures.dax) defines 44 DAX measures on the same rules as the
+analysis, so that a report built on them gives the same numbers as Parts 1 to 3:
+
+- "Corporate" measures count controlling corporations only. Coverage of the CER's national totals also counts RTC
+  holders, as the national totals do.
+- Totals with each double-counted power station counted once are shown only when no corporation is selected: the
+  double count is known by year, not by corporation.
+- Safeguard measures cover facilities in the scheme only, and facility counts are for one year at a time. Before units
+  is summed over facilities with a baseline, so before units minus baseline is the gap.
+- Shares are ratios of sums, never averages, and the top 10 is recomputed for whatever is in context.
+
+Power BI Desktop runs only on Windows, so the DAX has not been run here. Instead each of its 9 check queries has
+a twin in SQL over the same Parquet files ([`scripts/powerbi_checks.py`](scripts/powerbi_checks.py)), and
+[`powerbi/CHECKS.md`](powerbi/CHECKS.md) lists what they return: the corporate totals by year, Part 2's groups and
+biggest cutters, the size bands, and the Safeguard scheme, sectors, states and corporations. The tests tie every
+check value to the committed results of Parts 1 to 3, and check that the DAX uses only tables, columns and values
+that exist in the export and that every measure is in a check query or used by another measure. Running the check
+queries in Power BI will be the first real test of the DAX.
+
+**Next:** a step-by-step build guide: loading the files, relationships, report pages and the caveats each page
+needs.
 
 ## How to run
 
@@ -244,6 +265,7 @@ python scripts/profile_report.py              # builds data/nger.duckdb, writes 
 python scripts/changes_report.py              # Part 2: results/CHANGES.md, its CSVs, charts 04-06
 python scripts/safeguard_report.py            # Part 3: results/SAFEGUARD.md, its CSVs, charts 07-10
 python scripts/export_powerbi.py              # Part 4: star schema -> powerbi/data/*.parquet and MANIFEST.json
+python scripts/powerbi_checks.py              # Part 4: powerbi/CHECKS.md, the values the DAX check queries must return
 pytest -q
 ```
 
@@ -274,7 +296,8 @@ same-facility bridges add up exactly in tonnes and the states add up to the sche
 `results/PROFILE.md`, `results/CHANGES.md`, `results/SAFEGUARD.md` and every CSV regenerate exactly, and that every
 figure in this README matches the committed results. The Part 4 star schema is tested on the same fixtures with
 values worked out by hand, and 14 errors planted in a built star are each stopped by its build check. CI also
-rebuilds all three reports and the Power BI files, and fails if anything under `results/` or `powerbi/` changes.
+rebuilds all three reports, the Power BI files and their check values, and fails if anything under `results/` or
+`powerbi/` changes.
 
 ## Project layout
 
@@ -293,7 +316,9 @@ nger/owners.py        links each Safeguard responsible emitter to a controlling 
 nger/sectors.py       runs the Part 3 queries; headline figures
 nger/star.py          builds the Part 4 star schema (sql/star_schema.sql), checks it, writes Parquet
 sql/                  one query per table in the report, the quality checks, and the star schema
-scripts/              download, national totals, reports, Power BI export
+scripts/              download, national totals, reports, Power BI export and check values
 results/              PROFILE.md, CHANGES.md, SAFEGUARD.md, CSVs, charts
 powerbi/data/         the star schema as Parquet, and MANIFEST.json
+powerbi/measures.dax  the DAX measures and 9 check queries
+powerbi/CHECKS.md     what the check queries should return (generated)
 ```
