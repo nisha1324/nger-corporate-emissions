@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/nisha1324/nger-corporate-emissions/actions/workflows/ci.yml/badge.svg)](https://github.com/nisha1324/nger-corporate-emissions/actions/workflows/ci.yml)
 
-**Status: work in progress (Parts 1 to 3 of 5 done).**
+**Status: work in progress (Parts 1 to 3 of 5 done; Part 4 under way).**
 
 Every large Australian company group reports its greenhouse gas emissions and energy use to the Clean Energy
 Regulator under the National Greenhouse and Energy Reporting (NGER) scheme, and the regulator publishes a table of
@@ -60,7 +60,7 @@ on real public data, with no machine learning, and will end with a star-schema m
 | 1 | **Source, snapshot and data profile**: parsing 17 years of changing layouts, 20 data-quality checks, totals against the CER's stated national totals, concentration, scope 1 vs scope 2 | done: [`results/PROFILE.md`](results/PROFILE.md) |
 | 2 | **Who is cutting**: each corporation followed across years by its ABN/ACN (through renames), change split into same-company cuts versus companies entering and leaving the table, the biggest cutters and risers, emissions per unit of energy, and the size of the double-counted power stations | done: [`results/CHANGES.md`](results/CHANGES.md) |
 | 3 | **Sectors and the Safeguard Mechanism**: the CER's facility-level Safeguard data (industry, covered emissions against baselines, 2023-24 and 2024-25): which sectors, facilities and corporations are above their baselines | done: [`results/SAFEGUARD.md`](results/SAFEGUARD.md) |
-| 4 | **Star-schema model for Power BI**: fact and dimension tables as Parquet, DAX measures, check queries and a build guide | planned |
+| 4 | **Star-schema model for Power BI**: fact and dimension tables as Parquet, DAX measures, check queries and a build guide | under way: tables exported to [`powerbi/data/`](powerbi/data/); DAX measures, check values and build guide next |
 | 5 | **Summary**: findings, ranked recommendations and limits | planned |
 
 ## Part 1 findings
@@ -195,6 +195,43 @@ corporate total (Parts 1 and 2) need to be read together.
 
 ![Share of the biggest corporations' scope 1 at Safeguard facilities](results/charts/10_safeguard_corp_exposure.png)
 
+## Part 4 (under way): a model for Power BI
+
+The SQL: [`sql/star_schema.sql`](sql/star_schema.sql). The files: [`powerbi/data/`](powerbi/data/), with row counts,
+column types and column totals in [`MANIFEST.json`](powerbi/data/MANIFEST.json).
+
+Parts 1 to 3 answer fixed questions. A sustainability or finance team will want to ask its own: one corporation's
+trend, its facilities against their baselines, a sector in one state. So the same data is exported as a star schema
+that Power BI Desktop reads directly from Parquet, with no Python needed:
+
+| Table | One row per | Rows |
+| --- | --- | --- |
+| `fct_corporate_year` | published row of the corporate tables (controlling corporations and RTC holders), 2008-09 to 2024-25 | 6,756 |
+| `fct_safeguard_facility` | row of the Safeguard tables (facility, responsible emitter and year), 2023-24 and 2024-25 | 461 |
+| `fct_double_count` | power station reported in full by more than one corporation in a year (Part 2) | 19 |
+| `dim_year` | reporting year, with the CER's stated national totals and the two years Part 2 compares | 17 |
+| `dim_corporation` | controlling corporation followed across years (915), RTC holder (25), plus one member for Safeguard rows not linked to a corporation | 941 |
+| `dim_safeguard_site` | Safeguard facility followed across years, with its sector, state, industry and Part 3 status | 243 |
+
+Design choices:
+
+- **Tonnes, not percentages or ranks.** Every fact carries tonnes CO2-e (energy in GJ) as published, so every
+  number in a report is a sum or a ratio of sums and stays right under any filter.
+- **The facts keep the CER's grain.** A Safeguard facility that changed hands during a year keeps a row for each
+  responsible emitter, each linked to its own corporation, as in Part 3. Facilities are counted with a distinct
+  count of the published facility, as the CER counts them.
+- **Power stations counted twice are a separate table**, so a yearly total can be shown as published or with each
+  station counted once (Part 2).
+- **One name per row in visuals.** Corporations carry their latest published name. Seven companies also hold an RTC
+  under the same name, so RTC holders are labelled "(RTC holder)" to keep the two apart.
+
+The build stops if the star loses, duplicates or changes anything: one fact row per source row, every key found in
+its dimension, yearly totals by table equal to the source, every Safeguard emitter linked in Part 3 still on its
+corporation (and that corporation in that year's table), and the gap identities on every row. The tests also
+rebuild Part 1's yearly totals and size bands, Part 2's corporation groups and double counts, and Part 3's scheme
+and per-corporation figures from the star, and check that the committed Parquet files regenerate byte for byte.
+**Next:** DAX measures, check values for a first build, and a step-by-step build guide.
+
 ## How to run
 
 Python 3.12.
@@ -206,6 +243,7 @@ python scripts/download_data.py --check       # the 49 committed files match the
 python scripts/profile_report.py              # builds data/nger.duckdb, writes results/ (Part 1)
 python scripts/changes_report.py              # Part 2: results/CHANGES.md, its CSVs, charts 04-06
 python scripts/safeguard_report.py            # Part 3: results/SAFEGUARD.md, its CSVs, charts 07-10
+python scripts/export_powerbi.py              # Part 4: star schema -> powerbi/data/*.parquet and MANIFEST.json
 pytest -q
 ```
 
@@ -234,8 +272,9 @@ known emitters are linked to the right corporation in each year (Appin to South3
 deliberate non-links stay unlinked, that the
 same-facility bridges add up exactly in tonnes and the states add up to the scheme, that
 `results/PROFILE.md`, `results/CHANGES.md`, `results/SAFEGUARD.md` and every CSV regenerate exactly, and that every
-figure in this README matches the committed results. CI also rebuilds all three reports and fails if anything under
-`results/` changes.
+figure in this README matches the committed results. The Part 4 star schema is tested on the same fixtures with
+values worked out by hand, and 14 errors planted in a built star are each stopped by its build check. CI also
+rebuilds all three reports and the Power BI files, and fails if anything under `results/` or `powerbi/` changes.
 
 ## Project layout
 
@@ -252,7 +291,9 @@ nger/safeguard.py     parser for the Safeguard baselines and emissions tables; A
 nger/owners.py        links each Safeguard responsible emitter to a controlling corporation (same name, or
                       hand-checked links with their evidence), checked against the corporation's scope 1
 nger/sectors.py       runs the Part 3 queries; headline figures
-sql/                  one query per table in the report, plus the quality checks
-scripts/              download, national totals, reports
+nger/star.py          builds the Part 4 star schema (sql/star_schema.sql), checks it, writes Parquet
+sql/                  one query per table in the report, the quality checks, and the star schema
+scripts/              download, national totals, reports, Power BI export
 results/              PROFILE.md, CHANGES.md, SAFEGUARD.md, CSVs, charts
+powerbi/data/         the star schema as Parquet, and MANIFEST.json
 ```

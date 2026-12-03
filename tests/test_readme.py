@@ -1,4 +1,4 @@
-"""Every figure in the README's findings (Parts 1 to 3), rebuilt from the committed results."""
+"""Every figure in the README's findings (Parts 1 to 4), rebuilt from the committed results."""
 from __future__ import annotations
 
 import re
@@ -26,7 +26,7 @@ def findings2() -> str:
 
 def findings3() -> str:
     """Part 3's findings with line breaks folded, so a statement can wrap anywhere."""
-    return " ".join(README.split("## Part 3 findings")[1].split("## How to run")[0].split())
+    return " ".join(README.split("## Part 3 findings")[1].split("## Part 4")[0].split())
 
 
 def expected_statements() -> list[str]:
@@ -83,12 +83,13 @@ def test_only_note_is_the_abn_typo():
 
 
 def test_status_and_roadmap():
-    assert "**Status: work in progress (Parts 1 to 3 of 5 done).**" in README
+    assert "**Status: work in progress (Parts 1 to 3 of 5 done; Part 4 under way).**" in README
     rows = [line for line in README.splitlines() if re.match(r"\| [1-5] \|", line)]
     assert len(rows) == 5 and rows[0].endswith("done: [`results/PROFILE.md`](results/PROFILE.md) |")
     assert rows[1].endswith("| done: [`results/CHANGES.md`](results/CHANGES.md) |")
     assert rows[2].endswith("| done: [`results/SAFEGUARD.md`](results/SAFEGUARD.md) |")
-    assert all(r.endswith("| planned |") for r in rows[3:])
+    assert "| under way: tables exported to [`powerbi/data/`](powerbi/data/);" in rows[3]
+    assert rows[4].endswith("| planned |")
 
 
 def part2_statements() -> list[str]:
@@ -289,3 +290,33 @@ def part3_owner_statements() -> list[str]:
 @pytest.mark.parametrize("statement", part3_owner_statements())
 def test_part3_owner_statement_in_readme(statement):
     assert statement in findings3(), statement
+
+
+def test_part4_table_rows_match_the_manifest():
+    import json
+    manifest = json.loads((source.ROOT / "powerbi" / "data" / "MANIFEST.json").read_text())["tables"]
+    part4 = README.split("## Part 4")[1].split("## How to run")[0]
+    rows = dict(re.findall(r"^\| `(\w+)` \|.*\| ([\d,]+) \|$", part4, re.M))
+    assert {k: int(v.replace(",", "")) for k, v in rows.items()} == {k: v["rows"] for k, v in manifest.items()}
+
+
+def test_part4_corporation_counts():
+    import duckdb
+    part4 = " ".join(README.split("## Part 4")[1].split("## How to run")[0].split())
+    path = source.ROOT / "powerbi" / "data" / "dim_corporation.parquet"
+    with duckdb.connect() as con:
+        counts = dict(con.execute(f"select reporter_type, count(*) from read_parquet('{path}') group by 1").fetchall())
+        same_name = con.execute(f"""select count(*) from read_parquet('{path}') r
+                                     join read_parquet('{path}') c using (corporation_name)
+                                     where r.reporter_type = 'RTC holder'
+                                       and c.reporter_type = 'Controlling corporation'""").fetchone()[0]
+    assert f"controlling corporation followed across years ({counts['Controlling corporation']})" in part4
+    assert f"RTC holder ({counts['RTC holder']})" in part4
+    assert counts["Not linked"] == 1
+    assert f"{['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'][same_name]} companies also hold an RTC" in part4
+
+
+def test_part4_planted_error_count():
+    from tests.test_star import MUTATIONS
+    part4 = " ".join(README.split("figure in this README matches")[1].split())
+    assert f"{len(MUTATIONS)} errors planted in a built star" in part4
