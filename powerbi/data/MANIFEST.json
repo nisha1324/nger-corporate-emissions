@@ -1,0 +1,545 @@
+{
+  "source": "data/raw/ and data/reference/ (Clean Energy Regulator, CC BY 4.0), via data/nger.duckdb",
+  "built_by": "sql/star_schema.sql (DuckDB)",
+  "units": "t CO2-e for emissions and carbon units, GJ for energy; dim_year's CER national totals in Mt and PJ",
+  "part2_years": {
+    "start": "2018-19",
+    "latest": "2024-25"
+  },
+  "tables": {
+    "fct_corporate_year": {
+      "rows": 6756,
+      "columns": [
+        {
+          "name": "corporate_row_id",
+          "type": "BIGINT",
+          "nulls": 0,
+          "sum": 1362198281100
+        },
+        {
+          "name": "year_key",
+          "type": "INTEGER",
+          "nulls": 0,
+          "sum": 13628681
+        },
+        {
+          "name": "corporation_key",
+          "type": "INTEGER",
+          "nulls": 0,
+          "sum": 2683799
+        },
+        {
+          "name": "reporter_type",
+          "type": "VARCHAR",
+          "nulls": 0
+        },
+        {
+          "name": "published_name",
+          "type": "VARCHAR",
+          "nulls": 0
+        },
+        {
+          "name": "id_type",
+          "type": "VARCHAR",
+          "nulls": 1813
+        },
+        {
+          "name": "id_number",
+          "type": "VARCHAR",
+          "nulls": 1821
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR",
+          "nulls": 0
+        },
+        {
+          "name": "scope1_t",
+          "type": "DOUBLE",
+          "nulls": 3,
+          "sum": 5500765524.0
+        },
+        {
+          "name": "scope2_t",
+          "type": "DOUBLE",
+          "nulls": 5,
+          "sum": 1447722410.0
+        },
+        {
+          "name": "energy_gj",
+          "type": "DOUBLE",
+          "nulls": 6,
+          "sum": 78010493922.0
+        },
+        {
+          "name": "scope12_published_t",
+          "type": "DOUBLE",
+          "nulls": 6334,
+          "sum": 436068352.0
+        }
+      ]
+    },
+    "fct_safeguard_facility": {
+      "rows": 461,
+      "columns": [
+        {
+          "name": "safeguard_row_id",
+          "type": "BIGINT",
+          "nulls": 0,
+          "sum": 933345367
+        },
+        {
+          "name": "year_key",
+          "type": "INTEGER",
+          "nulls": 0,
+          "sum": 933292
+        },
+        {
+          "name": "site_key",
+          "type": "INTEGER",
+          "nulls": 0,
+          "sum": 54959
+        },
+        {
+          "name": "corporation_key",
+          "type": "INTEGER",
+          "nulls": 0,
+          "sum": 138279
+        },
+        {
+          "name": "facility_name",
+          "type": "VARCHAR",
+          "nulls": 0
+        },
+        {
+          "name": "facility_key",
+          "type": "VARCHAR",
+          "nulls": 0
+        },
+        {
+          "name": "responsible_emitter",
+          "type": "VARCHAR",
+          "nulls": 0
+        },
+        {
+          "name": "owner_link_rule",
+          "type": "VARCHAR",
+          "nulls": 0
+        },
+        {
+          "name": "in_scheme",
+          "type": "BOOLEAN",
+          "nulls": 0
+        },
+        {
+          "name": "eligible_58b",
+          "type": "BOOLEAN",
+          "nulls": 0
+        },
+        {
+          "name": "mymp",
+          "type": "BOOLEAN",
+          "nulls": 0
+        },
+        {
+          "name": "excess_situation",
+          "type": "BOOLEAN",
+          "nulls": 0
+        },
+        {
+          "name": "no_baseline",
+          "type": "BOOLEAN",
+          "nulls": 0
+        },
+        {
+          "name": "landfill",
+          "type": "BOOLEAN",
+          "nulls": 0
+        },
+        {
+          "name": "covered_t",
+          "type": "DOUBLE",
+          "nulls": 0,
+          "sum": 270615508.0
+        },
+        {
+          "name": "baseline_t",
+          "type": "DOUBLE",
+          "nulls": 1,
+          "sum": 265354425.0
+        },
+        {
+          "name": "accus_issued_t",
+          "type": "DOUBLE",
+          "nulls": 0,
+          "sum": 1233991.0
+        },
+        {
+          "name": "before_units_t",
+          "type": "DOUBLE",
+          "nulls": 0,
+          "sum": 271849499.0
+        },
+        {
+          "name": "gap_t",
+          "type": "DOUBLE",
+          "nulls": 1,
+          "sum": 6392235.0
+        },
+        {
+          "name": "shortfall_t",
+          "type": "DOUBLE",
+          "nulls": 0,
+          "sum": 23534857.0
+        },
+        {
+          "name": "headroom_t",
+          "type": "DOUBLE",
+          "nulls": 0,
+          "sum": 17142622.0
+        },
+        {
+          "name": "accus_surrendered_t",
+          "type": "DOUBLE",
+          "nulls": 0,
+          "sum": 18446032.0
+        },
+        {
+          "name": "smcs_surrendered_t",
+          "type": "DOUBLE",
+          "nulls": 0,
+          "sum": 3968722.0
+        },
+        {
+          "name": "units_surrendered_t",
+          "type": "DOUBLE",
+          "nulls": 0,
+          "sum": 22414754.0
+        },
+        {
+          "name": "smcs_issued_t",
+          "type": "DOUBLE",
+          "nulls": 0,
+          "sum": 15009578.0
+        },
+        {
+          "name": "net_t",
+          "type": "DOUBLE",
+          "nulls": 0,
+          "sum": 249434745.0
+        },
+        {
+          "name": "net_position_t",
+          "type": "DOUBLE",
+          "nulls": 1,
+          "sum": -16022519.0
+        },
+        {
+          "name": "co2_t",
+          "type": "DOUBLE",
+          "nulls": 0,
+          "sum": 222826502.0
+        },
+        {
+          "name": "ch4_t",
+          "type": "DOUBLE",
+          "nulls": 0,
+          "sum": 45827463.0
+        },
+        {
+          "name": "n2o_t",
+          "type": "DOUBLE",
+          "nulls": 0,
+          "sum": 1391566.0
+        },
+        {
+          "name": "other_ghg_t",
+          "type": "DOUBLE",
+          "nulls": 0,
+          "sum": 569977.0
+        }
+      ]
+    },
+    "fct_double_count": {
+      "rows": 19,
+      "columns": [
+        {
+          "name": "double_count_id",
+          "type": "INTEGER",
+          "nulls": 0,
+          "sum": 38369027
+        },
+        {
+          "name": "year_key",
+          "type": "INTEGER",
+          "nulls": 0,
+          "sum": 38369
+        },
+        {
+          "name": "station_name",
+          "type": "VARCHAR",
+          "nulls": 0
+        },
+        {
+          "name": "reporter_names",
+          "type": "VARCHAR",
+          "nulls": 0
+        },
+        {
+          "name": "reporters_in_table",
+          "type": "INTEGER",
+          "nulls": 0,
+          "sum": 35
+        },
+        {
+          "name": "station_scope1_t",
+          "type": "DOUBLE",
+          "nulls": 0,
+          "sum": 45592366.0
+        },
+        {
+          "name": "double_counted_t",
+          "type": "DOUBLE",
+          "nulls": 0,
+          "sum": 45582235.0
+        }
+      ]
+    },
+    "dim_year": {
+      "rows": 17,
+      "columns": [
+        {
+          "name": "year_key",
+          "type": "INTEGER",
+          "nulls": 0,
+          "sum": 34289
+        },
+        {
+          "name": "year_label",
+          "type": "VARCHAR",
+          "nulls": 0
+        },
+        {
+          "name": "year_start",
+          "type": "DATE",
+          "nulls": 0
+        },
+        {
+          "name": "year_end",
+          "type": "DATE",
+          "nulls": 0
+        },
+        {
+          "name": "year_index",
+          "type": "INTEGER",
+          "nulls": 0,
+          "sum": 153
+        },
+        {
+          "name": "energy_measure",
+          "type": "VARCHAR",
+          "nulls": 0
+        },
+        {
+          "name": "net_energy_comparable",
+          "type": "BOOLEAN",
+          "nulls": 0
+        },
+        {
+          "name": "cer_national_scope1_mt",
+          "type": "DOUBLE",
+          "nulls": 6,
+          "sum": 3524.6
+        },
+        {
+          "name": "cer_national_scope2_mt",
+          "type": "DOUBLE",
+          "nulls": 6,
+          "sum": 917.0
+        },
+        {
+          "name": "cer_national_net_energy_pj",
+          "type": "DOUBLE",
+          "nulls": 6,
+          "sum": 41787.5
+        },
+        {
+          "name": "has_power_station_table",
+          "type": "BOOLEAN",
+          "nulls": 0
+        },
+        {
+          "name": "has_safeguard_table",
+          "type": "BOOLEAN",
+          "nulls": 0
+        },
+        {
+          "name": "part2_role",
+          "type": "VARCHAR",
+          "nulls": 15
+        }
+      ]
+    },
+    "dim_corporation": {
+      "rows": 941,
+      "columns": [
+        {
+          "name": "corporation_key",
+          "type": "INTEGER",
+          "nulls": 0,
+          "sum": 442269
+        },
+        {
+          "name": "corporation_id",
+          "type": "VARCHAR",
+          "nulls": 0
+        },
+        {
+          "name": "reporter_type",
+          "type": "VARCHAR",
+          "nulls": 0
+        },
+        {
+          "name": "corporation_name",
+          "type": "VARCHAR",
+          "nulls": 0
+        },
+        {
+          "name": "corporation_label",
+          "type": "VARCHAR",
+          "nulls": 0
+        },
+        {
+          "name": "names_used",
+          "type": "INTEGER",
+          "nulls": 1,
+          "sum": 1054
+        },
+        {
+          "name": "latest_id_type",
+          "type": "VARCHAR",
+          "nulls": 209
+        },
+        {
+          "name": "latest_id_number",
+          "type": "VARCHAR",
+          "nulls": 209
+        },
+        {
+          "name": "first_year",
+          "type": "VARCHAR",
+          "nulls": 1
+        },
+        {
+          "name": "last_year",
+          "type": "VARCHAR",
+          "nulls": 1
+        },
+        {
+          "name": "years_published",
+          "type": "INTEGER",
+          "nulls": 1,
+          "sum": 6756
+        },
+        {
+          "name": "part2_group",
+          "type": "VARCHAR",
+          "nulls": 26
+        },
+        {
+          "name": "in_latest_year",
+          "type": "BOOLEAN",
+          "nulls": 0
+        },
+        {
+          "name": "latest_size_band",
+          "type": "VARCHAR",
+          "nulls": 543
+        },
+        {
+          "name": "latest_size_band_sort",
+          "type": "INTEGER",
+          "nulls": 543,
+          "sum": 877
+        },
+        {
+          "name": "has_safeguard_facility",
+          "type": "BOOLEAN",
+          "nulls": 0
+        }
+      ]
+    },
+    "dim_safeguard_site": {
+      "rows": 243,
+      "columns": [
+        {
+          "name": "site_key",
+          "type": "INTEGER",
+          "nulls": 0,
+          "sum": 29646
+        },
+        {
+          "name": "site_id",
+          "type": "VARCHAR",
+          "nulls": 0
+        },
+        {
+          "name": "site_name",
+          "type": "VARCHAR",
+          "nulls": 0
+        },
+        {
+          "name": "sector",
+          "type": "VARCHAR",
+          "nulls": 0
+        },
+        {
+          "name": "state",
+          "type": "VARCHAR",
+          "nulls": 0
+        },
+        {
+          "name": "anzsic_code",
+          "type": "VARCHAR",
+          "nulls": 0
+        },
+        {
+          "name": "anzsic_name",
+          "type": "VARCHAR",
+          "nulls": 0
+        },
+        {
+          "name": "names_published",
+          "type": "VARCHAR",
+          "nulls": 0
+        },
+        {
+          "name": "first_year",
+          "type": "VARCHAR",
+          "nulls": 0
+        },
+        {
+          "name": "last_year",
+          "type": "VARCHAR",
+          "nulls": 0
+        },
+        {
+          "name": "years_in_scheme",
+          "type": "INTEGER",
+          "nulls": 0,
+          "sum": 426
+        },
+        {
+          "name": "site_link_rule",
+          "type": "VARCHAR",
+          "nulls": 29
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR",
+          "nulls": 0
+        }
+      ]
+    }
+  }
+}
