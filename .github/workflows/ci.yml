@@ -43,9 +43,10 @@ jobs:
           git diff --exit-code -- results/
           test -z "$(git status --porcelain -- results/)"
 
-      - name: Rebuild the Power BI files (Part 4)
+      - name: Rebuild the Power BI files and check values (Part 4)
         run: |
           python scripts/export_powerbi.py
+          python scripts/powerbi_checks.py
           git diff --exit-code -- powerbi/
           test -z "$(git status --porcelain -- powerbi/)"
 
