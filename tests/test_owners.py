@@ -138,7 +138,8 @@ def test_fixture_corporations(fx):
     beta = c.loc[("2023-24", "BETA PTY LTD")]                               # the OLD OWNER row: 120,000, 20,000 short
     assert (beta["facilities"], beta["covered_mt"], beta["shortfall_mt"]) == (1, 0.12, 0.02)
     assert beta["share_of_scope1_pct"] == 60.0
-    assert c.loc[("2023-24", "ALPHA LTD"), "shortfall_share_pct"] == pytest.approx(77.8)   # 70 of 90
+    # share of the whole scheme: 70,000 of 140,000 (Alpha 70,000, Beta OLD OWNER 20,000, Epsilon 50,000 not linked)
+    assert c.loc[("2023-24", "ALPHA LTD"), "shortfall_share_pct"] == pytest.approx(50.0)
     a25 = c.loc[("2024-25", "ALPHA LIMITED")]
     assert (a25["covered_mt"], a25["share_of_scope1_pct"], a25["shortfall_mt"]) == (0.27, 30.0, 0.09)
     assert len(c.loc["2024-25"]) == 1 and h["owner_corps_latest"] == 1

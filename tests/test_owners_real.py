@@ -113,6 +113,23 @@ def test_corporations_add_up_to_linked_facilities(tables):
         assert (100 * b["covered_t"].sum() / tot) == pytest.approx(92, abs=0.5)
 
 
+def test_corporation_shares_are_of_the_whole_scheme(tables):
+    """covered_share_pct and shortfall_share_pct are shares of every facility in the scheme, linked or not, the
+    same base as the facility and sector shares: across linked corporations they add up to the linked share, not
+    to 100%. (Until 2026-12-03 they were shares of linked facilities only, which overstated the top 10.)"""
+    own, cy, fac, _, out = tables
+    cp = out["safeguard_corporations"]
+    for y in ("2023-24", "2024-25"):
+        sch = fac[fac["in_scheme"] & (fac["year"] == y)]
+        a = cy[cy["year"] == y]
+        c = cp[cp["year"] == y].set_index("entity_id")
+        for col, share in (("covered_t", "covered_share_pct"), ("shortfall_t", "shortfall_share_pct")):
+            want = (100 * a.set_index("entity_id")[col] / sch[col].sum()).round(1)
+            pd.testing.assert_series_equal(c[share].sort_index(), want.sort_index(), check_names=False)
+            assert c[share].sum() == pytest.approx(100 * a[col].sum() / sch[col].sum(), abs=0.05 * len(c))
+            assert c[share].sum() < 95
+
+
 def test_exposure_generators(tables):
     ex = tables[4]["safeguard_corp_exposure"]
     low = ex[ex["share_in_safeguard_pct"] < S.LOW_SHARE_PCT]

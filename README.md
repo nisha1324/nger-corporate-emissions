@@ -162,11 +162,11 @@ same facilities followed across both years, and the corporations behind them.
   covered emissions.
 - **Offsets do most of the work.** ACCUs were 81% of the 13.4 million units surrendered in 2024-25, and SMCs issued
   (6.7 million) were well above SMCs surrendered (2.6 million).
-- **About half of the scheme sits with ten corporations.** Each facility's responsible emitter (often an operating
+- **Ten corporations hold 44% of the scheme's covered emissions.** Each facility's responsible emitter (often an operating
   subsidiary) is linked to a controlling corporation of Parts 1 and 2 by name or by one of 167 hand-checked links,
-  covering 92% of covered emissions in both years. The 10 biggest corporations have 48% of 2024-25's covered
-  emissions, and the 10 with the biggest shortfalls have 54% of the shortfall, against 38% for the 10 biggest
-  facilities. Woodside has the biggest shortfall (1.11 Mt).
+  covering 92% of covered emissions in both years. The 10 biggest corporations have 44% of 2024-25's covered
+  emissions, and the 10 with the biggest shortfalls have 48% of the shortfall, against 38% for the 10 biggest
+  facilities (all shares of the whole scheme). Woodside has the biggest shortfall (1.11 Mt).
 - **A big scope 1 is not the same as Safeguard exposure.** Of the 20 corporations with the most scope 1, the 11
   with under 5% of it at Safeguard facilities all report 95% or more at power stations; 8, from Chevron, Woodside
   and INPEX to BlueScope and Qantas, have 80% or more.
@@ -180,8 +180,8 @@ its baseline, and progress should be judged on the same facilities, not on a sch
 leave. Coal mining carries most of the shortfall,
 and methane is most of its emissions, so coal exposure is where a lender or investor should look first. Oil and gas
 is roughly in balance overall but split between facilities that must surrender units and facilities that earn
-credits. Queensland, with its coal mines, is where the cost concentrates. About half of the scheme sits with ten
-corporations, so engagement works best at group level, judged on each group's net position across its facilities.
+credits. Queensland, with its coal mines, is where the cost concentrates. Ten corporations hold 44% of the scheme's
+covered emissions, so engagement works best at group level, judged on each group's net position across its facilities.
 The biggest corporate emitters, the electricity generators, have almost none of their scope 1 under a facility
 baseline, while LNG, steel and mining groups have most or all of theirs, so ranking a portfolio by scope 1 alone
 misreads its Safeguard exposure. And because the Safeguard covers under half of reported scope 1, a company's Safeguard position and its

@@ -439,7 +439,8 @@ def owner_section(out: dict, h: dict) -> list[str]:
         f"the Safeguard is more concentrated than by facility: the {TOP_CORPS} biggest corporations have "
         f"{h['owner_top_corps_covered_pct']:.0f}% of covered emissions, and the {TOP_CORPS} with the biggest "
         f"shortfalls have {h['owner_top_corps_shortfall_pct']:.0f}% of the shortfall (the {TOP_CORPS} biggest "
-        f"facilities: {h['top10_shortfall_share_pct']:.0f}%, section 4). The biggest shortfall is "
+        f"facilities: {h['top10_shortfall_share_pct']:.0f}%, section 4). All shares are of the whole scheme, "
+        "including facilities not linked to a corporation. The biggest shortfall is "
         f"{h['owner_top_short_corp']}'s ({mt(h['owner_top_short_corp_mt'], 2)}). "
         f"{h['owner_corps_short_covered_by_own_headroom']} corporations had a facility above its baseline but were "
         "at or below their baselines across all their facilities: on paper, the headroom of their other "
@@ -612,7 +613,8 @@ def render(out: dict, h: dict) -> str:
         f"{h['top_short_state_sector'].lower()} is its biggest sector. "
         f"{STATE_NAMES.get(h['top_covered_state'], h['top_covered_state'])} has the most covered emissions "
         f"({h['top_covered_state_share_pct']:.0f}%) (section 6).",
-        f"- **Ten corporations hold about half of the scheme.** Linking each facility's responsible emitter to the "
+        f"- **Ten corporations hold {h['owner_top_corps_covered_pct']:.0f}% of the scheme's covered emissions.** Linking each facility's "
+        f"responsible emitter to the "
         f"corporations of Parts 1 and 2 covers {pct(h['owner_linked_pct'][latest], 0)} of {latest}'s covered "
         f"emissions. The {TOP_CORPS} biggest corporations have {h['owner_top_corps_covered_pct']:.0f}% of covered "
         f"emissions, and the {TOP_CORPS} with the biggest shortfalls {h['owner_top_corps_shortfall_pct']:.0f}% of "
@@ -741,7 +743,8 @@ def render(out: dict, h: dict) -> str:
         "of covered emissions, so regional lenders, suppliers and the state budget are more exposed to Safeguard "
         "costs there than the state's share of emissions suggests.",
         f"- **Engage at group level, and judge a group by its net position.** {TOP_CORPS} corporations hold "
-        f"{h['owner_top_corps_covered_pct']:.0f}% of covered emissions, so a lender or investor reaches about half of "
+        f"{h['owner_top_corps_covered_pct']:.0f}% of covered emissions, and the {TOP_CORPS} with the biggest shortfalls "
+        f"hold {h['owner_top_corps_shortfall_pct']:.0f}% of the shortfall, so a lender or investor reaches a large part of "
         "the scheme through a handful of groups. A group's facilities below their baselines can offset its facilities "
         "above them through SMCs, so its net position across all facilities measures its exposure better than any "
         "one site.",

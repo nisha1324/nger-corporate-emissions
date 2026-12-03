@@ -277,6 +277,7 @@ def part3_owner_statements() -> list[str]:
     return [
         f"by one of {len(links)} hand-checked links, covering {100 * linked.iloc[0]:.0f}% of covered emissions in both "
         "years",
+        f"**Ten corporations hold {cl['covered_share_pct'].head(10).sum():.0f}% of the scheme's covered emissions.**",
         f"The 10 biggest corporations have {cl['covered_share_pct'].head(10).sum():.0f}% of {latest}'s covered "
         f"emissions, and the 10 with the biggest shortfalls have {top_short['shortfall_share_pct'].head(10).sum():.0f}% "
         f"of the shortfall, against {100 * sites['shortfall_mt'].head(10).sum() / sites['shortfall_mt'].sum():.0f}% for "
