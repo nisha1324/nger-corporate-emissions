@@ -83,13 +83,15 @@ def test_only_note_is_the_abn_typo():
 
 
 def test_status_and_roadmap():
-    assert "**Status: work in progress (Parts 1 to 4 of 5 done).**" in README
-    rows = [line for line in README.splitlines() if re.match(r"\| [1-5] \|", line)]
+    assert "**Status: complete.** All five parts are done" in README
+    assert "work in progress" not in README.lower() and "planned" not in README
+    roadmap = README.split("## Roadmap")[1].split("## Part 1 findings")[0]
+    rows = [line for line in roadmap.splitlines() if re.match(r"\| [1-5] \|", line)]
     assert len(rows) == 5 and rows[0].endswith("done: [`results/PROFILE.md`](results/PROFILE.md) |")
     assert rows[1].endswith("| done: [`results/CHANGES.md`](results/CHANGES.md) |")
     assert rows[2].endswith("| done: [`results/SAFEGUARD.md`](results/SAFEGUARD.md) |")
     assert rows[3].endswith("| done: [`powerbi/POWERBI_GUIDE.md`](powerbi/POWERBI_GUIDE.md) |")
-    assert rows[4].endswith("| planned |")
+    assert rows[4].endswith("| done: [Summary](#summary) and [Limits](#limits) |")
 
 
 def part2_statements() -> list[str]:
@@ -349,3 +351,195 @@ def test_part4_guide_summary_counts():
     words = ["zero", "one", "two", "three", "four", "five", "six", "seven"]
     assert f"load the {words[tables]} tables" in part4 and f"create {words[rels]} relationships" in part4
     assert f"to a {words[pages]}-page report" in part4
+
+
+# ---- Part 5: the summary, ranked recommendations and limits --------------------------------------------------
+
+def fold(text: str) -> str:
+    return " ".join(text.split())
+
+
+def summary() -> str:
+    """The Summary section, from its heading to the data section (whitespace folded)."""
+    return fold(README.split("## Summary")[1].split("## The data")[0])
+
+
+def summary_findings() -> str:
+    return summary().split("### What to do, in order")[0]
+
+
+def recommendations() -> list[list[str]]:
+    table = README.split("### What to do, in order")[1].split("### The limits that matter most")[0]
+    return [[c.strip() for c in line.strip("|").split("|")] for line in table.splitlines() if re.match(r"\| \d+ \|", line)]
+
+
+def body() -> str:
+    """Everything except the Summary: Parts 1 to 4, Limits and the reports, where every summary figure must also be."""
+    rest = README.split("## Summary")[0] + README.split("## The data")[1]
+    reports = "".join((R / f).read_text() for f in ("PROFILE.md", "CHANGES.md", "SAFEGUARD.md"))
+    return fold(rest + reports + (source.ROOT / "powerbi" / "CHECKS.md").read_text())
+
+
+def summary_statements() -> list[str]:
+    """The summary's figures, rebuilt from the committed CSVs and Power BI files (whitespace folded)."""
+    ys = csv("year_summary").set_index("year")
+    s1 = ys["corp_scope1_mt"]
+    peak, latest = s1.loc["2013-14":].idxmax(), s1.index[-1]
+    p, dp = csv("change_period").iloc[0], csv("dedup_period").iloc[0]
+    assert (p["from_year"], p["to_year"]) == (peak, latest) and -p["continuing_change_mt"] > -p["change_mt"]
+    mv = csv("movers")
+    cuts = mv[mv["change_mt"] < 0].sort_values("change_mt")
+    half = int((-cuts["change_mt"].cumsum() < -cuts["change_mt"].sum() / 2).sum() + 1)
+    inten = csv("intensity").set_index("year")
+    energy = -100 * (inten.loc[latest, "net_energy_pj"] / inten.loc[peak, "net_energy_pj"] - 1)
+    per_unit = -100 * (inten.loc[latest, "scope1_kt_per_pj"] / inten.loc[peak, "scope1_kt_per_pj"] - 1)
+    dc = csv("double_counted")
+    counted = dc[dc["double_counted_mt"] > 0]
+    worst = counted.groupby("year")["double_counted_mt"].sum().max()
+    per_station = counted.groupby("facility")["year"].nunique()
+    assert set(per_station.index) == {"Callide C Power Station", "Daandine Power Station"}
+    g = mv[mv["name"] == "GENUITY PTY LTD"].iloc[0]
+    sch = csv("safeguard_scheme").set_index("year")
+    a, b = sch.iloc[0], sch.iloc[-1]
+    br = csv("safeguard_sector_bridge").set_index("sector").loc["All sectors"]
+    sec = csv("safeguard_sectors")
+    coal = sec[(sec["year"] == sch.index[-1]) & (sec["sector"] == "Coal mining")].iloc[0]
+    st = csv("safeguard_states")
+    q = st[(st["year"] == st["year"].max()) & (st["state"] == "QLD")].iloc[0]
+    cp = csv("safeguard_corporations")
+    top10 = cp[cp["year"] == cp["year"].max()]["covered_share_pct"].head(10).sum()
+    ex = csv("safeguard_corp_exposure")
+    low, high = ex[ex["share_in_safeguard_pct"] < 5], ex[ex["share_in_safeguard_pct"] >= 80]
+    assert (low["share_at_power_stations_pct"] >= 95).all()
+    dax = (source.ROOT / "powerbi" / "measures.dax").read_text(encoding="utf-8")
+    tables = len(list((source.ROOT / "powerbi" / "data").glob("*.parquet")))
+    words = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven"]
+    return [
+        f"emitted {s1.loc[latest]:.1f} Mt of scope 1 in {latest}, "
+        f"{100 * (1 - s1.loc[latest] / s1.loc[peak]):.1f}% below the {peak} peak",
+        f"more than the whole fall ({p['continuing_change_mt']:.1f} Mt against {p['change_mt']:.1f} Mt)",
+        f"the fall is {dp['change_once_mt']:.1f} Mt ({100 * dp['change_once_mt'] / dp['from_once_mt']:.1f}%)",
+        f"{half} corporations made half of all cuts, led by AGL Energy ({cuts.iloc[0]['change_mt']:.1f} Mt), while "
+        f"{p['rose']} of the {p['continuing']} corporations in both years emitted more",
+        f"Net energy fell {energy:.1f}% and emissions per unit of energy only {per_unit:.1f}%",
+        f"(Callide C, and Daandine in {per_station['Daandine Power Station']} years) put up to {worst:.1f} Mt a year "
+        f"into the table twice, and {100 * (g['change_mt'] - g['change_excl_shared_mt']) / g['change_mt']:.0f}% of "
+        "Genuity's apparent cut is Callide C moving",
+        f"{int(b['above'])} of {int(b['facilities'])} facilities "
+        f"({100 * b['above'] / (b['facilities'] - b['no_baseline']):.0f}%) were above their baseline in {sch.index[-1]}",
+        f"grew {100 * (b['shortfall_mt'] / a['shortfall_mt'] - 1):.0f}% in a year, to {b['shortfall_mt']:.2f} Mt",
+        f"At the {int(br['same_sites'])} facilities in the scheme both years, emissions on the scheme's measure changed "
+        f"by {br['emissions_effect_mt']:+.2f} Mt while their baselines fell by {br['baseline_effect_mt']:.2f} Mt: "
+        f"{100 * br['baseline_effect_mt'] / (br['gap_latest_mt'] - br['gap_start_mt']):.0f}% of the widening gap",
+        f"Coal mining has {100 * coal['shortfall_mt'] / b['shortfall_mt']:.0f}% of the shortfall, and "
+        f"{coal['methane_pct']:.0f}% of its covered emissions are methane",
+        f"Queensland has {q['shortfall_share_pct']:.0f}% of the shortfall with {q['covered_share_pct']:.0f}% of covered",
+        f"Ten corporations hold {top10:.0f}% of the scheme's covered emissions",
+        f"Of the {len(ex)} corporations with the most scope 1, the {len(low)} with under 5% of it at Safeguard "
+        f"facilities all report 95% or more at power stations; {len(high)} have 80% or more",
+        f"The Safeguard covers {100 * b['covered_mt'] / s1.loc[latest]:.0f}% of the corporate table's scope 1",
+        f"{words[tables]} tables as Parquet, {len(re.findall(r'^    MEASURE ', dax, re.M))} DAX measures",
+        f"{len(re.findall(r'^EVALUATE', dax, re.M))} check queries whose expected values",
+    ]
+
+
+@pytest.mark.parametrize("statement", summary_statements())
+def test_summary_statement(statement):
+    assert statement in summary_findings(), statement
+
+
+def test_every_summary_number_is_in_the_body():
+    """The summary adds no figure of its own: each number in it is also in Parts 1-4, Limits or the reports."""
+    text = re.sub(r"\d{4}-\d{2}", "", summary())                     # reporting years
+    text = re.sub(r"\]\([^)]*\)", "]", text)                           # link targets
+    text = re.sub(r"\(Parts? [\d ,and]+\)|Parts? \d( (and|to) \d)?", "", text)
+    numbers = {n.rstrip(",") for n in re.findall(r"\d[\d,]*(?:\.\d+)?%?", text)}
+    whole = r"(?<![\d.,])" + "{}" + r"(?![\d]|[.,]\d)"                 # 7.5 must not match inside 17.58
+    missing = [n for n in numbers if not re.search(whole.format(re.escape(n)), body())]
+    assert not missing, missing
+
+
+def test_recommendations_table():
+    rows = recommendations()
+    assert [r[0] for r in rows] == [str(i) for i in range(1, 8)]
+    assert all(len(r) == 4 and r[1] and r[2] for r in rows)
+    assert all(re.search(r"\bPart [1-4]:", r[3]) for r in rows), "every evidence cell names a Part"
+
+
+def recommendation_evidence() -> list[tuple[int, str]]:
+    sch = csv("safeguard_scheme").set_index("year")
+    a, b = sch.iloc[0], sch.iloc[-1]
+    br = csv("safeguard_sector_bridge").set_index("sector").loc["All sectors"]
+    ch = csv("safeguard_sector_change").set_index("sector").loc["Coal mining"]
+    sec = csv("safeguard_sectors")
+    coal = sec[(sec["year"] == sch.index[-1]) & (sec["sector"] == "Coal mining")].iloc[0]
+    q = csv("safeguard_states").query("year == @sch.index[-1] and state == 'QLD'").iloc[0]
+    conc = csv("concentration").set_index("year").iloc[-1]
+    cp = csv("safeguard_corporations")
+    cl = cp[cp["year"] == cp["year"].max()]
+    ex = csv("safeguard_corp_exposure")
+    mv = csv("movers")
+    g = mv[mv["name"] == "GENUITY PTY LTD"].iloc[0]
+    top10 = mv[mv["change_mt"] < 0].sort_values("change_mt").head(10)
+    dc = csv("double_counted")
+    counted = dc[dc["double_counted_mt"] > 0]
+    callide_years = counted[counted["facility"] == "Callide C Power Station"]["year"].nunique()
+    years = csv("dedup_by_year")
+    dax = (source.ROOT / "powerbi" / "measures.dax").read_text(encoding="utf-8")
+    return [
+        (1, f"at the {int(br['same_sites'])} facilities in the scheme both years, emissions "
+            f"{br['emissions_effect_mt']:+.2f} Mt against baselines {-br['baseline_effect_mt']:.2f} Mt; "
+            f"{100 * b['above'] / (b['facilities'] - b['no_baseline']):.0f}% of facilities above their baseline; "
+            f"shortfall up {100 * (b['shortfall_mt'] / a['shortfall_mt'] - 1):.0f}%"),
+        (2, f"coal mining {100 * coal['shortfall_mt'] / b['shortfall_mt']:.0f}% of the shortfall "
+            f"({coal['shortfall_mt']:.2f} Mt), covered emissions {ch['covered_change_pct']:+.1f}% against baselines "
+            f"{ch['baseline_change_pct']:.1f}%, {coal['methane_pct']:.0f}% methane; Queensland "
+            f"{q['shortfall_share_pct']:.0f}% of the shortfall with {q['covered_share_pct']:.0f}% of covered emissions"),
+        (3, f"Part 1: {int(conc['corporations_for_half'])} corporations emit half of scope 1. Part 3: 10 corporations hold "
+            f"{cl['covered_share_pct'].head(10).sum():.0f}% of covered emissions, and the 10 with the biggest "
+            f"shortfalls {cl.sort_values('shortfall_mt', ascending=False)['shortfall_share_pct'].head(10).sum():.0f}% "
+            "of the shortfall"),
+        (4, f"of the {len(ex)} biggest scope 1 emitters, {(ex['share_in_safeguard_pct'] < 5).sum()} have under 5% at "
+            f"Safeguard facilities and {(ex['share_in_safeguard_pct'] >= 80).sum()} have 80% or more"),
+        (5, f"{100 * (g['change_mt'] - g['change_excl_shared_mt']) / g['change_mt']:.0f}% of Genuity's "
+            f"{g['change_mt']:.2f} Mt is Callide C moving to another report; for "
+            f"{(top10['intensity_change_pct'].abs() < 10).sum()} of the 10 biggest cutters, emissions per unit of "
+            "energy changed by less than 10%"),
+        (6, f"Callide C counted twice in {callide_years} of {len(years)} years and Daandine in "
+            f"{counted[counted['facility'] == 'Daandine Power Station']['year'].nunique()}, up to "
+            f"{counted.groupby('year')['double_counted_mt'].sum().max():.1f} Mt a year"),
+        (7, f"Part 4: {len(re.findall(r'^EVALUATE', dax, re.M))} check queries tied to Parts 1 to 3"),
+    ]
+
+
+@pytest.mark.parametrize("row,statement", recommendation_evidence())
+def test_recommendation_evidence(row, statement):
+    assert statement in recommendations()[row - 1][3], statement
+
+
+def test_coal_baseline_fall_matches():
+    # the evidence cell writes the baseline change with its sign; Part 3 writes "fell 11.2%"
+    ch = csv("safeguard_sector_change").set_index("sector").loc["Coal mining"]
+    assert ch["baseline_change_pct"] < 0 and f"fell {-ch['baseline_change_pct']:.1f}%" in findings3()
+
+
+def test_limits():
+    lim = fold(README.split("\n## Limits")[1].split("## How to run")[0])
+    for part in ("(Part 1)", "(Parts 1 and 2)", "(Part 2)", "(Part 3)", "(Part 4)"):
+        assert part in lim, part
+    m = csv("safeguard_owner_match")
+    latest = m["year"].max()
+    ml = m[m["year"] == latest]
+    unlinked = ml[ml["how"] == "not linked"]
+    share = f"{100 * unlinked['covered_mt'].sum() / ml['covered_mt'].sum():.0f}%"
+    statement = f"{int(unlinked['emitters'].sum())} responsible emitters ({share} of {latest}'s covered emissions)"
+    assert statement in lim and statement in summary()
+    assert csv("intensity")["year"].min() == "2013-14" and "energy is compared only from 2013-14 on" in lim
+    for report in ("CHANGES.md", "SAFEGUARD.md"):                      # the #limits anchors resolve
+        assert "\n## Limits\n" in (R / report).read_text()
+    assert README.count("\n## Summary\n") == 1 and README.count("\n## Limits\n") == 1
+
+
+def test_summary_chart():
+    charts = re.findall(r"!\[[^\]]*\]\(([^)]+)\)", README.split("## Summary")[1].split("## The data")[0])
+    assert charts == ["results/charts/09_safeguard_gap_bridge.png"] and (source.ROOT / charts[0]).exists()

@@ -2,7 +2,8 @@
 
 [![CI](https://github.com/nisha1324/nger-corporate-emissions/actions/workflows/ci.yml/badge.svg)](https://github.com/nisha1324/nger-corporate-emissions/actions/workflows/ci.yml)
 
-**Status: work in progress (Parts 1 to 4 of 5 done).**
+**Status: complete.** All five parts are done: data profile, who is cutting, the Safeguard Mechanism, a Power BI
+model, and the summary below.
 
 Every large Australian company group reports its greenhouse gas emissions and energy use to the Clean Energy
 Regulator under the National Greenhouse and Energy Reporting (NGER) scheme, and the regulator publishes a table of
@@ -13,7 +14,66 @@ supply chain.
 This project reads 17 years of those tables (2008-09 to 2024-25) as **a sustainability, finance or ESG analyst**
 would: how much is reported and how reliable it is, which corporations and sectors emit most, who is actually
 cutting, and how that compares with the government's Safeguard Mechanism baselines. It is SQL (DuckDB) and Python
-on real public data, with no machine learning, and will end with a star-schema model ready for Power BI.
+on real public data, with no machine learning, and ends with a star-schema model ready for Power BI.
+
+## Summary
+
+**In one line:** reported emissions are falling, but slowly, and mostly through a few companies using less energy;
+meanwhile Safeguard Mechanism limits are falling faster than emissions and most large industrial sites are already
+above theirs, so the cost of compliance is spreading, and it lands hardest on coal mining, Queensland and a short
+list of groups.
+
+- **Reported emissions are falling slowly, and the fall is real** (Parts 1 and 2). Controlling corporations
+  emitted 294.6 Mt of scope 1 in 2024-25, 13.0% below the 2018-19 peak. The corporations in the table in both
+  years account for more than the whole fall (-48.9 Mt against -44.0 Mt), so it is not a change in who reports.
+  Counting each double-counted power station once, the fall is -41.8 Mt (-12.6%).
+- **A few companies made most of the cuts, mostly by using less energy** (Part 2). 6 corporations made half of
+  all cuts, led by AGL Energy (-12.3 Mt), while 138 of the 273 corporations in both years emitted more. Net energy
+  fell 9.8% and emissions per unit of energy only 3.5%.
+- **Published figures need checking before they are credited or added up** (Part 2). Power stations reported in
+  full by two corporations (Callide C, and Daandine in 5 years) put up to 5.9 Mt a year into the table twice, and
+  89% of Genuity's apparent cut is Callide C moving to another corporation's report.
+- **Safeguard limits are falling faster than emissions** (Part 3). 149 of 208 facilities (72%) were above their
+  baseline in 2024-25, and their combined shortfall grew 58% in a year, to 14.42 Mt. At the 195 facilities in the
+  scheme both years, emissions on the scheme's measure changed by +0.04 Mt while their baselines fell by 6.39 Mt:
+  89% of the widening gap.
+- **The cost lands on coal mining, Queensland and a short list of groups** (Part 3). Coal mining has 49% of the
+  shortfall, and 62% of its covered emissions are methane. Queensland has 40% of the shortfall with 28% of covered
+  emissions. Ten corporations hold 44% of the scheme's covered emissions.
+- **Scope 1 is a poor guide to Safeguard exposure** (Part 3). Of the 20 corporations with the most scope 1, the 11
+  with under 5% of it at Safeguard facilities all report 95% or more at power stations; 8 have 80% or more at
+  Safeguard facilities. The Safeguard covers 45% of the corporate table's scope 1.
+- **The data is ready for a team's own questions** (Part 4). Six tables as Parquet, 44 DAX measures that keep the
+  rules above, and 9 check queries whose expected values are tied to Parts 1 to 3.
+
+![What widened the gap against baselines](results/charts/09_safeguard_gap_bridge.png)
+
+### What to do, in order
+
+For a bank, investor or corporate sustainability team with exposure to Australia's large emitters. Ranked by how
+directly each bears on cost and risk; every row rests on a measured result.
+
+| # | Recommendation | Who | Evidence |
+| --- | --- | --- | --- |
+| 1 | Judge each Safeguard facility by whether its emissions fall faster than its baseline, on the same facilities, and ask how much of the gap it will close with its own cuts rather than carbon units. | Lender, investor | Part 3: at the 195 facilities in the scheme both years, emissions +0.04 Mt against baselines -6.39 Mt; 72% of facilities above their baseline; shortfall up 58% |
+| 2 | Look at coal-mining and Queensland exposure first, and at mine methane in particular. | Lender, investor | Part 3: coal mining 49% of the shortfall (7.09 Mt), covered emissions +0.7% against baselines -11.2%, 62% methane; Queensland 40% of the shortfall with 28% of covered emissions |
+| 3 | Engage a short list of groups, and judge each on its net position across all its facilities, not one site. | Engagement / ESG team | Part 1: 12 corporations emit half of scope 1. Part 3: 10 corporations hold 44% of covered emissions, and the 10 with the biggest shortfalls 48% of the shortfall |
+| 4 | Rank Safeguard exposure by the share of a company's scope 1 under a facility baseline, not by its scope 1. | Investor, risk team | Part 3: of the 20 biggest scope 1 emitters, 11 have under 5% at Safeguard facilities and 8 have 80% or more |
+| 5 | Before crediting a company's cut, check which facilities explain it and whether its energy use fell with it. | Lender, investor | Part 2: 89% of Genuity's -6.48 Mt is Callide C moving to another report; for 6 of the 10 biggest cutters, emissions per unit of energy changed by less than 10% |
+| 6 | Count jointly run power stations once when adding companies up for a portfolio or supply-chain footprint. | Sustainability reporting | Part 2: Callide C counted twice in 12 of 13 years and Daandine in 5, up to 5.9 Mt a year. Part 4: `fct_double_count` gives totals counted once |
+| 7 | Build recurring reporting on the Part 4 model and its check values, not on the raw yearly files. | BI / reporting team | Part 1: four column layouts and two text encodings across the years. Part 4: 9 check queries tied to Parts 1 to 3 |
+
+### The limits that matter most
+
+- **A company's change is not always a cut** (Part 2). The corporate tables have no facility or industry detail,
+  so purchases, sales and restructures sit inside a corporation's change; check the facilities before crediting it.
+- **The Safeguard view is short and has no prices** (Part 3). The reformed scheme has two years of data, carbon unit
+  prices are not in it (so there is no dollar figure), and 51 responsible emitters (8% of 2024-25's covered
+  emissions) are not linked to a corporation.
+- **The Power BI report has not been built** (Part 4). Power BI Desktop runs only on Windows, so the DAX has not
+  been run; its check values are what a built report must match.
+
+All limits are listed under [Limits](#limits).
 
 ## The data
 
@@ -61,7 +121,7 @@ on real public data, with no machine learning, and will end with a star-schema m
 | 2 | **Who is cutting**: each corporation followed across years by its ABN/ACN (through renames), change split into same-company cuts versus companies entering and leaving the table, the biggest cutters and risers, emissions per unit of energy, and the size of the double-counted power stations | done: [`results/CHANGES.md`](results/CHANGES.md) |
 | 3 | **Sectors and the Safeguard Mechanism**: the CER's facility-level Safeguard data (industry, covered emissions against baselines, 2023-24 and 2024-25): which sectors, facilities and corporations are above their baselines | done: [`results/SAFEGUARD.md`](results/SAFEGUARD.md) |
 | 4 | **Star-schema model for Power BI**: fact and dimension tables as Parquet, DAX measures, check queries and a build guide | done: [`powerbi/POWERBI_GUIDE.md`](powerbi/POWERBI_GUIDE.md) |
-| 5 | **Summary**: findings, ranked recommendations and limits | planned |
+| 5 | **Summary**: findings, ranked recommendations and limits | done: [Summary](#summary) and [Limits](#limits) |
 
 ## Part 1 findings
 
@@ -275,6 +335,28 @@ slice by corporation, sector, state and year without redoing the cleaning, and t
 made Parts 1 to 3 right (no double-counted stations in totals, facilities counted once, no scope 1 + 2 across
 corporations). The Power BI file itself has to be built on Windows; until it is, the check values are the contract
 it must meet.
+
+## Limits
+
+Each report lists its own limits ([`CHANGES.md`](results/CHANGES.md#limits),
+[`SAFEGUARD.md`](results/SAFEGUARD.md#limits)); these are the ones that apply to the project as a whole.
+
+- **Coverage** (Part 1). Only corporations above the publication threshold (50 kt CO2-e of scope 1 + scope 2) are
+  published, and NGER does not collect emissions from agriculture, forestry, private vehicles or households; the CER
+  puts its coverage at about 68% of Australia's emissions. The corporate tables have no industry or state column.
+- **Comparing years** (Parts 1 and 2). The energy column changes meaning in 2012-13, so energy is compared only
+  from 2013-14 on. Purchases, sales, restructures and changes to the NGER measurement rules are inside each
+  corporation's change. Corporations are followed by ABN/ACN and name; one that changed both its name and its
+  identifier in the same year would look like one leaving and one entering.
+- **Double counting** (Part 2) is measured only for power stations, from the CER's power-station tables. A jointly
+  run mine or plant reported in full by two corporations would not be found.
+- **The Safeguard view** (Part 3) covers the two years since the 2023 reform. Its sectors are this project's
+  grouping of ANZSIC codes, not the CER's. 51 responsible emitters (8% of 2024-25's covered emissions) are not
+  linked to a corporation. Carbon unit prices are not in the data, so the shortfall is in tonnes, not dollars.
+- **Power BI** (Part 4). The DAX has not been run in Power BI, which needs Windows; the SQL twins of its check
+  queries have.
+- **One snapshot.** The CER sometimes republishes a year's tables after compliance work; the pinned SHA-256 hashes
+  and `python scripts/download_data.py --refetch DIR` show whether anything has changed.
 
 ## How to run
 
