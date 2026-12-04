@@ -352,3 +352,144 @@ def test_every_measure_is_checked_or_built_on(code, defined):
     unchecked = [m for _, m in defined
                  if f"[{m}]" not in queries and body.count(f"[{m}]") < 2]   # its own definition is one
     assert unchecked == []
+
+
+# ---------------------------------------------------------------- the build guide
+
+@pytest.fixture(scope="module")
+def guide():
+    return (POWERBI / "POWERBI_GUIDE.md").read_text(encoding="utf-8")
+
+
+@pytest.fixture(scope="module")
+def columns(manifest):
+    return {t: {c["name"] for c in info["columns"]} for t, info in manifest.items()}
+
+
+def section(guide: str, start: str, end: str) -> str:
+    return guide[guide.index(start):guide.index(end)]
+
+
+def test_guide_row_counts_match_the_manifest(guide, manifest):
+    loads = re.findall(r"^\| `(\w+)` \| `(\w+)\.parquet` \| ([\d,]+) \|", guide, re.M)
+    assert {t for t, _, _ in loads} == set(manifest)
+    for query, table, rows in loads:
+        assert query == table
+        assert int(rows.replace(",", "")) == manifest[table]["rows"], table
+    facts = sum(t.startswith("fct_") for t in manifest)
+    dims = sum(t.startswith("dim_") for t in manifest)
+    assert facts + dims == len(manifest) and f"{facts} fact tables and {dims} dimensions" in guide
+
+
+def test_guide_column_references_exist(guide, columns):
+    refs = re.findall(r"`(\w+)\[(\w+)\]`", guide)
+    assert len(refs) > 20
+    for table, column in refs:
+        assert column in columns[table], f"{table}[{column}]"
+
+
+def test_guide_relationships_are_every_key_from_fact_to_dimension(guide, columns):
+    rels = re.findall(r"^\| `(\w+)\[(\w+)\]` \| `(\w+)\[(\w+)\]` \| Many to one \| Single \|", guide, re.M)
+    # every *_key column of a fact table that is also in a dimension, and nothing else
+    facts = [t for t in columns if t.startswith("fct_")]
+    dims = [t for t in columns if t.startswith("dim_")]
+    expected = {(f, k, d, k) for f in facts for k in columns[f] if k.endswith("_key")
+                for d in dims if k in columns[d]}
+    assert set(rels) == expected and len(rels) == len(expected) == 6
+    words = ["no", "one", "two", "three", "four", "five", "six", "seven"]
+    assert f"Create exactly these {words[len(rels)]}:" in guide
+    assert f"Model view should show exactly the {words[len(rels)]} in step 3" in guide
+    diagram = re.findall(r"^    (\w+) +\|\|--o\{ (\w+) +: (\w+)$", guide, re.M)
+    assert {(f, k, d, k) for d, f, k in diagram} == set(rels)
+
+
+def test_guide_relationship_keys_are_unique_and_complete(con, guide):
+    rels = re.findall(r"^\| `(\w+)\[(\w+)\]` \| `(\w+)\[(\w+)\]` \| Many to one", guide, re.M)
+    for fact, key, dim, _ in rels:
+        n, distinct = con.execute(f"select count(*), count(distinct {key}) from {dim}").fetchone()
+        assert n == distinct, f"{dim}[{key}] is not unique"
+        orphans = con.execute(f"select count(*) from {fact} where {key} is null or {key} not in "
+                              f"(select {key} from {dim})").fetchone()[0]
+        assert orphans == 0, f"{fact}[{key}]"
+
+
+def test_guide_sort_columns_map_one_to_one(con, guide):
+    sorts = re.findall(r"^\| `(\w+)\[(\w+)\]` \| `(\w+)` \|$", guide, re.M)
+    assert {(t, c) for t, c, _ in sorts} == {("dim_year", "year_label"), ("dim_corporation", "latest_size_band")}
+    for table, label, key in sorts:
+        # Power BI's "Sort by column" needs one sort value per label, and the order must be the intended one
+        pairs = con.execute(f"select distinct {label}, {key} from {table} where {label} is not null "
+                            f"order by {key}").fetchall()
+        assert len({p[0] for p in pairs}) == len({p[1] for p in pairs}) == len(pairs), table
+    years = [y for (y,) in con.execute("select year_label from dim_year order by year_key").fetchall()]
+    assert years == sorted(years)
+
+
+def test_guide_names_only_defined_measures(guide, defined, columns):
+    names = {m for _, m in defined}
+    pages = section(guide, "## 6. Report pages", "## 7. Save and share")
+    quoted = set(re.findall(r"`([A-Z][^`\[\]]*)`", pages))
+    assert len(quoted) >= 25
+    assert quoted <= names, quoted - names
+    # bare lower-case names on the pages are columns of some table
+    all_columns = set().union(*columns.values())
+    bare = set(re.findall(r"`([a-z][a-z0-9_]*)`", pages))
+    assert bare and bare <= all_columns, bare - all_columns
+    rules = section(guide, "## 4. Measures", "## 5. Check the numbers")
+    named = set(re.findall(r"`([A-Z][^`\[\]()]*(?:\(t\)|%))`", rules))
+    assert len(named) >= 5 and named <= names, named - names
+
+
+def test_guide_counts_the_measures_and_check_queries(guide, dax, defined):
+    n = len(re.findall(r"^EVALUATE", dax, re.M))
+    assert f"{len(defined)} measures, plus {n} check queries" in guide
+    assert f"Run the {n} `EVALUATE` queries" in guide
+
+
+def test_guide_hides_columns_that_exist(guide, columns):
+    hide = section(guide, "Then hide what report users", "## 4. Measures")
+    assert "every `*_key` and `*_id` column" in hide
+    assert "scope12_published_t" in columns["fct_corporate_year"]
+    assert {c for c in columns["dim_year"] if c.startswith("cer_national_")}
+
+
+def test_guide_figures_match_the_analysis(guide, check, con, manifest):
+    text = " ".join(guide.split())
+    # the double count in the latest year, from check 1 (tied to Parts 1 and 2 above)
+    latest = check("Corporate totals by year").iloc[-1]
+    assert latest.iloc[0] == source.LATEST_YEAR == "2024-25"
+    published, double, once = (float(latest[c]) for c in ("scope 1 (Mt)", "double counted (Mt)",
+                                                          "scope 1 counted once (Mt)"))
+    assert (f"In {source.LATEST_YEAR} that is {double:.3f} Mt: the corporate table adds up to "
+            f"{published:.3f} Mt of scope 1, or {once:.3f} Mt with each station counted once") in text
+    stations = {s.split(" Power Station")[0] for (s,) in con.execute(
+        "select distinct station_name from fct_double_count where double_counted_t > 0").fetchall()}
+    assert stations == {"Callide C", "Daandine"} and "Callide C and Daandine are reported in full" in text
+    zero = con.execute("""select count(*) from fct_double_count
+                          where double_counted_t = 0 and reporters_in_table < 2""").fetchone()[0]
+    assert con.execute("select count(*) from fct_double_count where double_counted_t = 0").fetchone()[0] == zero
+    assert f"(zero in the {zero} rows where fewer than two of its reporters are in it)" in text
+    # rows against facilities in the latest Safeguard year
+    rows, facilities = con.execute("""select count(*), count(distinct facility_key) from fct_safeguard_facility
+                                      where in_scheme and year_key = 2025""").fetchone()
+    assert f"{rows} rows for {facilities} facilities in {source.LATEST_YEAR}" in text and rows > facilities
+    # responsible emitters not linked to a corporation (Part 3, section 7)
+    unl = csv("safeguard_owner_match").query("year == @source.LATEST_YEAR and how == 'not linked'").iloc[0]
+    assert f"{unl['emitters']} responsible emitters ({unl['covered_share_pct']:.1f}% of covered emissions)" in text
+    assert text.count(f"{unl['covered_share_pct']:.1f}% of covered emissions") == 2
+    # corporation-years whose linked covered emissions are above their published scope 1
+    corps = csv("safeguard_corporations")
+    over = corps.loc[corps["covered_above_scope1"], ["year", "corporation"]].values.tolist()
+    assert over == [["2023-24", "QGC MIDSTREAM INVESTMENTS PTY LTD"], ["2024-25", "ONESTEEL MANUFACTURING PTY LIMITED"]]
+    assert "(two corporation-years: QGC Midstream in 2023-24 and OneSteel in 2024-25)" in text
+    # coverage and energy: the first years with a national total and with comparable energy
+    first_total = con.execute("select min(year_label) from dim_year where cer_national_scope1_mt is not null").fetchone()[0]
+    first_energy = con.execute("select min(year_label) from dim_year where net_energy_comparable").fetchone()[0]
+    assert f"coverage starts in {first_total}" in text and f"Energy is only comparable from {first_energy} on" in text
+    # size of the export
+    size = sum(p.stat().st_size for p in (POWERBI / "data").glob("*.parquet"))
+    assert "(under 0.5 MB)" in text and size < 0.5 * 1024 * 1024
+    # the not-linked member
+    assert "`corporation_key` -1" in text
+    assert con.execute("select corporation_label from dim_corporation where corporation_key = -1").fetchone()[0] \
+        == "(Safeguard emitter not linked to a corporation)" and '"(Safeguard emitter not linked to a corporation)"' in text
