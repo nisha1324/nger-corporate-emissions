@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/nisha1324/nger-corporate-emissions/actions/workflows/ci.yml/badge.svg)](https://github.com/nisha1324/nger-corporate-emissions/actions/workflows/ci.yml)
 
-**Status: work in progress (Parts 1 to 3 of 5 done; Part 4 under way).**
+**Status: work in progress (Parts 1 to 4 of 5 done).**
 
 Every large Australian company group reports its greenhouse gas emissions and energy use to the Clean Energy
 Regulator under the National Greenhouse and Energy Reporting (NGER) scheme, and the regulator publishes a table of
@@ -60,7 +60,7 @@ on real public data, with no machine learning, and will end with a star-schema m
 | 1 | **Source, snapshot and data profile**: parsing 17 years of changing layouts, 20 data-quality checks, totals against the CER's stated national totals, concentration, scope 1 vs scope 2 | done: [`results/PROFILE.md`](results/PROFILE.md) |
 | 2 | **Who is cutting**: each corporation followed across years by its ABN/ACN (through renames), change split into same-company cuts versus companies entering and leaving the table, the biggest cutters and risers, emissions per unit of energy, and the size of the double-counted power stations | done: [`results/CHANGES.md`](results/CHANGES.md) |
 | 3 | **Sectors and the Safeguard Mechanism**: the CER's facility-level Safeguard data (industry, covered emissions against baselines, 2023-24 and 2024-25): which sectors, facilities and corporations are above their baselines | done: [`results/SAFEGUARD.md`](results/SAFEGUARD.md) |
-| 4 | **Star-schema model for Power BI**: fact and dimension tables as Parquet, DAX measures, check queries and a build guide | under way: tables exported to [`powerbi/data/`](powerbi/data/), DAX measures in [`powerbi/measures.dax`](powerbi/measures.dax) with check values in [`powerbi/CHECKS.md`](powerbi/CHECKS.md); build guide next |
+| 4 | **Star-schema model for Power BI**: fact and dimension tables as Parquet, DAX measures, check queries and a build guide | done: [`powerbi/POWERBI_GUIDE.md`](powerbi/POWERBI_GUIDE.md) |
 | 5 | **Summary**: findings, ranked recommendations and limits | planned |
 
 ## Part 1 findings
@@ -195,7 +195,7 @@ corporate total (Parts 1 and 2) need to be read together.
 
 ![Share of the biggest corporations' scope 1 at Safeguard facilities](results/charts/10_safeguard_corp_exposure.png)
 
-## Part 4 (under way): a model for Power BI
+## Part 4: a model for Power BI
 
 The SQL: [`sql/star_schema.sql`](sql/star_schema.sql). The files: [`powerbi/data/`](powerbi/data/), with row counts,
 column types and column totals in [`MANIFEST.json`](powerbi/data/MANIFEST.json).
@@ -208,7 +208,7 @@ that Power BI Desktop reads directly from Parquet, with no Python needed:
 | --- | --- | --- |
 | `fct_corporate_year` | published row of the corporate tables (controlling corporations and RTC holders), 2008-09 to 2024-25 | 6,756 |
 | `fct_safeguard_facility` | row of the Safeguard tables (facility, responsible emitter and year), 2023-24 and 2024-25 | 461 |
-| `fct_double_count` | power station reported in full by more than one corporation in a year (Part 2) | 19 |
+| `fct_double_count` | power station listed under more than one reporter in a year, with the tonnes counted twice in the corporate table (Part 2) | 19 |
 | `dim_year` | reporting year, with the CER's stated national totals and the two years Part 2 compares | 17 |
 | `dim_corporation` | controlling corporation followed across years (915), RTC holder (25), plus one member for Safeguard rows not linked to a corporation | 941 |
 | `dim_safeguard_site` | Safeguard facility followed across years, with its sector, state, industry and Part 3 status | 243 |
@@ -250,8 +250,31 @@ check value to the committed results of Parts 1 to 3, and check that the DAX use
 that exist in the export and that every measure is in a check query or used by another measure. Running the check
 queries in Power BI will be the first real test of the DAX.
 
-**Next:** a step-by-step build guide: loading the files, relationships, report pages and the caveats each page
-needs.
+**Build guide.** [`powerbi/POWERBI_GUIDE.md`](powerbi/POWERBI_GUIDE.md) takes a Power BI user from the Parquet
+files to a four-page report in about an hour: load the six tables through one folder parameter, create six
+relationships (each fact to its dimensions, none between the facts, whose tonnes overlap), sort and hide columns,
+paste the measures, run the check queries against `CHECKS.md`, with what to look at first if a check does not match.
+The pages follow the analysis (corporate trend and coverage, who is cutting, Safeguard sectors and states,
+corporations and their Safeguard facilities), each with the caveats that travel with its numbers. The tests check
+the guide against the export, the DAX and the results: row counts, that the relationships are exactly the
+fact-to-dimension keys (unique on the dimension side, with no orphan rows), sort columns, every measure and column
+it names, and each figure it quotes.
+
+```mermaid
+erDiagram
+    dim_year           ||--o{ fct_corporate_year     : year_key
+    dim_corporation    ||--o{ fct_corporate_year     : corporation_key
+    dim_year           ||--o{ fct_safeguard_facility : year_key
+    dim_corporation    ||--o{ fct_safeguard_facility : corporation_key
+    dim_safeguard_site ||--o{ fct_safeguard_facility : site_key
+    dim_year           ||--o{ fct_double_count       : year_key
+```
+
+**So what for the business?** A sustainability or finance team gets the NGER and Safeguard data as a model it can
+slice by corporation, sector, state and year without redoing the cleaning, and the measures keep the rules that
+made Parts 1 to 3 right (no double-counted stations in totals, facilities counted once, no scope 1 + 2 across
+corporations). The Power BI file itself has to be built on Windows; until it is, the check values are the contract
+it must meet.
 
 ## How to run
 
@@ -321,4 +344,5 @@ results/              PROFILE.md, CHANGES.md, SAFEGUARD.md, CSVs, charts
 powerbi/data/         the star schema as Parquet, and MANIFEST.json
 powerbi/measures.dax  the DAX measures and 9 check queries
 powerbi/CHECKS.md     what the check queries should return (generated)
+powerbi/POWERBI_GUIDE.md  step-by-step Power BI build: load, relationships, measures, checks, report pages
 ```

@@ -83,12 +83,12 @@ def test_only_note_is_the_abn_typo():
 
 
 def test_status_and_roadmap():
-    assert "**Status: work in progress (Parts 1 to 3 of 5 done; Part 4 under way).**" in README
+    assert "**Status: work in progress (Parts 1 to 4 of 5 done).**" in README
     rows = [line for line in README.splitlines() if re.match(r"\| [1-5] \|", line)]
     assert len(rows) == 5 and rows[0].endswith("done: [`results/PROFILE.md`](results/PROFILE.md) |")
     assert rows[1].endswith("| done: [`results/CHANGES.md`](results/CHANGES.md) |")
     assert rows[2].endswith("| done: [`results/SAFEGUARD.md`](results/SAFEGUARD.md) |")
-    assert "| under way: tables exported to [`powerbi/data/`](powerbi/data/), DAX measures in" in rows[3]
+    assert rows[3].endswith("| done: [`powerbi/POWERBI_GUIDE.md`](powerbi/POWERBI_GUIDE.md) |")
     assert rows[4].endswith("| planned |")
 
 
@@ -331,3 +331,21 @@ def test_part4_measure_and_check_query_counts():
     assert f"defines {measures} DAX measures" in part4
     assert f"each of its {queries} check queries" in part4
     assert f"the DAX measures and {queries} check queries" in README
+
+
+def test_part4_diagram_is_the_guides_diagram():
+    guide = (source.ROOT / "powerbi" / "POWERBI_GUIDE.md").read_text(encoding="utf-8")
+    part4 = README.split("## Part 4")[1].split("## How to run")[0]
+    block = re.search(r"```mermaid\n(.*?)```", part4, re.S).group(1)
+    assert block in guide
+
+
+def test_part4_guide_summary_counts():
+    guide = (source.ROOT / "powerbi" / "POWERBI_GUIDE.md").read_text(encoding="utf-8")
+    part4 = " ".join(README.split("## Part 4")[1].split("## How to run")[0].split())
+    tables = len(re.findall(r"^\| `(\w+)` \| `\w+\.parquet` \|", guide, re.M))
+    rels = len(re.findall(r"^\| `\w+\[\w+\]` \| `\w+\[\w+\]` \| Many to one", guide, re.M))
+    pages = len(re.findall(r"^\| \*\*\d\. ", guide, re.M))
+    words = ["zero", "one", "two", "three", "four", "five", "six", "seven"]
+    assert f"load the {words[tables]} tables" in part4 and f"create {words[rels]} relationships" in part4
+    assert f"to a {words[pages]}-page report" in part4
